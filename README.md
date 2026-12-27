@@ -11,7 +11,6 @@ The indexer:
 
 The dashboard works without a TMDB key. After the key is added, matching and TMDB Arabic-poster / Arabic-overview gap fields become available.
 
-Dashboard: [https://hfip.github.io/Shahid-artwork-index/](https://hfip.github.io/Shahid-artwork-index/)
 
 ## Outputs
 
