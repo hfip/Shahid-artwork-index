@@ -24,6 +24,7 @@ The dashboard works without a TMDB key. After the key is added, matching and TMD
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 | `docs/` | Static dashboard published on GitHub Pages |
 | `llms.txt` | Schema notes and usage guidance for apps and language models |
+| `AGENTS.md` | Guide for AI coding agents, LLM tools, and developers working with assistants |
 
 The dashboard reads the lightweight catalog, stats, recent updates, per-title JSON, and `shahid.sqlite.gz` from `docs/data/`. The uncompressed SQLite file is generated locally and is not committed.
 
@@ -130,6 +131,8 @@ The tests cover sitemap parsing, artwork URL normalization, reconciliation of id
 ## Use in media apps
 
 See [`llms.txt`](llms.txt) for the schema and for JSON or SQLite lookup notes. Match a library by source catalog id first, then by `tmdb_id` when present, then by normalized title and year. Use `poster`, `logo_png`, and `backdrop` as stored; they are direct high-resolution reference URLs.
+
+AI coding agents and LLM tools should read [`AGENTS.md`](AGENTS.md) for exact schemas, matching rules, and repository edit guardrails.
 
 ## Disclaimer & Licensing
 

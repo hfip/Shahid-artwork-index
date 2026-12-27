@@ -125,3 +125,4 @@ def test_llms_txt_documents_schema_without_tmdb_key():
     assert "TMDB_API_KEY" in text
     assert "catalog.json" in text
     assert "logo_png" in text
+    assert "AGENTS.md" in text

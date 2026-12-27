@@ -354,6 +354,7 @@ def render_llms_txt(stats: dict[str, Any] | None = None) -> str:
 
 Project: https://github.com/hfip/Shahid-artwork-index
 Dashboard: https://hfip.github.io/Shahid-artwork-index/
+Agent guide: AGENTS.md
 License: MIT for code. Metadata and artwork remain with their owners.
 
 ## What this dataset is for
@@ -440,6 +441,7 @@ Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_ma
 - Match libraries by source catalog `id` first, then by `tmdb_id` when present, then by normalized title + year.
 - Re-fetch `stats.json` or `recent.json` to detect catalog changes.
 - Episode titles are often empty in the source catalog; the indexer fills a display title from season and episode number.
+- AI coding agents should read `AGENTS.md` for exact schemas, matching rules, and edit guardrails.
 
 ## Scanner
 
