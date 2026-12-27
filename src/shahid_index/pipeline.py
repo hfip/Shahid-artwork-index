@@ -92,8 +92,6 @@ def title_has_gap(title: dict[str, Any]) -> bool:
 def preserve_previous_episodes(previous: dict[str, Any] | None, record: dict[str, Any]) -> dict[str, Any]:
     """Keep stored episodes when a playlist fetch fails instead of wiping history."""
     if not previous or record.get("type") == "MOVIE":
-        for season in record.get("seasons") or []:
-            season.pop("episodes_fetched", None)
         return record
     previous_seasons = {
         int(season["id"]): season
@@ -102,7 +100,7 @@ def preserve_previous_episodes(previous: dict[str, Any] | None, record: dict[str
     }
     restored_total = 0
     for season in record.get("seasons") or []:
-        fetched = bool(season.pop("episodes_fetched", True))
+        fetched = bool(season.get("episodes_fetched", True))
         season_id = int(season["id"]) if season.get("id") is not None else None
         previous_season = previous_seasons.get(season_id) if season_id is not None else None
         current_rows = list(season.get("episodes") or [])
@@ -117,11 +115,22 @@ def preserve_previous_episodes(previous: dict[str, Any] | None, record: dict[str
             )
             if previous_season and previous_season.get("playlist_id") and not season.get("playlist_id"):
                 season["playlist_id"] = previous_season.get("playlist_id")
+        elif not fetched:
+            season["episode_count"] = max(
+                int(season.get("episode_count") or 0),
+                int((previous_season or {}).get("episode_count") or 0),
+            )
         restored_total += int(season.get("episode_count") or 0)
     if restored_total:
         record["episode_count"] = restored_total
     elif previous.get("episode_count") and not stored_episode_rows(record):
         record["episode_count"] = previous.get("episode_count")
+    return record
+
+
+def strip_internal_season_fields(record: dict[str, Any]) -> dict[str, Any]:
+    for season in record.get("seasons") or []:
+        season.pop("episodes_fetched", None)
     return record
 
 
@@ -533,9 +542,15 @@ class Indexer:
                             removed_episode["available"] = False
                             kept.append(removed_episode)
                         target_season["episodes"] = kept
-                        target_season["episode_count"] = len(
-                            [ep for ep in kept if ep.get("available", True)]
-                        )
+                        available_rows = len([ep for ep in kept if ep.get("available", True)])
+                        if target_season.get("episodes_fetched", True) or available_rows:
+                            target_season["episode_count"] = available_rows
+                        else:
+                            target_season["episode_count"] = max(
+                                int(target_season.get("episode_count") or 0),
+                                int(season.get("episode_count") or 0),
+                                available_rows,
+                            )
                     record["season_count"] = len(record.get("seasons") or [])
                     record["episode_count"] = sum(
                         int(season.get("episode_count") or 0) for season in record.get("seasons") or []
@@ -562,7 +577,7 @@ class Indexer:
                 meta["indexed"] = True
                 meta["modified_date"] = record.get("modified_date")
                 meta_map[str(title_id)] = meta
-                write_json(titles_dir / f"{title_id}.json", record, compact=True)
+                write_json(titles_dir / f"{title_id}.json", strip_internal_season_fields(record), compact=True)
                 indexed_now.append(title_id)
 
             state["pending_index_ids"] = list(

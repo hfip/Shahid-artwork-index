@@ -39,7 +39,7 @@ def test_preserve_previous_episodes_when_playlist_fetch_fails():
     kept = preserve_previous_episodes(previous, record)
     assert [ep["id"] for ep in kept["seasons"][0]["episodes"]] == [100, 101]
     assert kept["episode_count"] == 2
-    assert "episodes_fetched" not in kept["seasons"][0]
+    assert kept["seasons"][0]["episodes_fetched"] is False
 
 
 def test_queue_catalog_gaps_flags_missing_episodes_and_artwork():
@@ -51,7 +51,7 @@ def test_queue_catalog_gaps_flags_missing_episodes_and_artwork():
             "title_ar": "عمل",
             "episode_count": 4,
             "artwork": {"poster": "p", "logo": "l"},
-            "seasons": [{"id": 1, "episodes": []}],
+            "seasons": [{"id": 1, "episodes": [{"id": 1}]}],
         }
     }
     queued = queue_catalog_gaps(state, existing)

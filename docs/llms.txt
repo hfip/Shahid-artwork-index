@@ -15,7 +15,7 @@ Use it to:
 - Look up poster, transparent PNG logo, and 1920x1080 backdrop reference URLs
 - Search Arabic and English titles, genres, dialect, and original productions
 - Match a local library by source catalog id, then optionally by `tmdb_id`
-- Track newly added titles, seasons, and episodes
+- Track newly added titles, seasons, episodes, and removals
 
 This project stores publicly accessible metadata and reference URLs only. It does not host, mirror, distribute, or provide access to video streams, audio files, DRM content, or image binaries.
 
@@ -26,14 +26,14 @@ Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror f
 | File | Purpose |
 | --- | --- |
 | `data/catalog.json` | Lightweight title index for search and filters |
-| `data/recent.json` | Newly added titles and episodes |
+| `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
 | `data/state.json` | Compact crawl queue, sitemap ids, and content fingerprint |
 | `data/shahid.sqlite.gz` | Gzipped normalized SQLite database |
 | `docs/data/shahid.sqlite.gz` | Gzipped SQLite copy for GitHub Pages |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 
-Current snapshot: 4092 titles, 113481 episodes, last updated 2026-12-27T05:14:57Z.
+Current snapshot: 4092 titles, 113797 episodes, last updated 2026-12-27T23:04:09Z.
 
 ## catalog.json schema
 
@@ -81,7 +81,7 @@ WHERE t.id = 955713;
 ```sql
 SELECT season_number, episode_number, title_ar, url
 FROM episodes
-WHERE title_id = 955713
+WHERE title_id = 955713 AND available = 1
 ORDER BY season_number, episode_number;
 ```
 
