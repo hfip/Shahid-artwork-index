@@ -2,7 +2,8 @@ name: Update Shahid Artwork Index
 
 on:
   schedule:
-    - cron: "30 3 * * *"
+    # 00:30 Asia/Riyadh (12:30 AM Saudi / 21:30 UTC), 30 minutes after Shahid's 12:00 AM KSA episode drop.
+    - cron: "30 21 * * *"
   workflow_dispatch:
     inputs:
       mode:
