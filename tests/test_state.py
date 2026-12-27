@@ -1,10 +1,17 @@
+from pathlib import Path
+
+import pytest
+
 from shahid_index.state import (
+    StateError,
     apply_sitemap_diff,
     compact_resolved_ids,
     content_fingerprint,
     diff_sitemap_ids,
     empty_state,
+    load_state,
     resolved_title_id,
+    retry_unresolved_ids,
 )
 
 
@@ -86,3 +93,69 @@ def test_fingerprint_ignores_unrelated_timestamp_fields():
     assert content_fingerprint(titles) == content_fingerprint(other)
     changed = [dict(titles[0], title_ar="فيلم آخر")]
     assert content_fingerprint(titles) != content_fingerprint(changed)
+    described = [dict(titles[0], description_ar="وصف جديد")]
+    assert content_fingerprint(titles) != content_fingerprint(described)
+
+
+def test_load_state_fails_loudly_on_corrupt_json(tmp_path: Path):
+    path = tmp_path / "state.json"
+    path.write_text("{not-json", encoding="utf-8")
+    with pytest.raises(StateError, match="Corrupt crawl state"):
+        load_state(path)
+
+
+def test_daily_retries_ids_resolved_to_zero():
+    state = empty_state()
+    apply_sitemap_diff(state, movie_ids=[234985, 10], episode_ids=[], clip_ids=[])
+    state["resolved_ids"] = {"234985": 0, "10": 10}
+    state["pending_resolve_ids"] = []
+    state["discovery_complete"] = True
+    retried = retry_unresolved_ids(state, {234985, 10})
+    assert retried == [234985]
+    assert 234985 in state["pending_resolve_ids"]
+    assert state["discovery_complete"] is False
+
+    state["pending_resolve_ids"] = []
+    state["discovery_complete"] = True
+    diff = apply_sitemap_diff(
+        state,
+        movie_ids=[234985, 10],
+        episode_ids=[],
+        clip_ids=[],
+        retry_unresolved=True,
+    )
+    assert 234985 in diff["retried_unresolved"]
+    assert 234985 in state["pending_resolve_ids"]
+
+
+def test_lastmod_change_requeues_indexed_title():
+    state = empty_state()
+    apply_sitemap_diff(
+        state,
+        movie_ids=[10],
+        episode_ids=[20],
+        clip_ids=[],
+        lastmods={10: "2026-12-01", 20: "2026-12-01"},
+    )
+    state["resolved_ids"] = {"10": 10, "20": 955713}
+    state["pending_resolve_ids"] = []
+    state["titles"] = {
+        "955713": {
+            "id": 955713,
+            "type": "SERIES",
+            "title": "بنات الثانوي",
+            "source_ids": [20],
+            "indexed": True,
+        }
+    }
+    state["discovery_complete"] = True
+    diff = apply_sitemap_diff(
+        state,
+        movie_ids=[10],
+        episode_ids=[20],
+        clip_ids=[],
+        lastmods={10: "2026-12-01", 20: "2026-12-27"},
+    )
+    assert diff["lastmod_changed"] == [20]
+    assert 955713 in diff["refresh_ids"]
+    assert 955713 in state["pending_index_ids"]

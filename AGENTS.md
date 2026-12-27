@@ -32,7 +32,7 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | `data/catalog.json` | Lightweight title index for search, browse, and matching. Compact JSON. |
 | `data/recent.json` | Rolling list of recently detected titles, seasons, episodes, and removals. Pretty-printed JSON. Cap: 250 items. |
 | `data/stats.json` | Counts, artwork coverage, TMDB status, and last update time. Pretty-printed JSON. |
-| `data/state.json` | Compact crawl queue, sitemap ids, and content fingerprint. Compact JSON. Indexer-internal. |
+| `data/state.json` | Compact crawl queue, sitemap ids, per-id sitemap `lastmod`, unavailable ids, and content fingerprint. Compact JSON. Indexer-internal. |
 | `data/titles/<id>.json` | Full title record, including seasons and episodes. Compact JSON. Filename is the native numeric `id`. |
 | `data/shahid.sqlite.gz` | Gzipped SQLite database after `VACUUM`. |
 | `data/shahid.sqlite` | Uncompressed database generated locally. Gitignored; do not commit. |
@@ -313,7 +313,7 @@ Modes:
 
 - `smoke`: sitemap index plus one `product/id?country=SA` request. Use this to detect geographic blocking.
 - `backfill`: continue discovery and indexing in bounded batches.
-- `daily`: after `discovery_complete: true`, collect new or changed items and mark missing titles unavailable without deleting history.
+- `daily`: after `discovery_complete: true`, collect new or changed items, retry sitemap ids that resolved to `0`, reindex titles whose sitemap `lastmod` changed, fill episode/artwork gaps within `--max-titles`, and mark missing titles unavailable without deleting history. Default daily batch is 600 titles.
 - `export`: rebuild JSON, SQLite, and `llms.txt` from records already on disk.
 
 Environment:

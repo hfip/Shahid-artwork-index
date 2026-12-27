@@ -18,7 +18,7 @@ on:
       max_titles:
         description: "Maximum titles to index this run"
         required: false
-        default: "180"
+        default: "600"
 
 permissions:
   contents: write
@@ -30,20 +30,20 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e .
 
       - name: Smoke check Shahid reachability
         run: python -m shahid_index --mode smoke
@@ -53,7 +53,7 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           MODE: ${{ github.event.inputs.mode || 'daily' }}
-          MAX_TITLES: ${{ github.event.inputs.max_titles || '180' }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '600' }}
         run: python -m shahid_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 6
 
       - name: Commit meaningful catalog changes
