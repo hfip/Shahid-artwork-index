@@ -1,36 +1,36 @@
-# فهرس شاهد للأعمال الفنية والبيانات الوصفية
+# Arabic & English Media Metadata Index
 
-فهرس آلي يتحدث باستمرار لكتالوج **شاهد** (`shahid.mbc.net/ar`): المسلسلات والبرامج والأفلام، مع البيانات الوصفية الثنائية اللغة وروابط الأعمال الفنية الرسمية.
+An automated, open metadata and artwork URL index for Arabic and English movies, series, and programs. The repository publishes structured JSON and SQLite datasets for media apps, catalog tools, and research.
 
-المشروع مستوحى من أسلوب المستودعات التي تبني بيانات مفتوحة عبر GitHub Actions وتعرضها على GitHub Pages، ويجمع بين:
+The indexer:
 
-- اكتشاف الكتالوج الكامل من خرائط الموقع العامة لشاهد
-- جلب التفاصيل من واجهة `api3.shahid.net/proxy/v2.1/` مع `country=SA` وباللغتين العربية والإنجليزية
-- تطبيع روابط البوستر والشعار الشفاف والخلفية دون تنزيل ملفات الصور
-- مطابقة اختيارية مع TMDB عند توفر `TMDB_API_KEY`
+- Discovers the public catalog from published sitemaps
+- Collects bilingual title details from the public metadata API (`country=SA`)
+- Normalizes poster, transparent logo, and backdrop URLs without downloading image files
+- Optionally matches titles to TMDB when `TMDB_API_KEY` is set
 
-اللوحة تعمل مباشرة حتى قبل إضافة مفتاح TMDB. بعد إضافة المفتاح تتفعل المطابقة وحقول نقص الملصق أو النبذة العربية على TMDB.
+The dashboard works without a TMDB key. After the key is added, matching and TMDB Arabic-poster / Arabic-overview gap fields become available.
 
-اللوحة: [https://hfip.github.io/Shahid-artwork-index/](https://hfip.github.io/Shahid-artwork-index/)
+Dashboard: [https://hfip.github.io/Shahid-artwork-index/](https://hfip.github.io/Shahid-artwork-index/)
 
-## المخرجات
+## Outputs
 
-| الملف | المحتوى |
+| File | Contents |
 | --- | --- |
-| `data/catalog.json` | فهرس خفيف للبحث والتصفية في اللوحة |
-| `data/recent.json` | العناوين والمواسم والحلقات المضافة حديثاً |
-| `data/stats.json` | الأعداد حسب النوع والحلقات وأعمال شاهد الأصلية وتغطية الصور وآخر تحديث |
-| `data/state.json` | طابور الزحف المضغوط وبصمة المحتوى حتى لا تُحفظ إلا التغييرات الفعلية |
-| `data/shahid.sqlite.gz` | قاعدة علائقية مضغوطة بعد `VACUUM`: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches`. فك الضغط: `gunzip -k data/shahid.sqlite.gz` |
-| `data/titles/<id>.json` | السجل الكامل للعنوان مع المواسم والحلقات |
-| `docs/` | لوحة عربية RTL جاهزة لـ GitHub Pages |
-| `llms.txt` | وصف المخطط وطريقة الاستخدام للتطبيقات والنماذج |
+| `data/catalog.json` | Lightweight title index for search and filters |
+| `data/recent.json` | Recently added titles, seasons, and episodes |
+| `data/stats.json` | Counts by type, episode totals, artwork coverage, and last update time |
+| `data/state.json` | Compact crawl queue and content fingerprint so only real changes are saved |
+| `data/shahid.sqlite.gz` | Gzipped relational database after `VACUUM`: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches`. Decompress with `gunzip -k data/shahid.sqlite.gz` |
+| `data/titles/<id>.json` | Full title record with seasons and episodes |
+| `docs/` | Static dashboard published on GitHub Pages |
+| `llms.txt` | Schema notes and usage guidance for apps and language models |
 
-اللوحة تقرأ من `docs/data/` الفهرس الخفيف والإحصاءات والتحديثات وملفات العناوين، مع نسخة `shahid.sqlite.gz` بدل تكرار قاعدة SQLite غير المضغوطة.
+The dashboard reads the lightweight catalog, stats, recent updates, per-title JSON, and `shahid.sqlite.gz` from `docs/data/`. The uncompressed SQLite file is generated locally and is not committed.
 
-## مخطط SQLite
+## SQLite schema
 
-فك الضغط أولاً: `gunzip -k data/shahid.sqlite.gz`
+Decompress first: `gunzip -k data/shahid.sqlite.gz`
 
 ```sql
 SELECT title_ar, title_en, year, type, shahid_url
@@ -53,13 +53,13 @@ WHERE title_id = 955713
 ORDER BY season_number, episode_number;
 ```
 
-الجداول: `titles` و`seasons` و`episodes` و`artwork` و`genres` و`people` و`tmdb_matches`.
+Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, and `tmdb_matches`.
 
-روابط الصور تُحفظ بعد حذف قوالب `{height}` و`{width}` و`{croppingPoint}`. الشعار الشفاف يُحفظ أيضاً كـ `logo_png` مع `?type=png`.
+Artwork URLs are stored after removing `{height}`, `{width}`, and `{croppingPoint}` placeholders. Transparent logos are also stored as `logo_png` with `?type=png`.
 
-## التشغيل محلياً
+## Local usage
 
-يتطلب Python 3.12 أو أحدث.
+Requires Python 3.12 or newer.
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -69,69 +69,77 @@ python -m shahid_index --mode backfill --max-titles 0 --workers 6 --with-episode
 python -m http.server 8080 --directory docs
 ```
 
-ثم افتح `http://localhost:8080`.
+Then open `http://localhost:8080`.
 
-الأوضاع:
+Modes:
 
-- `smoke`: يتحقق من `sitemap.xml` ومن طلب `product/id?country=SA`
-- `backfill`: يكمل الفهرسة على دفعات محدودة حتى لا تنتهي مهلة GitHub Actions. `--max-titles 0` يكمل الكتالوج كله
-- `daily`: بعد اكتمال الاكتشاف يرصد العناوين والمواسم والحلقات الجديدة فقط، ويعيد جلب العناوين المتأثرة، ويعلّم المحذوف بغير متاح دون مسح التاريخ
-- `export`: يعيد توليد ملفات JSON وSQLite و`llms.txt` من السجلات الحالية
+- `smoke`: checks `sitemap.xml` and a `product/id?country=SA` request
+- `backfill`: continues indexing in limited batches so GitHub Actions does not time out. `--max-titles 0` processes the full catalog
+- `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, refreshes affected titles, and marks removed items unavailable without deleting history
+- `export`: regenerates JSON, SQLite, and `llms.txt` from the current records
 
-خيارات إضافية: `--max-titles` و`--with-episodes` و`--no-episodes` و`--tmdb` و`--workers`.
+Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, and `--workers`.
 
-بدون مفتاح TMDB يعمل الفهرس بالكامل من بيانات شاهد:
+Without a TMDB key, the index still works fully from the source catalog metadata:
 
 ```bash
 python -m shahid_index --mode backfill --max-titles 40
 ```
 
-مع المفتاح:
+With a key:
 
 ```bash
 export TMDB_API_KEY=your_key_here
 python -m shahid_index --mode backfill --max-titles 40 --tmdb
 ```
 
-## إضافة `TMDB_API_KEY` إلى GitHub Secrets
+## Add `TMDB_API_KEY` to GitHub Secrets
 
-لا تضع المفتاح داخل الملفات أو داخل المحادثة العامة. أضفه كسر في المستودع:
+Do not put the key in repository files or in public chat. Add it as a repository secret:
 
-1. افتح المستودع على GitHub: `hfip/Shahid-artwork-index`
-2. ادخل إلى **Settings → Secrets and variables → Actions**
-3. اضغط **New repository secret**
-4. الاسم: `TMDB_API_KEY`
-5. القيمة: مفتاح TMDB v3 من [إعدادات API في TMDB](https://www.themoviedb.org/settings/api)
-6. احفظ السر
+1. Open the repository on GitHub: `hfip/Shahid-artwork-index`
+2. Go to **Settings → Secrets and variables → Actions**
+3. Click **New repository secret**
+4. Name: `TMDB_API_KEY`
+5. Value: a TMDB v3 API key from [TMDB API settings](https://www.themoviedb.org/settings/api)
+6. Save the secret
 
-بعد ذلك شغّل يدوياً workflow باسم **Update Shahid Artwork Index** من تبويب Actions، أو انتظر التشغيل اليومي.
+Then run the **Update Shahid Artwork Index** workflow manually from the Actions tab, or wait for the daily run.
 
-## تفعيل GitHub Pages
+## Enable GitHub Pages
 
-1. من المستودع افتح **Settings → Pages**
+1. In the repository, open **Settings → Pages**
 2. Source: **Deploy from a branch**
-3. Branch: `main` والمجلد `/docs`
-4. احفظ وانتظر حتى يظهر رابط اللوحة
+3. Branch: `main` and folder `/docs`
+4. Save and wait for the dashboard URL to appear
 
-اللوحة ثابتة ولا تحتاج خطوة بناء عند الزيارة.
+The dashboard is static and does not need a build step on visit.
 
 ## GitHub Actions
 
-- `update-index.yml`: تشغيل يومي عند `00:30` بتوقيت السعودية (12:30 صباحاً بتوقيت الرياض / `21:30 UTC` / `30 21 * * *`)، أي بعد 30 دقيقة من نزول حلقات شاهد المعتاد عند منتصف الليل بتوقيت المملكة، وتشغيل يدوي مع `mode` و`max_titles`. يبدأ بفحص سريع لخريطة الموقع وطلب `product/id?country=SA` حتى يظهر أي حجب جغرافي بوضوح. بعد `discovery_complete: true` يكفي الوضع اليومي لجلب المحتوى الجديد فقط. يمرر `secrets.TMDB_API_KEY` إن وُجد، ويدفع `data/` و`docs/data/` و`llms.txt` فقط عند تغيّر فعلي في المحتوى.
-- `ci.yml`: يشغّل `pytest` عند الدفع وطلبات الدمج.
+- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, and `llms.txt` only when content actually changes.
+- `ci.yml`: runs `pytest` on pushes and pull requests.
 
-## الاختبارات
+## Tests
 
 ```bash
 pytest -q
 ```
 
-تغطي الاختبارات تحليل خرائط الموقع، وتطبيع روابط الصور، ومصالحة المعرّفات المحذوفة من الدفعات، وتوليد SQLite وJSON و`llms.txt`، وفروقات الحالة التراكمية.
+The tests cover sitemap parsing, artwork URL normalization, reconciliation of identifiers removed from batches, SQLite / JSON / `llms.txt` generation, and incremental state diffs.
 
-## الاستخدام في تطبيقات الوسائط
+## Use in media apps
 
-راجع [`llms.txt`](llms.txt) لوصف المخطط وطريقة البحث عبر JSON أو SQLite. طابِق المكتبة برقم شاهد أولاً، ثم بـ `tmdb_id` إن وُجد، ثم بالعنوان المطبّع والسنة. استخدم `poster` و`logo_png` و`backdrop` كما هي لأنها روابط مباشرة عالية الدقة.
+See [`llms.txt`](llms.txt) for the schema and for JSON or SQLite lookup notes. Match a library by source catalog id first, then by `tmdb_id` when present, then by normalized title and year. Use `poster`, `logo_png`, and `backdrop` as stored; they are direct high-resolution reference URLs.
 
-## تنويه
+## Disclaimer & Licensing
 
-البيانات الوصفية والصور ملك لأصحابها على شاهد وTMDB. المشروع لا يستضيف ملفات فيديو ولا ينسخ ملفات الصور. هذا المنتج يستخدم واجهة TMDB عند توفر المفتاح، لكنه غير معتمد أو موثّق من TMDB.
+This project is an independent, unofficial open-source metadata indexing tool and is not affiliated with, endorsed by, or sponsored by any streaming platform or media network.
+
+It stores publicly accessible metadata and reference URLs only. It does not host, mirror, distribute, or provide access to any video streams, audio files, DRM content, or image binaries.
+
+All titles, descriptions, trademarks, and artwork remain the exclusive property of their respective copyright and trademark owners.
+
+Code is released under the MIT license. Any takedown or removal requests will be honored promptly.
+
+Optional TMDB matching, when a key is present, uses the TMDB API. This product is not endorsed or certified by TMDB.
