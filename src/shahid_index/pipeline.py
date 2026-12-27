@@ -1,0 +1,442 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from shahid_index.api import ShahidAPI, parent_from_product
+from shahid_index.config import (
+    BATCH_SIZE,
+    DEFAULT_BACKFILL_TITLES,
+    DEFAULT_DAILY_TITLES,
+    SITEMAP_INDEX_URL,
+    SMOKE_MOVIE_ID,
+    Settings,
+)
+from shahid_index.http_client import HttpClient, HttpError
+from shahid_index.metadata import fetch_movie, fetch_show
+from shahid_index.sitemap import (
+    SitemapEntry,
+    arabic_child_sitemaps,
+    parse_sitemap_index,
+    parse_urlset,
+    sitemap_kind,
+)
+from shahid_index.state import (
+    apply_sitemap_diff,
+    content_fingerprint,
+    load_state,
+    mark_first_seen,
+    push_recent,
+    save_state,
+    utc_now,
+)
+from shahid_index.store import export_outputs
+from shahid_index.tmdb import TmdbClient, match_title
+
+
+class PipelineError(RuntimeError):
+    pass
+
+
+def _chunks(items: list[int], size: int) -> list[list[int]]:
+    return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def load_existing_titles(data_dir: Path) -> dict[int, dict[str, Any]]:
+    titles: dict[int, dict[str, Any]] = {}
+    titles_dir = data_dir / "titles"
+    if titles_dir.exists():
+        for path in titles_dir.glob("*.json"):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(payload, dict) and payload.get("id") is not None:
+                titles[int(payload["id"])] = payload
+    catalog_path = data_dir / "catalog.json"
+    if not titles and catalog_path.exists():
+        try:
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            catalog = {}
+        for item in catalog.get("titles") or []:
+            if item.get("id") is not None:
+                titles[int(item["id"])] = item
+    return titles
+
+
+class Indexer:
+    def __init__(self, settings: Settings, client: HttpClient | None = None):
+        self.settings = settings
+        self.client = client or HttpClient(pause=settings.pause)
+        self.api = ShahidAPI(self.client, country=settings.country)
+        self.tmdb = (
+            TmdbClient(HttpClient(pause=max(settings.pause, 0.15)), settings.tmdb_api_key)
+            if settings.tmdb_enabled and settings.tmdb_api_key
+            else None
+        )
+        self.sitemap_titles: dict[int, str] = {}
+        self.sitemap_entries: dict[int, SitemapEntry] = {}
+
+    def smoke(self) -> dict[str, Any]:
+        try:
+            xml_text = self.client.get_text(SITEMAP_INDEX_URL)
+        except HttpError as exc:
+            raise PipelineError(
+                f"تعذر جلب خريطة الموقع ({exc.status}). قد يكون المشغّل محجوباً جغرافياً."
+            ) from exc
+        children = parse_sitemap_index(xml_text)
+        arabic = arabic_child_sitemaps(children)
+        if len(children) < 8 or not arabic:
+            raise PipelineError(
+                f"خريطة الموقع غير مكتملة: {len(children)} فرعاً، منها {len(arabic)} عربياً للفهرسة."
+            )
+        movie = self.api.product_id(SMOKE_MOVIE_ID, language="AR")
+        if not movie or not movie.get("id"):
+            raise PipelineError(
+                "فشل طلب product/id مع country=SA. غالباً حجب جغرافي أو تغيّر في الواجهة."
+            )
+        stats_path = self.settings.data_dir / "stats.json"
+        previous_total = None
+        if stats_path.exists():
+            try:
+                previous_total = json.loads(stats_path.read_text(encoding="utf-8")).get("total_titles")
+            except (OSError, json.JSONDecodeError):
+                previous_total = None
+        return {
+            "ok": True,
+            "sitemap_children": len(children),
+            "arabic_sitemaps": len(arabic),
+            "smoke_movie_id": movie.get("id"),
+            "smoke_movie_title": movie.get("title"),
+            "previous_total": previous_total,
+        }
+
+    def fetch_sitemaps(self) -> dict[str, list[int]]:
+        xml_text = self.client.get_text(SITEMAP_INDEX_URL)
+        children = arabic_child_sitemaps(parse_sitemap_index(xml_text))
+        movie_ids: list[int] = []
+        episode_ids: list[int] = []
+        clip_ids: list[int] = []
+        for url in children:
+            kind = sitemap_kind(url)
+            xml_child = self.client.get_text(url)
+            entries = parse_urlset(xml_child, kind=kind)
+            for entry in entries:
+                self.sitemap_entries[entry.product_id] = entry
+                if entry.title:
+                    self.sitemap_titles[entry.product_id] = entry.title
+                if kind == "movie":
+                    movie_ids.append(entry.product_id)
+                elif kind == "clip":
+                    clip_ids.append(entry.product_id)
+                else:
+                    episode_ids.append(entry.product_id)
+        return {
+            "movie_ids": sorted(set(movie_ids)),
+            "episode_ids": sorted(set(episode_ids)),
+            "clip_ids": sorted(set(clip_ids)),
+        }
+
+    def resolve_pending(self, state: dict[str, Any], budget: int | None) -> int:
+        pending = [int(x) for x in state.get("pending_resolve_ids") or []]
+        resolved_count = 0
+        titles_meta = state.setdefault("titles", {})
+        discovered_before = set(int(k) for k in titles_meta)
+        max_new_titles = None if budget is None else max(budget * 3, budget)
+        while pending:
+            if max_new_titles is not None and (len(titles_meta) - len(discovered_before)) >= max_new_titles:
+                break
+            batch = pending[:BATCH_SIZE]
+            pending = pending[BATCH_SIZE:]
+            found = self.api.resolve_ids(batch, language="AR")
+            for pid in batch:
+                product = found.get(pid)
+                if not product:
+                    state.setdefault("resolved_ids", {})[str(pid)] = {
+                        "status": "missing",
+                        "title_id": None,
+                    }
+                    continue
+                parent = parent_from_product(product)
+                state.setdefault("resolved_ids", {})[str(pid)] = {
+                    "status": "ok",
+                    "title_id": None if not parent else parent["id"],
+                    "type": None if not parent else parent["type"],
+                }
+                if not parent:
+                    continue
+                key = str(parent["id"])
+                current = titles_meta.get(key) or {
+                    "id": parent["id"],
+                    "type": parent["type"],
+                    "title": parent.get("title"),
+                    "source_ids": [],
+                    "indexed": False,
+                }
+                source_ids = set(int(x) for x in current.get("source_ids") or [])
+                source_ids.add(pid)
+                current["source_ids"] = sorted(source_ids)
+                current["type"] = parent["type"]
+                if parent.get("title"):
+                    current["title"] = parent.get("title")
+                titles_meta[key] = current
+                pending_index = [int(x) for x in state.get("pending_index_ids") or []]
+                if not current.get("indexed") and parent["id"] not in pending_index:
+                    pending_index.append(parent["id"])
+                    state["pending_index_ids"] = pending_index
+            resolved_count += len(batch)
+            state["pending_resolve_ids"] = pending
+        if not pending:
+            state["discovery_complete"] = True
+        else:
+            state["pending_resolve_ids"] = pending
+            state["discovery_complete"] = False
+        return resolved_count
+
+    def _index_one(self, title_id: int, meta: dict[str, Any]) -> dict[str, Any] | None:
+        media_type = meta.get("type") or "SERIES"
+        if media_type == "MOVIE":
+            record = fetch_movie(self.api, title_id)
+        else:
+            record = fetch_show(
+                self.api,
+                title_id,
+                media_type=media_type,
+                with_episodes=self.settings.with_episodes,
+                sitemap_titles=self.sitemap_titles,
+            )
+        if not record:
+            return None
+        if self.tmdb is not None:
+            record["tmdb"] = match_title(self.tmdb, record)
+            if record["tmdb"] and record["tmdb"].get("tmdb_id"):
+                record["tmdb_id"] = record["tmdb"]["tmdb_id"]
+        return record
+
+    def index_pending(
+        self,
+        state: dict[str, Any],
+        existing: dict[int, dict[str, Any]],
+        limit: int | None,
+    ) -> list[int]:
+        pending = [int(x) for x in state.get("pending_index_ids") or []]
+        # Prefer a mix of types for small sample runs.
+        meta_map = state.get("titles") or {}
+        movies = [tid for tid in pending if (meta_map.get(str(tid)) or {}).get("type") == "MOVIE"]
+        series = [tid for tid in pending if (meta_map.get(str(tid)) or {}).get("type") == "SERIES"]
+        programs = [tid for tid in pending if (meta_map.get(str(tid)) or {}).get("type") == "PROGRAM"]
+        mixed: list[int] = []
+        while movies or series or programs:
+            if movies:
+                mixed.append(movies.pop(0))
+            if series:
+                mixed.append(series.pop(0))
+            if programs:
+                mixed.append(programs.pop(0))
+        indexed_now: list[int] = []
+        remaining: list[int] = []
+        for title_id in mixed:
+            if limit is not None and len(indexed_now) >= limit:
+                remaining.append(title_id)
+                continue
+            meta = meta_map.get(str(title_id)) or {"id": title_id, "type": "SERIES"}
+            record = self._index_one(title_id, meta)
+            now = utc_now()
+            if record is None:
+                previous = existing.get(title_id)
+                if previous:
+                    previous["available"] = False
+                    previous["removed_at"] = previous.get("removed_at") or now
+                    existing[title_id] = previous
+                unavailable = set(int(x) for x in state.get("unavailable_ids") or [])
+                unavailable.add(title_id)
+                state["unavailable_ids"] = sorted(unavailable)
+                meta["indexed"] = True
+                meta_map[str(title_id)] = meta
+                continue
+            first_seen = mark_first_seen(state, title_id, now)
+            previous = existing.get(title_id)
+            record["first_seen"] = first_seen
+            record["last_seen"] = now
+            record["removed_at"] = None
+            if previous is None:
+                push_recent(
+                    state,
+                    {
+                        "id": title_id,
+                        "kind": "title",
+                        "type": record.get("type"),
+                        "title_ar": record.get("title_ar"),
+                        "title_en": record.get("title_en"),
+                        "detected_at": now,
+                        "message_ar": "عنوان جديد أُضيف إلى الفهرس",
+                    },
+                )
+            else:
+                old_seasons = {int(s["id"]) for s in previous.get("seasons") or [] if s.get("id")}
+                new_seasons = {int(s["id"]) for s in record.get("seasons") or [] if s.get("id")}
+                for season_id in sorted(new_seasons - old_seasons):
+                    push_recent(
+                        state,
+                        {
+                            "id": title_id,
+                            "kind": "season",
+                            "season_id": season_id,
+                            "title_ar": record.get("title_ar"),
+                            "detected_at": now,
+                            "message_ar": "موسم جديد",
+                        },
+                    )
+                old_eps = {
+                    int(ep["id"])
+                    for season in previous.get("seasons") or []
+                    for ep in season.get("episodes") or []
+                    if ep.get("id")
+                }
+                for season in record.get("seasons") or []:
+                    for episode in season.get("episodes") or []:
+                        eid = int(episode["id"])
+                        if eid not in old_eps and previous is not None:
+                            episode["first_seen"] = now
+                            push_recent(
+                                state,
+                                {
+                                    "id": title_id,
+                                    "kind": "episode",
+                                    "episode_id": eid,
+                                    "title_ar": record.get("title_ar"),
+                                    "episode_title": episode.get("title_ar"),
+                                    "detected_at": now,
+                                    "message_ar": "حلقة جديدة",
+                                },
+                            )
+                        elif not episode.get("first_seen"):
+                            episode["first_seen"] = previous.get("first_seen") or now
+            existing[title_id] = record
+            meta["indexed"] = True
+            meta_map[str(title_id)] = meta
+            indexed_now.append(title_id)
+        # Keep titles that were skipped due to the limit, plus any not in mixed.
+        leftover = remaining + [tid for tid in pending if tid not in mixed and tid not in indexed_now]
+        # Also keep unresolved pending that were not processed because they were in mixed after limit.
+        state["pending_index_ids"] = leftover
+        state["titles"] = meta_map
+        return indexed_now
+
+    def mark_removed_titles(self, state: dict[str, Any], existing: dict[int, dict[str, Any]], removed_ids: list[int]) -> None:
+        if not removed_ids:
+            return
+        resolved = state.get("resolved_ids") or {}
+        current_sources = set(int(x) for x in state.get("sitemap_movie_ids") or [])
+        current_sources |= set(int(x) for x in state.get("sitemap_episode_ids") or [])
+        current_sources |= set(int(x) for x in state.get("sitemap_clip_ids") or [])
+        now = utc_now()
+        affected: set[int] = set()
+        for pid in removed_ids:
+            info = resolved.get(str(pid)) or {}
+            title_id = info.get("title_id")
+            if title_id:
+                affected.add(int(title_id))
+            if pid in existing:
+                affected.add(int(pid))
+        for title_id in affected:
+            meta = (state.get("titles") or {}).get(str(title_id)) or {}
+            source_ids = [int(x) for x in meta.get("source_ids") or []]
+            still_present = any(sid in current_sources for sid in source_ids) or title_id in current_sources
+            record = existing.get(title_id)
+            if record and not still_present:
+                record["available"] = False
+                record["removed_at"] = record.get("removed_at") or now
+                existing[title_id] = record
+                push_recent(
+                    state,
+                    {
+                        "id": title_id,
+                        "kind": "unavailable",
+                        "title_ar": record.get("title_ar"),
+                        "detected_at": now,
+                        "message_ar": "العنوان لم يعد ظاهراً في خرائط الموقع",
+                    },
+                )
+
+    def run(self) -> dict[str, Any]:
+        mode = self.settings.mode
+        if mode == "smoke":
+            result = self.smoke()
+            result["mode"] = "smoke"
+            return result
+
+        self.settings.data_dir.mkdir(parents=True, exist_ok=True)
+        state = load_state(self.settings.data_dir / "state.json")
+        existing = load_existing_titles(self.settings.data_dir)
+        previous_fingerprint = state.get("fingerprint")
+
+        if mode == "export":
+            titles = list(existing.values())
+            exported = export_outputs(
+                data_dir=self.settings.data_dir,
+                docs_data_dir=self.settings.docs_data_dir,
+                root=self.settings.root,
+                titles=titles,
+                state=state,
+                tmdb_enabled=bool(self.tmdb),
+            )
+            return {
+                "mode": "export",
+                "titles": len(titles),
+                "changed": exported["fingerprint"] != previous_fingerprint,
+                "fingerprint": exported["fingerprint"],
+                "stats": exported["stats"],
+            }
+
+        smoke = self.smoke()
+        sitemap_ids = self.fetch_sitemaps()
+        diff = apply_sitemap_diff(
+            state,
+            movie_ids=sitemap_ids["movie_ids"],
+            episode_ids=sitemap_ids["episode_ids"],
+            clip_ids=sitemap_ids["clip_ids"],
+        )
+
+        if mode == "daily":
+            limit = self.settings.max_titles or DEFAULT_DAILY_TITLES
+            # Daily still continues unfinished backfill in bounded chunks.
+            resolve_budget = limit
+        else:
+            limit = self.settings.max_titles or DEFAULT_BACKFILL_TITLES
+            resolve_budget = limit
+
+        resolved = self.resolve_pending(state, budget=resolve_budget)
+        indexed = self.index_pending(state, existing, limit=limit)
+        self.mark_removed_titles(state, existing, diff.get("removed") or [])
+
+        titles = list(existing.values())
+        exported = export_outputs(
+            data_dir=self.settings.data_dir,
+            docs_data_dir=self.settings.docs_data_dir,
+            root=self.settings.root,
+            titles=titles,
+            state=state,
+            tmdb_enabled=bool(self.tmdb),
+        )
+        save_state(self.settings.data_dir / "state.json", state)
+        save_state(self.settings.docs_data_dir / "state.json", state)
+        changed = exported["fingerprint"] != previous_fingerprint or bool(indexed) or bool(diff.get("added"))
+        return {
+            "mode": mode,
+            "smoke": smoke,
+            "resolved_ids": resolved,
+            "indexed_titles": len(indexed),
+            "titles": len(titles),
+            "pending_resolve": len(state.get("pending_resolve_ids") or []),
+            "pending_index": len(state.get("pending_index_ids") or []),
+            "discovery_complete": bool(state.get("discovery_complete")),
+            "added_sitemap_ids": len(diff.get("added") or []),
+            "removed_sitemap_ids": len(diff.get("removed") or []),
+            "changed": changed,
+            "fingerprint": exported["fingerprint"] or content_fingerprint(titles),
+            "stats": exported["stats"],
+            "tmdb_enabled": bool(self.tmdb),
+        }

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>فهرس شاهد للأعمال الفنية والبيانات الوصفية</title>
+    <meta
+      name="description"
+      content="لوحة عربية لفهرس شاهد: مسلسلات وبرامج وأفلام، مع البوسترات والشعارات الشفافة والخلفيات الرسمية."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Shahid Artwork Index</p>
+        <h1>فهرس شاهد للأعمال الفنية</h1>
+        <p class="lede">
+          فهرس مفتوح لمسلسلات وبرامج وأفلام شاهد، يجمع العناوين العربية والإنجليزية
+          والبوستر العمودي والشعار الشفاف والخلفية الأفقية، مع المواسم والحلقات.
+        </p>
+        <p class="mode" id="modeBanner">جاري تحميل حالة الفهرس…</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="stats" id="statsGrid" aria-live="polite"></section>
+
+      <section class="panel">
+        <div class="toolbar">
+          <label class="search">
+            <span>بحث فوري بالعربية أو الإنجليزية</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="ابحث بالعنوان أو السنة أو الرقم"
+              autocomplete="off"
+            />
+          </label>
+          <div class="filters" role="group" aria-label="تصفية النتائج">
+            <label>
+              النوع
+              <select id="typeFilter">
+                <option value="all">الكل</option>
+                <option value="SERIES">مسلسلات</option>
+                <option value="PROGRAM">برامج</option>
+                <option value="MOVIE">أفلام</option>
+              </select>
+            </label>
+            <label>
+              أعمال شاهد الأصلية
+              <select id="originalFilter">
+                <option value="all">الكل</option>
+                <option value="yes">أصلية فقط</option>
+                <option value="no">غير أصلية</option>
+              </select>
+            </label>
+            <label>
+              الأعمال الفنية
+              <select id="artFilter">
+                <option value="all">الكل</option>
+                <option value="poster">بوستر</option>
+                <option value="logo">Logo شفاف</option>
+                <option value="backdrop">خلفية</option>
+                <option value="missing">ناقص صور</option>
+              </select>
+            </label>
+            <label>
+              الإضافة
+              <select id="recentFilter">
+                <option value="all">الكل</option>
+                <option value="recent">أُضيف حديثاً</option>
+              </select>
+            </label>
+            <label>
+              مطابقة TMDB
+              <select id="tmdbFilter">
+                <option value="all">الكل</option>
+                <option value="matched">مطابق</option>
+                <option value="unmatched">غير مطابق</option>
+              </select>
+            </label>
+            <label>
+              التصنيف
+              <select id="genreFilter">
+                <option value="all">كل التصنيفات</option>
+              </select>
+            </label>
+            <label>
+              اللهجة / البلد
+              <select id="dialectFilter">
+                <option value="all">الكل</option>
+              </select>
+            </label>
+            <label>
+              الترتيب
+              <select id="sortFilter">
+                <option value="title">العنوان</option>
+                <option value="year_desc">الأحدث سنة</option>
+                <option value="year_asc">الأقدم سنة</option>
+                <option value="recent">المضاف حديثاً</option>
+                <option value="episodes">عدد الحلقات</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p class="result-count" id="resultCount"></p>
+        <div class="grid" id="catalogGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>أُضيف حديثاً</h2>
+          <p>عناوين ومواسم وحلقات رُصدت في آخر تشغيل للفهرس.</p>
+        </div>
+        <ol class="updates" id="updatesList"></ol>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <p>
+        البيانات وصفية وروابط صور رسمية من شاهد. المشروع لا يستضيف ملفات فيديو ولا ينسخ الصور.
+        الملفات المفتوحة:
+        <a href="data/catalog.json">catalog.json</a> ·
+        <a href="data/stats.json">stats.json</a> ·
+        <a href="data/recent.json">recent.json</a> ·
+        <a href="data/shahid.sqlite">SQLite</a> ·
+        <a href="llms.txt">llms.txt</a>
+      </p>
+    </footer>
+
+    <dialog id="detailModal" class="modal">
+      <form method="dialog" class="modal-close-row">
+        <button class="icon-btn" value="close" aria-label="إغلاق">إغلاق</button>
+      </form>
+      <div id="modalBody"></div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>

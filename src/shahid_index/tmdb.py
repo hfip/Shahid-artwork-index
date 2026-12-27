@@ -1,0 +1,130 @@
+from __future__ import annotations
+
+from typing import Any
+from urllib.parse import urlencode
+
+from shahid_index.http_client import HttpClient, HttpError
+from shahid_index.textutil import titles_similar, year_from_date
+
+TMDB_BASE = "https://api.themoviedb.org/3"
+
+
+def _year_ok(expected: int | None, candidate: int | None) -> bool:
+    if expected is None or candidate is None:
+        return expected is None
+    return abs(int(expected) - int(candidate)) <= 1
+
+
+def _score(title: dict[str, Any], hit: dict[str, Any], media_type: str) -> float:
+    names = [
+        hit.get("title"),
+        hit.get("name"),
+        hit.get("original_title"),
+        hit.get("original_name"),
+    ]
+    query_names = [title.get("title_en"), title.get("title_ar")]
+    similar = any(titles_similar(q, n) for q in query_names for n in names if q and n)
+    year = title.get("year")
+    hit_year = year_from_date(
+        hit.get("release_date") if media_type == "movie" else hit.get("first_air_date")
+    )
+    year_match = _year_ok(year, hit_year)
+    if similar and year_match and year is not None and hit_year is not None:
+        return 0.95
+    if similar and year_match:
+        return 0.82
+    if similar:
+        return 0.64
+    if year_match and year is not None:
+        return 0.4
+    return 0.0
+
+
+class TmdbClient:
+    def __init__(self, http: HttpClient, api_key: str):
+        self.http = http
+        self.api_key = api_key
+
+    def _get(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
+        query = dict(params)
+        query["api_key"] = self.api_key
+        url = f"{TMDB_BASE}{path}?{urlencode(query)}"
+        try:
+            data = self.http.get_json(url, headers={"Accept": "application/json"})
+        except HttpError:
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def search(self, media_type: str, query: str, year: int | None, language: str) -> list[dict[str, Any]]:
+        if not query:
+            return []
+        params: dict[str, Any] = {"query": query, "language": language, "include_adult": "false"}
+        if year:
+            if media_type == "movie":
+                params["year"] = year
+            else:
+                params["first_air_date_year"] = year
+        path = "/search/movie" if media_type == "movie" else "/search/tv"
+        data = self._get(path, params)
+        results = data.get("results") or []
+        return [item for item in results if isinstance(item, dict)]
+
+    def details(self, media_type: str, tmdb_id: int, language: str = "ar-SA") -> dict[str, Any]:
+        path = f"/movie/{tmdb_id}" if media_type == "movie" else f"/tv/{tmdb_id}"
+        return self._get(path, {"language": language})
+
+
+def match_title(client: TmdbClient | None, title: dict[str, Any]) -> dict[str, Any] | None:
+    if client is None:
+        return None
+    media = "movie" if title.get("type") == "MOVIE" else "tv"
+    if title.get("type") == "PROGRAM":
+        media = "tv"
+    queries = []
+    if title.get("title_en"):
+        queries.append((title["title_en"], "en-US"))
+    if title.get("title_ar") and title.get("title_ar") != title.get("title_en"):
+        queries.append((title["title_ar"], "ar-SA"))
+    best: dict[str, Any] | None = None
+    best_score = 0.0
+    year = title.get("year")
+    for query, language in queries:
+        hits = client.search(media, query, year, language)
+        if not hits and year:
+            hits = client.search(media, query, None, language)
+        for hit in hits[:8]:
+            score = _score(title, hit, media)
+            if score > best_score:
+                best_score = score
+                best = hit
+        if best_score >= 0.95:
+            break
+    if not best or best_score < 0.64:
+        return {
+            "tmdb_id": None,
+            "media_type": media,
+            "confidence": best_score,
+            "matched": False,
+            "missing_arabic_poster": None,
+            "missing_arabic_overview": None,
+            "tmdb_url": None,
+        }
+    tmdb_id = int(best["id"])
+    details = client.details(media, tmdb_id, language="ar-SA")
+    poster = details.get("poster_path") or best.get("poster_path")
+    overview = (details.get("overview") or "").strip()
+    tmdb_url = (
+        f"https://www.themoviedb.org/movie/{tmdb_id}"
+        if media == "movie"
+        else f"https://www.themoviedb.org/tv/{tmdb_id}"
+    )
+    return {
+        "tmdb_id": tmdb_id,
+        "media_type": media,
+        "confidence": round(best_score, 3),
+        "matched": True,
+        "missing_arabic_poster": not bool(poster),
+        "missing_arabic_overview": not bool(overview),
+        "tmdb_url": tmdb_url,
+        "tmdb_title": details.get("title") or details.get("name") or best.get("title") or best.get("name"),
+    }

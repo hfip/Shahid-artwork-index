@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://shahid.mbc.net/sitemap-livestream.xml</loc></sitemap>
+  <sitemap><loc>https://shahid.mbc.net/sitemap-en-movies.xml</loc></sitemap>
+  <sitemap><loc>https://shahid.mbc.net/sitemap-movies.xml</loc></sitemap>
+  <sitemap><loc>https://shahid.mbc.net/sitemap-series-episodes-0.xml</loc></sitemap>
+  <sitemap><loc>https://shahid.mbc.net/sitemap-shows-episodes-0.xml</loc></sitemap>
+  <sitemap><loc>https://shahid.mbc.net/sitemap-series-clips.xml</loc></sitemap>
+  <sitemap><loc>https://shahid.mbc.net/sitemap-shows-clips.xml</loc></sitemap>
+</sitemapindex>

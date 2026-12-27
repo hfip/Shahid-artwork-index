@@ -1,0 +1,99 @@
+{
+  "id": 85119,
+  "type": "MOVIE",
+  "title_ar": "لا تراجع ولا استسلام: القبضة الدامية",
+  "title_en": "La Tarago' Wa La Esteslam: El Qabda El Damiya",
+  "description_ar": "في مهمة سرية للقبض على زعيم عصابة مخدرات خطير، تطلب الشرطة من هزلوم، وهو شاب بسيط، انتحال شخصية مساعده أدهم بعد مقتله.",
+  "description_en": "In a top-secret mission to catch a notorious drug kingpin, the police ask Hazaloum, a naïve young man, to go undercover as his right-hand man, Adham, after he is killed.",
+  "year": 2010,
+  "dialect_ar": "مصري",
+  "dialect_en": "Egyptian",
+  "genres": [
+    {
+      "id": 7935,
+      "title_ar": "أكشن",
+      "title_en": "Action"
+    },
+    {
+      "id": 7858,
+      "title_ar": "كوميدي",
+      "title_en": "Comedy"
+    },
+    {
+      "id": 49923064877829,
+      "title_ar": "مصري",
+      "title_en": "Egyptian"
+    }
+  ],
+  "people": [
+    {
+      "id": 2779,
+      "name_ar": "احمد مكي",
+      "name_en": "Ahmed Mekky",
+      "role": "cast"
+    },
+    {
+      "id": 2667,
+      "name_ar": "دنيا سمير غانم",
+      "name_en": "Donia Samir Ghanem",
+      "role": "cast"
+    },
+    {
+      "id": 175560,
+      "name_ar": "ماجد الكدواني",
+      "name_en": "Maged El Kedwany",
+      "role": "cast"
+    },
+    {
+      "id": 140307,
+      "name_ar": "دلال عبد العزيز",
+      "name_en": "Dalal Abdel Aziz",
+      "role": "cast"
+    },
+    {
+      "id": 2426,
+      "name_ar": "محمد شاهين",
+      "name_en": "Mohamed Shahin",
+      "role": "cast"
+    },
+    {
+      "id": 110672,
+      "name_ar": "محمد سلام",
+      "name_en": "Mohamed Sallam",
+      "role": "cast"
+    },
+    {
+      "id": 174193,
+      "name_ar": "احمد الجندي",
+      "name_en": "Ahmed Elgendy",
+      "role": "director"
+    }
+  ],
+  "shahid_original": false,
+  "explicit_content": false,
+  "available": true,
+  "duration": 7239,
+  "season_count": 0,
+  "episode_count": 0,
+  "seasons": [],
+  "artwork": {
+    "poster": "https://shahid.mbc.net/mediaObject/2023/bedour2/Poster_La_Tarago-WaLa_Esteslam/original/Poster_La_Tarago-WaLa_Esteslam.jpg",
+    "logo": "https://shahid.mbc.net/mediaObject/2023/bedour2/Logo_La_Tarago-WaLa_Esteslam/original/Logo_La_Tarago-WaLa_Esteslam.png",
+    "logo_png": "https://shahid.mbc.net/mediaObject/2023/bedour2/Logo_La_Tarago-WaLa_Esteslam/original/Logo_La_Tarago-WaLa_Esteslam.png?type=png",
+    "backdrop": "https://shahid.mbc.net/mediaObject/Curation_2023/Hero/SEP/AR_la_Trajo_Hero_AR/original/AR_la_Trajo_Hero_AR.jpg",
+    "thumbnail": "https://shahid.mbc.net/mediaObject/2023/bedour2/Thump_La_Tarago-WaLa_Esteslam/original/Thump_La_Tarago-WaLa_Esteslam.jpg",
+    "landscape_clean": "https://shahid.mbc.net/mediaObject/2023/bedour2/Thump_Clean2_La_Tarago-WaLa_Esteslam/original/Thump_Clean2_La_Tarago'WaLa_Esteslam.jpg",
+    "poster_clean": "https://shahid.mbc.net/mediaObject/Curation_2024/Clean-images/JULY/la_taraj3_la_estslam_poster_clean/original/la_taraj3_la_estslam_poster_clean.jpg",
+    "has_poster": true,
+    "has_logo": true,
+    "has_backdrop": true
+  },
+  "shahid_url": "https://shahid.mbc.net/ar/movies/لا-تراجع-ولا-استسلام:-القبضة-الدامية/movie-85119",
+  "player_url": "https://shahid.mbc.net/ar/player/movies/لا-تراجع-ولا-استسلام:-القبضة-الدامية/id-85119",
+  "created_date": "2023-09-23T00:00:00+0000",
+  "modified_date": "2026-12-12T01:31:14+0000",
+  "content_original_language": "ar",
+  "first_seen": "2026-12-27T02:10:41Z",
+  "last_seen": "2026-12-27T02:10:41Z",
+  "removed_at": null
+}

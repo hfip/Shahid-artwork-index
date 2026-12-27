@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://shahid.mbc.net/ar/player/movies/spider-man:-homecoming/id-1020654</loc>
+    <lastmod>2026-12-01</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://mbcshahid.net/mediaObject/f7036807-2177-4b4c-9de2-dc4b98eba5e9</video:thumbnail_loc>
+      <video:title>Spider-Man: Homecoming</video:title>
+      <video:description>وصف الفيلم</video:description>
+      <video:tag>توم هولاند null</video:tag>
+      <video:category>أكشن</video:category>
+      <video:family_friendly>Yes</video:family_friendly>
+      <video:duration>7680</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://shahid.mbc.net/ar/player/movies/other/id-1020654</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+</urlset>

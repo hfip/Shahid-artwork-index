@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-27T02:11:07Z",
+  "last_updated": "2026-12-27T02:11:07Z",
+  "total_titles": 36,
+  "available_titles": 36,
+  "unavailable_titles": 0,
+  "movies": 12,
+  "series": 12,
+  "programs": 12,
+  "episodes": 1923,
+  "shahid_originals": 0,
+  "poster_coverage": 36,
+  "logo_coverage": 33,
+  "backdrop_coverage": 36,
+  "poster_coverage_pct": 100.0,
+  "logo_coverage_pct": 91.7,
+  "backdrop_coverage_pct": 100.0,
+  "tmdb_enabled": false,
+  "tmdb_matched": 0
+}
