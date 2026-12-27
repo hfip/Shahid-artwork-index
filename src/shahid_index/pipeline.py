@@ -281,8 +281,6 @@ class Indexer:
             selected.append(title_id)
 
         workers = max(1, int(self.settings.workers or 1))
-        fetched: dict[int, dict[str, Any] | None] = {}
-        failed: set[int] = set()
 
         def _fetch(title_id: int) -> tuple[int, dict[str, Any] | None, Exception | None]:
             meta = meta_map.get(str(title_id)) or {"id": title_id, "type": "SERIES"}
@@ -291,172 +289,180 @@ class Indexer:
             except Exception as exc:  # noqa: BLE001
                 return title_id, None, exc
 
-        if workers == 1 or len(selected) <= 1:
-            for title_id in selected:
-                tid, record, error = _fetch(title_id)
+        titles_dir = self.settings.data_dir / "titles"
+        titles_dir.mkdir(parents=True, exist_ok=True)
+        wave_size = max(workers, CHECKPOINT_EVERY)
+        for wave_start in range(0, len(selected), wave_size):
+            wave = selected[wave_start : wave_start + wave_size]
+            fetched: dict[int, dict[str, Any] | None] = {}
+            failed: set[int] = set()
+            if workers == 1 or len(wave) <= 1:
+                results = [_fetch(title_id) for title_id in wave]
+            else:
+                results = []
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    future_map = {pool.submit(_fetch, title_id): title_id for title_id in wave}
+                    for future in as_completed(future_map):
+                        results.append(future.result())
+            for tid, record, error in results:
                 if error is not None:
                     print(f"تعذر فهرسة {tid}: {error}", flush=True)
                     failed.add(tid)
                 else:
                     fetched[tid] = record
-        else:
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                future_map = {pool.submit(_fetch, title_id): title_id for title_id in selected}
-                done = 0
-                for future in as_completed(future_map):
-                    tid, record, error = future.result()
-                    done += 1
-                    if error is not None:
-                        print(f"تعذر فهرسة {tid}: {error}", flush=True)
-                        failed.add(tid)
-                    else:
-                        fetched[tid] = record
-                    if done % CHECKPOINT_EVERY == 0:
-                        print(f"جاري الفهرسة: {done}/{len(selected)}", flush=True)
 
-        titles_dir = self.settings.data_dir / "titles"
-        titles_dir.mkdir(parents=True, exist_ok=True)
-        for title_id in selected:
-            if title_id in failed:
-                remaining.append(title_id)
-                continue
-            meta = meta_map.get(str(title_id)) or {"id": title_id, "type": "SERIES"}
-            record = fetched.get(title_id)
-            now = utc_now()
-            if record is None:
+            for title_id in wave:
+                if title_id in failed:
+                    remaining.append(title_id)
+                    continue
+                meta = meta_map.get(str(title_id)) or {"id": title_id, "type": "SERIES"}
+                record = fetched.get(title_id)
+                now = utc_now()
+                if record is None:
+                    previous = existing.get(title_id)
+                    if previous:
+                        previous["available"] = False
+                        previous["removed_at"] = previous.get("removed_at") or now
+                        existing[title_id] = previous
+                        write_json(titles_dir / f"{title_id}.json", previous, compact=True)
+                    unavailable = set(int(x) for x in state.get("unavailable_ids") or [])
+                    unavailable.add(title_id)
+                    state["unavailable_ids"] = sorted(unavailable)
+                    meta["indexed"] = True
+                    meta_map[str(title_id)] = meta
+                    indexed_now.append(title_id)
+                    continue
+                first_seen = mark_first_seen(state, title_id, now)
                 previous = existing.get(title_id)
-                if previous:
-                    previous["available"] = False
-                    previous["removed_at"] = previous.get("removed_at") or now
-                    existing[title_id] = previous
-                    write_json(titles_dir / f"{title_id}.json", previous, compact=True)
-                unavailable = set(int(x) for x in state.get("unavailable_ids") or [])
-                unavailable.add(title_id)
-                state["unavailable_ids"] = sorted(unavailable)
-                meta["indexed"] = True
-                meta_map[str(title_id)] = meta
-                continue
-            first_seen = mark_first_seen(state, title_id, now)
-            previous = existing.get(title_id)
-            record["first_seen"] = first_seen
-            record["last_seen"] = now
-            record["removed_at"] = None
-            if previous is None:
-                push_recent(
-                    state,
-                    {
-                        "id": title_id,
-                        "kind": "title",
-                        "type": record.get("type"),
-                        "title_ar": record.get("title_ar"),
-                        "title_en": record.get("title_en"),
-                        "detected_at": now,
-                        "message_ar": "عنوان جديد أُضيف إلى الفهرس",
-                    },
-                )
-            else:
-                old_seasons = {int(s["id"]) for s in previous.get("seasons") or [] if s.get("id")}
-                new_seasons = {int(s["id"]) for s in record.get("seasons") or [] if s.get("id")}
-                for season_id in sorted(new_seasons - old_seasons):
+                record["first_seen"] = first_seen
+                record["last_seen"] = now
+                record["removed_at"] = None
+                if previous is None:
                     push_recent(
                         state,
                         {
                             "id": title_id,
-                            "kind": "season",
-                            "season_id": season_id,
+                            "kind": "title",
+                            "type": record.get("type"),
                             "title_ar": record.get("title_ar"),
+                            "title_en": record.get("title_en"),
                             "detected_at": now,
-                            "message_ar": "موسم جديد",
+                            "message_ar": "عنوان جديد أُضيف إلى الفهرس",
                         },
                     )
-                old_eps = {
-                    int(ep["id"]): ep
-                    for season in previous.get("seasons") or []
-                    for ep in season.get("episodes") or []
-                    if ep.get("id")
-                }
-                for season in record.get("seasons") or []:
-                    for episode in season.get("episodes") or []:
-                        eid = int(episode["id"])
-                        previous_episode = old_eps.get(eid)
-                        if previous_episode is None and previous is not None:
-                            episode["first_seen"] = now
-                            push_recent(
-                                state,
-                                {
-                                    "id": title_id,
-                                    "kind": "episode",
-                                    "episode_id": eid,
-                                    "title_ar": record.get("title_ar"),
-                                    "episode_title": episode.get("title_ar"),
-                                    "detected_at": now,
-                                    "message_ar": "حلقة جديدة",
-                                },
-                            )
-                        elif previous_episode is not None:
-                            episode["first_seen"] = previous_episode.get("first_seen") or previous.get("first_seen") or now
-                        elif not episode.get("first_seen"):
-                            episode["first_seen"] = previous.get("first_seen") or now
-                new_eps = {
-                    int(ep["id"])
-                    for season in record.get("seasons") or []
-                    for ep in season.get("episodes") or []
-                    if ep.get("id")
-                }
-                seasons_by_id = {
-                    int(season["id"]): season
-                    for season in record.get("seasons") or []
-                    if season.get("id")
-                }
-                for season in previous.get("seasons") or []:
-                    season_id = int(season["id"]) if season.get("id") else None
-                    target_season = seasons_by_id.get(season_id) if season_id else None
-                    if target_season is None and season_id:
-                        target_season = {
-                            "id": season_id,
-                            "season_number": season.get("season_number"),
-                            "title_ar": season.get("title_ar"),
-                            "title_en": season.get("title_en"),
-                            "episode_count": 0,
-                            "playlist_id": season.get("playlist_id"),
-                            "episodes": [],
-                        }
-                        record.setdefault("seasons", []).append(target_season)
-                        seasons_by_id[season_id] = target_season
-                    if target_season is None:
-                        continue
-                    kept = list(target_season.get("episodes") or [])
-                    for previous_episode in season.get("episodes") or []:
-                        eid = previous_episode.get("id")
-                        if eid is None or int(eid) in new_eps:
+                else:
+                    old_seasons = {int(s["id"]) for s in previous.get("seasons") or [] if s.get("id")}
+                    new_seasons = {int(s["id"]) for s in record.get("seasons") or [] if s.get("id")}
+                    for season_id in sorted(new_seasons - old_seasons):
+                        push_recent(
+                            state,
+                            {
+                                "id": title_id,
+                                "kind": "season",
+                                "season_id": season_id,
+                                "title_ar": record.get("title_ar"),
+                                "detected_at": now,
+                                "message_ar": "موسم جديد",
+                            },
+                        )
+                    old_eps = {
+                        int(ep["id"]): ep
+                        for season in previous.get("seasons") or []
+                        for ep in season.get("episodes") or []
+                        if ep.get("id")
+                    }
+                    for season in record.get("seasons") or []:
+                        for episode in season.get("episodes") or []:
+                            eid = int(episode["id"])
+                            previous_episode = old_eps.get(eid)
+                            if previous_episode is None and previous is not None:
+                                episode["first_seen"] = now
+                                push_recent(
+                                    state,
+                                    {
+                                        "id": title_id,
+                                        "kind": "episode",
+                                        "episode_id": eid,
+                                        "title_ar": record.get("title_ar"),
+                                        "episode_title": episode.get("title_ar"),
+                                        "detected_at": now,
+                                        "message_ar": "حلقة جديدة",
+                                    },
+                                )
+                            elif previous_episode is not None:
+                                episode["first_seen"] = (
+                                    previous_episode.get("first_seen") or previous.get("first_seen") or now
+                                )
+                            elif not episode.get("first_seen"):
+                                episode["first_seen"] = previous.get("first_seen") or now
+                    new_eps = {
+                        int(ep["id"])
+                        for season in record.get("seasons") or []
+                        for ep in season.get("episodes") or []
+                        if ep.get("id")
+                    }
+                    seasons_by_id = {
+                        int(season["id"]): season
+                        for season in record.get("seasons") or []
+                        if season.get("id")
+                    }
+                    for season in previous.get("seasons") or []:
+                        season_id = int(season["id"]) if season.get("id") else None
+                        target_season = seasons_by_id.get(season_id) if season_id else None
+                        if target_season is None and season_id:
+                            target_season = {
+                                "id": season_id,
+                                "season_number": season.get("season_number"),
+                                "title_ar": season.get("title_ar"),
+                                "title_en": season.get("title_en"),
+                                "episode_count": 0,
+                                "playlist_id": season.get("playlist_id"),
+                                "episodes": [],
+                            }
+                            record.setdefault("seasons", []).append(target_season)
+                            seasons_by_id[season_id] = target_season
+                        if target_season is None:
                             continue
-                        removed_episode = dict(previous_episode)
-                        removed_episode["available"] = False
-                        kept.append(removed_episode)
-                    target_season["episodes"] = kept
-                    target_season["episode_count"] = len(
-                        [ep for ep in kept if ep.get("available", True)]
+                        kept = list(target_season.get("episodes") or [])
+                        for previous_episode in season.get("episodes") or []:
+                            eid = previous_episode.get("id")
+                            if eid is None or int(eid) in new_eps:
+                                continue
+                            removed_episode = dict(previous_episode)
+                            removed_episode["available"] = False
+                            kept.append(removed_episode)
+                        target_season["episodes"] = kept
+                        target_season["episode_count"] = len(
+                            [ep for ep in kept if ep.get("available", True)]
+                        )
+                    record["season_count"] = len(record.get("seasons") or [])
+                    record["episode_count"] = sum(
+                        int(season.get("episode_count") or 0) for season in record.get("seasons") or []
                     )
-                record["season_count"] = len(record.get("seasons") or [])
-                record["episode_count"] = sum(
-                    int(season.get("episode_count") or 0) for season in record.get("seasons") or []
+                existing[title_id] = record
+                meta["indexed"] = True
+                meta_map[str(title_id)] = meta
+                write_json(titles_dir / f"{title_id}.json", record, compact=True)
+                indexed_now.append(title_id)
+
+            state["pending_index_ids"] = list(
+                dict.fromkeys(
+                    remaining
+                    + [tid for tid in selected if tid not in indexed_now]
+                    + [tid for tid in pending if tid not in mixed]
                 )
-            existing[title_id] = record
-            meta["indexed"] = True
-            meta_map[str(title_id)] = meta
-            write_json(titles_dir / f"{title_id}.json", record, compact=True)
-            indexed_now.append(title_id)
-            if len(indexed_now) % CHECKPOINT_EVERY == 0:
-                state["pending_index_ids"] = remaining + [
-                    tid for tid in selected if tid not in indexed_now
-                ] + [tid for tid in pending if tid not in mixed]
-                state["titles"] = meta_map
-                save_state(self.settings.data_dir / "state.json", state)
-                print(
-                    f"فُهرس الآن {len(indexed_now)} عنواناً، الإجمالي المحفوظ {len(existing)}",
-                    flush=True,
-                )
-        leftover = remaining + [tid for tid in pending if tid not in mixed and tid not in indexed_now]
+            )
+            state["titles"] = meta_map
+            save_state(self.settings.data_dir / "state.json", state)
+            print(
+                f"فُهرس الآن {len(indexed_now)} عنواناً، الإجمالي المحفوظ {len(existing)}",
+                flush=True,
+            )
+        leftover = remaining + [
+            tid for tid in selected if tid not in indexed_now and tid not in remaining
+        ] + [tid for tid in pending if tid not in mixed and tid not in indexed_now]
+        # Keep failed titles queued; titles marked unavailable are already indexed.
+        leftover = list(dict.fromkeys(leftover))
         state["pending_index_ids"] = leftover
         state["titles"] = meta_map
         save_state(self.settings.data_dir / "state.json", state)
