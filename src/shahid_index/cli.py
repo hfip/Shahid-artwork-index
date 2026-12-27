@@ -39,6 +39,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--json", action="store_true", help="اطبع ملخصاً بصيغة JSON")
     parser.add_argument("--pause", type=float, default=None, help="فاصل لطيف بين الطلبات بالثواني")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="عدد العمال المتوازيين بلطف (افتراضي 6)",
+    )
     return parser
 
 
@@ -51,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         with_episodes=args.with_episodes,
         tmdb=args.tmdb,
         pause=args.pause,
+        workers=args.workers,
     )
     indexer = Indexer(settings)
     try:

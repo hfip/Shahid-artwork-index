@@ -13,3 +13,6 @@ def test_cli_modes_and_flags():
     assert args.tmdb is True
     args = parser.parse_args(["--mode", "daily", "--no-episodes"])
     assert args.with_episodes is False
+    args = parser.parse_args(["--mode", "backfill", "--max-titles", "0", "--workers", "6"])
+    assert args.max_titles == 0
+    assert args.workers == 6

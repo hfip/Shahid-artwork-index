@@ -20,13 +20,13 @@
 | `data/catalog.json` | فهرس خفيف للبحث والتصفية في اللوحة |
 | `data/recent.json` | العناوين والمواسم والحلقات المضافة حديثاً |
 | `data/stats.json` | الأعداد حسب النوع والحلقات وأعمال شاهد الأصلية وتغطية الصور وآخر تحديث |
-| `data/state.json` | طابور الزحف وبصمة المحتوى حتى لا تُحفظ إلا التغييرات الفعلية |
-| `data/shahid.sqlite` | قاعدة علائقية: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches` |
+| `data/state.json` | طابور الزحف المضغوط وبصمة المحتوى حتى لا تُحفظ إلا التغييرات الفعلية |
+| `data/shahid.sqlite` | قاعدة علائقية بعد `VACUUM`: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches` |
 | `data/titles/<id>.json` | السجل الكامل للعنوان مع المواسم والحلقات |
 | `docs/` | لوحة عربية RTL جاهزة لـ GitHub Pages |
 | `llms.txt` | وصف المخطط وطريقة الاستخدام للتطبيقات والنماذج |
 
-نسخة مطابقة من ملفات البيانات تُنسخ إلى `docs/data/` حتى تقرأها اللوحة مباشرة.
+اللوحة تقرأ من `docs/data/` الفهرس الخفيف والإحصاءات والتحديثات وملفات العناوين، مع نسخة `shahid.sqlite.gz` بدل تكرار قاعدة SQLite غير المضغوطة.
 
 ## مخطط SQLite
 
@@ -63,6 +63,7 @@ ORDER BY season_number, episode_number;
 python -m pip install -e ".[dev]"
 python -m shahid_index --mode smoke
 python -m shahid_index --mode backfill --max-titles 40 --with-episodes
+python -m shahid_index --mode backfill --max-titles 0 --workers 6 --with-episodes
 python -m http.server 8080 --directory docs
 ```
 
@@ -71,11 +72,11 @@ python -m http.server 8080 --directory docs
 الأوضاع:
 
 - `smoke`: يتحقق من `sitemap.xml` ومن طلب `product/id?country=SA`
-- `backfill`: يكمل الفهرسة على دفعات محدودة حتى لا تنتهي مهلة GitHub Actions
-- `daily`: يرصد العناوين والمواسم والحلقات الجديدة، ويعلّم المحذوف بغير متاح دون مسح التاريخ
+- `backfill`: يكمل الفهرسة على دفعات محدودة حتى لا تنتهي مهلة GitHub Actions. `--max-titles 0` يكمل الكتالوج كله
+- `daily`: بعد اكتمال الاكتشاف يرصد العناوين والمواسم والحلقات الجديدة فقط، ويعيد جلب العناوين المتأثرة، ويعلّم المحذوف بغير متاح دون مسح التاريخ
 - `export`: يعيد توليد ملفات JSON وSQLite و`llms.txt` من السجلات الحالية
 
-خيارات إضافية: `--max-titles` و`--with-episodes` و`--no-episodes` و`--tmdb`.
+خيارات إضافية: `--max-titles` و`--with-episodes` و`--no-episodes` و`--tmdb` و`--workers`.
 
 بدون مفتاح TMDB يعمل الفهرس بالكامل من بيانات شاهد:
 
@@ -114,7 +115,7 @@ python -m shahid_index --mode backfill --max-titles 40 --tmdb
 
 ## GitHub Actions
 
-- `update-index.yml`: تشغيل يومي عند `30 3 * * *` وتشغيل يدوي مع `mode` و`max_titles`. يبدأ بفحص سريع لخريطة الموقع وطلب `product/id?country=SA` حتى يظهر أي حجب جغرافي بوضوح. يمرر `secrets.TMDB_API_KEY` إن وُجد، ويدفع `data/` و`docs/data/` و`llms.txt` فقط عند تغيّر فعلي في المحتوى.
+- `update-index.yml`: تشغيل يومي عند `30 3 * * *` وتشغيل يدوي مع `mode` و`max_titles`. يبدأ بفحص سريع لخريطة الموقع وطلب `product/id?country=SA` حتى يظهر أي حجب جغرافي بوضوح. بعد `discovery_complete: true` يكفي الوضع اليومي لجلب المحتوى الجديد فقط. يمرر `secrets.TMDB_API_KEY` إن وُجد، ويدفع `data/` و`docs/data/` و`llms.txt` فقط عند تغيّر فعلي في المحتوى.
 - `ci.yml`: يشغّل `pytest` عند الدفع وطلبات الدمج.
 
 ## الاختبارات

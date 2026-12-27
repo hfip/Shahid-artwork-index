@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
 from shahid_index.api import ShahidAPI, parent_from_product
 from shahid_index.config import (
     BATCH_SIZE,
+    CHECKPOINT_EVERY,
     DEFAULT_BACKFILL_TITLES,
     DEFAULT_DAILY_TITLES,
     SITEMAP_INDEX_URL,
@@ -28,10 +30,12 @@ from shahid_index.state import (
     load_state,
     mark_first_seen,
     push_recent,
+    queue_title_refresh,
+    resolved_title_id,
     save_state,
     utc_now,
 )
-from shahid_index.store import export_outputs
+from shahid_index.store import export_outputs, write_json
 from shahid_index.tmdb import TmdbClient, match_title
 
 
@@ -139,60 +143,92 @@ class Indexer:
             "clip_ids": sorted(set(clip_ids)),
         }
 
+    def _apply_resolved_batch(
+        self,
+        state: dict[str, Any],
+        batch: list[int],
+        found: dict[int, dict[str, Any]],
+    ) -> None:
+        titles_meta = state.setdefault("titles", {})
+        resolved_ids = state.setdefault("resolved_ids", {})
+        for pid in batch:
+            product = found.get(pid)
+            if not product:
+                resolved_ids[str(pid)] = 0
+                continue
+            parent = parent_from_product(product)
+            resolved_ids[str(pid)] = 0 if not parent else int(parent["id"])
+            if not parent:
+                continue
+            key = str(parent["id"])
+            current = titles_meta.get(key) or {
+                "id": parent["id"],
+                "type": parent["type"],
+                "title": parent.get("title"),
+                "source_ids": [],
+                "indexed": False,
+            }
+            source_ids = set(int(x) for x in current.get("source_ids") or [])
+            is_new_source = pid not in source_ids
+            source_ids.add(pid)
+            current["source_ids"] = sorted(source_ids)
+            current["type"] = parent["type"]
+            if parent.get("title"):
+                current["title"] = parent.get("title")
+            titles_meta[key] = current
+            pending_index = [int(x) for x in state.get("pending_index_ids") or []]
+            needs_index = (not current.get("indexed")) or is_new_source
+            if needs_index and parent["id"] not in pending_index:
+                pending_index.append(parent["id"])
+                state["pending_index_ids"] = pending_index
+            if is_new_source and current.get("indexed"):
+                queue_title_refresh(state, int(parent["id"]))
+
     def resolve_pending(self, state: dict[str, Any], budget: int | None) -> int:
         pending = [int(x) for x in state.get("pending_resolve_ids") or []]
         resolved_count = 0
         titles_meta = state.setdefault("titles", {})
         discovered_before = set(int(k) for k in titles_meta)
         max_new_titles = None if budget is None else max(budget * 3, budget)
+        workers = max(1, int(self.settings.workers or 1))
+        batches_since_checkpoint = 0
         while pending:
             if max_new_titles is not None and (len(titles_meta) - len(discovered_before)) >= max_new_titles:
                 break
-            batch = pending[:BATCH_SIZE]
-            pending = pending[BATCH_SIZE:]
-            found = self.api.resolve_ids(batch, language="AR")
-            for pid in batch:
-                product = found.get(pid)
-                if not product:
-                    state.setdefault("resolved_ids", {})[str(pid)] = {
-                        "status": "missing",
-                        "title_id": None,
+            wave_size = BATCH_SIZE * workers
+            wave = pending[:wave_size]
+            pending = pending[wave_size:]
+            batches = _chunks(wave, BATCH_SIZE)
+            results: list[tuple[list[int], dict[int, dict[str, Any]]]] = []
+            if workers == 1 or len(batches) == 1:
+                for batch in batches:
+                    results.append((batch, self.api.resolve_ids(batch, language="AR")))
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    future_map = {
+                        pool.submit(self.api.resolve_ids, batch, "AR"): batch for batch in batches
                     }
-                    continue
-                parent = parent_from_product(product)
-                state.setdefault("resolved_ids", {})[str(pid)] = {
-                    "status": "ok",
-                    "title_id": None if not parent else parent["id"],
-                    "type": None if not parent else parent["type"],
-                }
-                if not parent:
-                    continue
-                key = str(parent["id"])
-                current = titles_meta.get(key) or {
-                    "id": parent["id"],
-                    "type": parent["type"],
-                    "title": parent.get("title"),
-                    "source_ids": [],
-                    "indexed": False,
-                }
-                source_ids = set(int(x) for x in current.get("source_ids") or [])
-                source_ids.add(pid)
-                current["source_ids"] = sorted(source_ids)
-                current["type"] = parent["type"]
-                if parent.get("title"):
-                    current["title"] = parent.get("title")
-                titles_meta[key] = current
-                pending_index = [int(x) for x in state.get("pending_index_ids") or []]
-                if not current.get("indexed") and parent["id"] not in pending_index:
-                    pending_index.append(parent["id"])
-                    state["pending_index_ids"] = pending_index
-            resolved_count += len(batch)
+                    for future in as_completed(future_map):
+                        batch = future_map[future]
+                        results.append((batch, future.result()))
+            for batch, found in results:
+                self._apply_resolved_batch(state, batch, found)
+                resolved_count += len(batch)
+                batches_since_checkpoint += 1
             state["pending_resolve_ids"] = pending
+            if batches_since_checkpoint >= CHECKPOINT_EVERY:
+                save_state(self.settings.data_dir / "state.json", state)
+                print(
+                    f"حلّ المعرّفات: {resolved_count}، المتبقي {len(pending)}، العناوين المكتشفة {len(titles_meta)}",
+                    flush=True,
+                )
+                batches_since_checkpoint = 0
         if not pending:
             state["discovery_complete"] = True
         else:
             state["pending_resolve_ids"] = pending
             state["discovery_complete"] = False
+        save_state(self.settings.data_dir / "state.json", state)
         return resolved_count
 
     def _index_one(self, title_id: int, meta: dict[str, Any]) -> dict[str, Any] | None:
@@ -237,12 +273,55 @@ class Indexer:
                 mixed.append(programs.pop(0))
         indexed_now: list[int] = []
         remaining: list[int] = []
+        selected: list[int] = []
         for title_id in mixed:
-            if limit is not None and len(indexed_now) >= limit:
+            if limit is not None and len(selected) >= limit:
+                remaining.append(title_id)
+                continue
+            selected.append(title_id)
+
+        workers = max(1, int(self.settings.workers or 1))
+        fetched: dict[int, dict[str, Any] | None] = {}
+        failed: set[int] = set()
+
+        def _fetch(title_id: int) -> tuple[int, dict[str, Any] | None, Exception | None]:
+            meta = meta_map.get(str(title_id)) or {"id": title_id, "type": "SERIES"}
+            try:
+                return title_id, self._index_one(title_id, meta), None
+            except Exception as exc:  # noqa: BLE001
+                return title_id, None, exc
+
+        if workers == 1 or len(selected) <= 1:
+            for title_id in selected:
+                tid, record, error = _fetch(title_id)
+                if error is not None:
+                    print(f"تعذر فهرسة {tid}: {error}", flush=True)
+                    failed.add(tid)
+                else:
+                    fetched[tid] = record
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                future_map = {pool.submit(_fetch, title_id): title_id for title_id in selected}
+                done = 0
+                for future in as_completed(future_map):
+                    tid, record, error = future.result()
+                    done += 1
+                    if error is not None:
+                        print(f"تعذر فهرسة {tid}: {error}", flush=True)
+                        failed.add(tid)
+                    else:
+                        fetched[tid] = record
+                    if done % CHECKPOINT_EVERY == 0:
+                        print(f"جاري الفهرسة: {done}/{len(selected)}", flush=True)
+
+        titles_dir = self.settings.data_dir / "titles"
+        titles_dir.mkdir(parents=True, exist_ok=True)
+        for title_id in selected:
+            if title_id in failed:
                 remaining.append(title_id)
                 continue
             meta = meta_map.get(str(title_id)) or {"id": title_id, "type": "SERIES"}
-            record = self._index_one(title_id, meta)
+            record = fetched.get(title_id)
             now = utc_now()
             if record is None:
                 previous = existing.get(title_id)
@@ -250,6 +329,7 @@ class Indexer:
                     previous["available"] = False
                     previous["removed_at"] = previous.get("removed_at") or now
                     existing[title_id] = previous
+                    write_json(titles_dir / f"{title_id}.json", previous, compact=True)
                 unavailable = set(int(x) for x in state.get("unavailable_ids") or [])
                 unavailable.add(title_id)
                 state["unavailable_ids"] = sorted(unavailable)
@@ -290,7 +370,7 @@ class Indexer:
                         },
                     )
                 old_eps = {
-                    int(ep["id"])
+                    int(ep["id"]): ep
                     for season in previous.get("seasons") or []
                     for ep in season.get("episodes") or []
                     if ep.get("id")
@@ -298,7 +378,8 @@ class Indexer:
                 for season in record.get("seasons") or []:
                     for episode in season.get("episodes") or []:
                         eid = int(episode["id"])
-                        if eid not in old_eps and previous is not None:
+                        previous_episode = old_eps.get(eid)
+                        if previous_episode is None and previous is not None:
                             episode["first_seen"] = now
                             push_recent(
                                 state,
@@ -312,17 +393,73 @@ class Indexer:
                                     "message_ar": "حلقة جديدة",
                                 },
                             )
+                        elif previous_episode is not None:
+                            episode["first_seen"] = previous_episode.get("first_seen") or previous.get("first_seen") or now
                         elif not episode.get("first_seen"):
                             episode["first_seen"] = previous.get("first_seen") or now
+                new_eps = {
+                    int(ep["id"])
+                    for season in record.get("seasons") or []
+                    for ep in season.get("episodes") or []
+                    if ep.get("id")
+                }
+                seasons_by_id = {
+                    int(season["id"]): season
+                    for season in record.get("seasons") or []
+                    if season.get("id")
+                }
+                for season in previous.get("seasons") or []:
+                    season_id = int(season["id"]) if season.get("id") else None
+                    target_season = seasons_by_id.get(season_id) if season_id else None
+                    if target_season is None and season_id:
+                        target_season = {
+                            "id": season_id,
+                            "season_number": season.get("season_number"),
+                            "title_ar": season.get("title_ar"),
+                            "title_en": season.get("title_en"),
+                            "episode_count": 0,
+                            "playlist_id": season.get("playlist_id"),
+                            "episodes": [],
+                        }
+                        record.setdefault("seasons", []).append(target_season)
+                        seasons_by_id[season_id] = target_season
+                    if target_season is None:
+                        continue
+                    kept = list(target_season.get("episodes") or [])
+                    for previous_episode in season.get("episodes") or []:
+                        eid = previous_episode.get("id")
+                        if eid is None or int(eid) in new_eps:
+                            continue
+                        removed_episode = dict(previous_episode)
+                        removed_episode["available"] = False
+                        kept.append(removed_episode)
+                    target_season["episodes"] = kept
+                    target_season["episode_count"] = len(
+                        [ep for ep in kept if ep.get("available", True)]
+                    )
+                record["season_count"] = len(record.get("seasons") or [])
+                record["episode_count"] = sum(
+                    int(season.get("episode_count") or 0) for season in record.get("seasons") or []
+                )
             existing[title_id] = record
             meta["indexed"] = True
             meta_map[str(title_id)] = meta
+            write_json(titles_dir / f"{title_id}.json", record, compact=True)
             indexed_now.append(title_id)
-        # Keep titles that were skipped due to the limit, plus any not in mixed.
+            if len(indexed_now) % CHECKPOINT_EVERY == 0:
+                state["pending_index_ids"] = remaining + [
+                    tid for tid in selected if tid not in indexed_now
+                ] + [tid for tid in pending if tid not in mixed]
+                state["titles"] = meta_map
+                save_state(self.settings.data_dir / "state.json", state)
+                print(
+                    f"فُهرس الآن {len(indexed_now)} عنواناً، الإجمالي المحفوظ {len(existing)}",
+                    flush=True,
+                )
         leftover = remaining + [tid for tid in pending if tid not in mixed and tid not in indexed_now]
-        # Also keep unresolved pending that were not processed because they were in mixed after limit.
         state["pending_index_ids"] = leftover
         state["titles"] = meta_map
+        save_state(self.settings.data_dir / "state.json", state)
         return indexed_now
 
     def mark_removed_titles(self, state: dict[str, Any], existing: dict[int, dict[str, Any]], removed_ids: list[int]) -> None:
@@ -335,8 +472,7 @@ class Indexer:
         now = utc_now()
         affected: set[int] = set()
         for pid in removed_ids:
-            info = resolved.get(str(pid)) or {}
-            title_id = info.get("title_id")
+            title_id = resolved_title_id(resolved.get(str(pid)))
             if title_id:
                 affected.add(int(title_id))
             if pid in existing:
@@ -400,7 +536,10 @@ class Indexer:
             clip_ids=sitemap_ids["clip_ids"],
         )
 
-        if mode == "daily":
+        if self.settings.max_titles == 0:
+            limit = None
+            resolve_budget = None
+        elif mode == "daily":
             limit = self.settings.max_titles or DEFAULT_DAILY_TITLES
             # Daily still continues unfinished backfill in bounded chunks.
             resolve_budget = limit
@@ -422,7 +561,6 @@ class Indexer:
             tmdb_enabled=bool(self.tmdb),
         )
         save_state(self.settings.data_dir / "state.json", state)
-        save_state(self.settings.docs_data_dir / "state.json", state)
         changed = exported["fingerprint"] != previous_fingerprint or bool(indexed) or bool(diff.get("added"))
         return {
             "mode": mode,

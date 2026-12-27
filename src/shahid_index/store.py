@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 import shutil
 import sqlite3
@@ -7,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from shahid_index.artwork import artwork_complete
-from shahid_index.state import content_fingerprint, utc_now
+from shahid_index.state import compact_state, content_fingerprint, utc_now
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS titles (
@@ -99,9 +100,13 @@ CREATE INDEX IF NOT EXISTS idx_seasons_title ON seasons(title_id);
 """
 
 
-def write_json(path: Path, payload: Any) -> None:
+def write_json(path: Path, payload: Any, *, compact: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if compact:
+        text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    else:
+        text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    path.write_text(text, encoding="utf-8")
 
 
 def catalog_entry(title: dict[str, Any], recent_ids: set[int] | None = None) -> dict[str, Any]:
@@ -118,7 +123,6 @@ def catalog_entry(title: dict[str, Any], recent_ids: set[int] | None = None) -> 
         "title_ar": title.get("title_ar"),
         "title_en": title.get("title_en"),
         "year": title.get("year"),
-        "description_ar": title.get("description_ar"),
         "genres": genres,
         "dialect": title.get("dialect_ar"),
         "shahid_original": bool(title.get("shahid_original")),
@@ -138,21 +142,9 @@ def catalog_entry(title: dict[str, Any], recent_ids: set[int] | None = None) -> 
         "shahid_url": title.get("shahid_url"),
         "tmdb_id": tmdb.get("tmdb_id") or title.get("tmdb_id"),
         "tmdb_matched": bool(tmdb.get("matched") or title.get("tmdb_id")),
-        "tmdb_confidence": tmdb.get("confidence"),
         "tmdb_url": tmdb.get("tmdb_url"),
-        "missing_arabic_poster": tmdb.get("missing_arabic_poster"),
-        "missing_arabic_overview": tmdb.get("missing_arabic_overview"),
         "first_seen": title.get("first_seen"),
         "recent": int(title.get("id") or 0) in recent_ids,
-        "seasons": [
-            {
-                "id": season.get("id"),
-                "season_number": season.get("season_number"),
-                "title_ar": season.get("title_ar"),
-                "episode_count": season.get("episode_count") or len(season.get("episodes") or []),
-            }
-            for season in title.get("seasons") or []
-        ],
     }
 
 
@@ -335,8 +327,21 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
                         ),
                     )
         conn.commit()
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     finally:
         conn.close()
+    vacuum = sqlite3.connect(path)
+    try:
+        vacuum.execute("VACUUM")
+        vacuum.commit()
+    finally:
+        vacuum.close()
+
+
+def gzip_file(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with source.open("rb") as src, gzip.open(destination, "wb", compresslevel=9) as dst:
+        shutil.copyfileobj(src, dst)
 
 
 def render_llms_txt(stats: dict[str, Any] | None = None) -> str:
@@ -364,15 +369,16 @@ This project stores metadata and image URLs only. It does not host video files o
 
 ## Files
 
-All generated files live in `data/` and are mirrored to `docs/data/` for GitHub Pages.
+Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror from `docs/data/`: catalog, stats, recent updates, per-title JSON, and a gzipped SQLite copy.
 
 | File | Purpose |
 | --- | --- |
 | `data/catalog.json` | Lightweight title index for search and filters |
 | `data/recent.json` | Newly added titles and episodes |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
-| `data/state.json` | Crawl queue, sitemap ids, and content fingerprint |
+| `data/state.json` | Compact crawl queue, sitemap ids, and content fingerprint |
 | `data/shahid.sqlite` | Normalized SQLite database |
+| `docs/data/shahid.sqlite.gz` | Gzipped SQLite copy for GitHub Pages |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 
 Current snapshot: {stats.get("total_titles", 0)} titles, {stats.get("episodes", 0)} episodes, last updated {stats.get("last_updated") or "n/a"}.
@@ -475,9 +481,12 @@ def export_outputs(
     titles_dir.mkdir(parents=True, exist_ok=True)
     docs_titles_dir.mkdir(parents=True, exist_ok=True)
 
-    write_json(data_dir / "catalog.json", catalog)
+    write_json(data_dir / "catalog.json", catalog, compact=True)
     write_json(data_dir / "recent.json", recent)
     write_json(data_dir / "stats.json", stats)
+    compacted = compact_state(state)
+    state.clear()
+    state.update(compacted)
     (data_dir / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
@@ -485,14 +494,19 @@ def export_outputs(
     write_sqlite(data_dir / "shahid.sqlite", titles)
 
     for title in titles:
-        write_json(titles_dir / f"{title['id']}.json", title)
+        write_json(titles_dir / f"{title['id']}.json", title, compact=True)
 
     llms = render_llms_txt(stats)
     (root / "llms.txt").write_text(llms, encoding="utf-8")
     (root / "docs" / "llms.txt").write_text(llms, encoding="utf-8")
 
-    for name in ("catalog.json", "recent.json", "stats.json", "state.json", "shahid.sqlite"):
+    for name in ("catalog.json", "recent.json", "stats.json"):
         shutil.copy2(data_dir / name, docs_data_dir / name)
+    gzip_file(data_dir / "shahid.sqlite", docs_data_dir / "shahid.sqlite.gz")
+    for stale in ("state.json", "shahid.sqlite"):
+        stale_path = docs_data_dir / stale
+        if stale_path.exists():
+            stale_path.unlink()
     for path in titles_dir.glob("*.json"):
         shutil.copy2(path, docs_titles_dir / path.name)
 

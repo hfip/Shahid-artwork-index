@@ -1,4 +1,11 @@
-from shahid_index.state import apply_sitemap_diff, content_fingerprint, diff_sitemap_ids, empty_state
+from shahid_index.state import (
+    apply_sitemap_diff,
+    compact_resolved_ids,
+    content_fingerprint,
+    diff_sitemap_ids,
+    empty_state,
+    resolved_title_id,
+)
 
 
 def test_diff_sitemap_ids_detects_added_and_removed():
@@ -21,6 +28,43 @@ def test_apply_sitemap_diff_queues_new_ids_and_keeps_history():
     assert second["removed"] == [20]
     assert 11 in state["pending_resolve_ids"]
     assert 20 not in state["sitemap_episode_ids"]
+
+
+def test_compact_resolved_ids_and_refresh_indexed_titles_on_new_episode():
+    assert resolved_title_id({"title_id": 955713}) == 955713
+    assert compact_resolved_ids({"20": {"title_id": 955713, "type": "SERIES"}, "21": 0}) == {
+        "20": 955713,
+        "21": 0,
+    }
+
+    state = empty_state()
+    apply_sitemap_diff(state, movie_ids=[10], episode_ids=[20], clip_ids=[])
+    state["resolved_ids"] = {"10": 10, "20": 955713}
+    state["pending_resolve_ids"] = []
+    state["titles"] = {
+        "955713": {
+            "id": 955713,
+            "type": "SERIES",
+            "title": "بنات الثانوي",
+            "source_ids": [20],
+            "indexed": True,
+        }
+    }
+    state["discovery_complete"] = True
+    diff = apply_sitemap_diff(state, movie_ids=[10], episode_ids=[20, 22], clip_ids=[])
+    assert diff["added"] == [22]
+    assert 22 in state["pending_resolve_ids"]
+    assert state["discovery_complete"] is False
+
+    state["pending_resolve_ids"] = []
+    state["resolved_ids"]["22"] = 955713
+    state["titles"]["955713"]["source_ids"] = [20, 22]
+    state["titles"]["955713"]["indexed"] = True
+    refresh = apply_sitemap_diff(state, movie_ids=[10], episode_ids=[20], clip_ids=[])
+    assert refresh["removed"] == [22]
+    assert 955713 in refresh["refresh_ids"]
+    assert 955713 in state["pending_index_ids"]
+    assert state["titles"]["955713"]["indexed"] is False
 
 
 def test_fingerprint_ignores_unrelated_timestamp_fields():
