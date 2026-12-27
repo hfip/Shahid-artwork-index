@@ -117,7 +117,7 @@ python -m shahid_index --mode backfill --max-titles 40 --tmdb
 
 ## GitHub Actions
 
-- `update-index.yml`: تشغيل يومي عند `30 3 * * *` وتشغيل يدوي مع `mode` و`max_titles`. يبدأ بفحص سريع لخريطة الموقع وطلب `product/id?country=SA` حتى يظهر أي حجب جغرافي بوضوح. بعد `discovery_complete: true` يكفي الوضع اليومي لجلب المحتوى الجديد فقط. يمرر `secrets.TMDB_API_KEY` إن وُجد، ويدفع `data/` و`docs/data/` و`llms.txt` فقط عند تغيّر فعلي في المحتوى.
+- `update-index.yml`: تشغيل يومي عند `00:30` بتوقيت السعودية (12:30 صباحاً بتوقيت الرياض / `21:30 UTC` / `30 21 * * *`)، أي بعد 30 دقيقة من نزول حلقات شاهد المعتاد عند منتصف الليل بتوقيت المملكة، وتشغيل يدوي مع `mode` و`max_titles`. يبدأ بفحص سريع لخريطة الموقع وطلب `product/id?country=SA` حتى يظهر أي حجب جغرافي بوضوح. بعد `discovery_complete: true` يكفي الوضع اليومي لجلب المحتوى الجديد فقط. يمرر `secrets.TMDB_API_KEY` إن وُجد، ويدفع `data/` و`docs/data/` و`llms.txt` فقط عند تغيّر فعلي في المحتوى.
 - `ci.yml`: يشغّل `pytest` عند الدفع وطلبات الدمج.
 
 ## الاختبارات
