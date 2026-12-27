@@ -93,7 +93,12 @@ class ShahidAPI:
             "pageSize": PLAYLIST_PAGE_SIZE,
             "playListId": str(playlist_id),
         }
-        data = self.get("product/playlist", payload, language=language)
+        try:
+            data = self.get("product/playlist", payload, language=language)
+        except HttpError as exc:
+            if exc.status in {400, 404}:
+                return {}
+            raise
         product_list = data.get("productList")
         return product_list if isinstance(product_list, dict) else {}
 

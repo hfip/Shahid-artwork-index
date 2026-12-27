@@ -21,7 +21,7 @@
 | `data/recent.json` | العناوين والمواسم والحلقات المضافة حديثاً |
 | `data/stats.json` | الأعداد حسب النوع والحلقات وأعمال شاهد الأصلية وتغطية الصور وآخر تحديث |
 | `data/state.json` | طابور الزحف المضغوط وبصمة المحتوى حتى لا تُحفظ إلا التغييرات الفعلية |
-| `data/shahid.sqlite` | قاعدة علائقية بعد `VACUUM`: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches` |
+| `data/shahid.sqlite.gz` | قاعدة علائقية مضغوطة بعد `VACUUM`: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches`. فك الضغط: `gunzip -k data/shahid.sqlite.gz` |
 | `data/titles/<id>.json` | السجل الكامل للعنوان مع المواسم والحلقات |
 | `docs/` | لوحة عربية RTL جاهزة لـ GitHub Pages |
 | `llms.txt` | وصف المخطط وطريقة الاستخدام للتطبيقات والنماذج |
@@ -29,6 +29,8 @@
 اللوحة تقرأ من `docs/data/` الفهرس الخفيف والإحصاءات والتحديثات وملفات العناوين، مع نسخة `shahid.sqlite.gz` بدل تكرار قاعدة SQLite غير المضغوطة.
 
 ## مخطط SQLite
+
+فك الضغط أولاً: `gunzip -k data/shahid.sqlite.gz`
 
 ```sql
 SELECT title_ar, title_en, year, type, shahid_url

@@ -377,7 +377,7 @@ Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror f
 | `data/recent.json` | Newly added titles and episodes |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
 | `data/state.json` | Compact crawl queue, sitemap ids, and content fingerprint |
-| `data/shahid.sqlite` | Normalized SQLite database |
+| `data/shahid.sqlite.gz` | Gzipped normalized SQLite database |
 | `docs/data/shahid.sqlite.gz` | Gzipped SQLite copy for GitHub Pages |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 
@@ -409,6 +409,8 @@ Current snapshot: {stats.get("total_titles", 0)} titles, {stats.get("episodes", 
 Artwork URLs are stored without `{{height}}` / `{{width}}` / `{{croppingPoint}}` placeholders. Logos also expose `logo_png` with `?type=png` for a transparent PNG.
 
 ## SQLite
+
+The canonical database is stored as `data/shahid.sqlite.gz` so the GitHub file stays under 50 MB. Decompress with `gunzip -k data/shahid.sqlite.gz`.
 
 ```sql
 SELECT title_ar, title_en, year, type, shahid_url
@@ -492,6 +494,7 @@ def export_outputs(
         encoding="utf-8",
     )
     write_sqlite(data_dir / "shahid.sqlite", titles)
+    gzip_file(data_dir / "shahid.sqlite", data_dir / "shahid.sqlite.gz")
 
     for title in titles:
         write_json(titles_dir / f"{title['id']}.json", title, compact=True)

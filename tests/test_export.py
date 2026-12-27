@@ -94,6 +94,7 @@ def test_export_writes_json_sqlite_and_llms(tmp_path: Path):
     assert "description_ar" not in catalog["titles"][0]
     assert "seasons" not in catalog["titles"][0]
     assert (docs_data / "catalog.json").exists()
+    assert (data_dir / "shahid.sqlite.gz").exists()
     assert (docs_data / "shahid.sqlite.gz").exists()
     assert not (docs_data / "shahid.sqlite").exists()
     assert not (docs_data / "state.json").exists()

@@ -1,4 +1,5 @@
 from shahid_index.api import ShahidAPI, parent_from_product
+from shahid_index.http_client import HttpError
 
 
 class FakeClient:
@@ -54,6 +55,16 @@ def test_batch_resolve_retries_dropped_ids_individually():
     parent = parent_from_product(found[959536])
     assert parent["id"] == 955713
     assert parent["type"] == "SERIES"
+
+
+def test_playlist_404_returns_empty_list():
+    class MissingPlaylistClient:
+        def get_json(self, url, headers=None):
+            raise HttpError(url, 404, "Product not found")
+
+    api = ShahidAPI(MissingPlaylistClient())
+    assert api.playlist_page("missing", language="AR") == {}
+    assert api.iter_playlist("missing", language="AR") == []
 
 
 def test_parent_from_movie_product():
