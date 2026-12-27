@@ -1,329 +1,2255 @@
 {
-  "generated_at": "2026-12-27T02:11:07Z",
-  "count": 36,
+  "generated_at": "2026-12-27T05:14:57Z",
+  "count": 250,
   "items": [
     {
-      "id": 69135,
+      "id": 49924345731468,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "حول المملكة",
-      "title_en": "Around the kingdom",
-      "detected_at": "2026-12-27T02:10:55Z",
+      "title_ar": "أنت وأنت: The Untold",
+      "title_en": "Ant Wa Ant: The Untold",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69254,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "زوارة الخميس",
-      "title_en": "Zwarat Al Khamees",
-      "detected_at": "2026-12-27T02:10:54Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 85122,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "فيلم ثقافي",
-      "title_en": "Film Thaqafi",
-      "detected_at": "2026-12-27T02:10:52Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 69467,
+      "id": 49923642835429,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "آسيا في 30 يوم",
-      "title_en": "Asia In 30 Days",
-      "detected_at": "2026-12-27T02:10:51Z",
+      "title_ar": "مخيال رمضان",
+      "title_en": "Mikhyal Ramadan",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69251,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "بيني وبينك",
-      "title_en": "Bayni Wa Baynak",
-      "detected_at": "2026-12-27T02:10:50Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 85121,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "زهايمر",
-      "title_en": "Alzheimer's",
-      "detected_at": "2026-12-27T02:10:45Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 69022,
+      "id": 1038609,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "Zoo Time",
-      "title_en": "Zoo Time",
-      "detected_at": "2026-12-27T02:10:45Z",
+      "title_ar": "سمفونية الأمل",
+      "title_en": "Symphony Of Hope",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69426,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "مذكرات عائلية جدا",
-      "title_en": "Mothakarat A'elya Jedan",
-      "detected_at": "2026-12-27T02:10:43Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 85119,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "لا تراجع ولا استسلام: القبضة الدامية",
-      "title_en": "La Tarago' Wa La Esteslam: El Qabda El Damiya",
-      "detected_at": "2026-12-27T02:10:41Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 69301,
+      "id": 1034809,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "عيشها مرة",
-      "title_en": "Eishha Marra",
-      "detected_at": "2026-12-27T02:10:41Z",
+      "title_ar": "Courtois: The Return Of The Number 1",
+      "title_en": "Courtois: The Return Of The Number 1",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69422,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "نابليون والمحروسة",
-      "title_en": "Napoleon Wa Al Mahrousa",
-      "detected_at": "2026-12-27T02:10:40Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 85111,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "أفريكانو",
-      "title_en": "Africano",
-      "detected_at": "2026-12-27T02:10:38Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49060,
+      "id": 1029978,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "قولولي كيف",
-      "title_en": "Tell Me How",
-      "detected_at": "2026-12-27T02:10:38Z",
+      "title_ar": "لوك في الصندوق",
+      "title_en": "Look Fi El Sondouk",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69240,
+      "id": 49923862820537,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "طاش",
-      "title_en": "Tash",
-      "detected_at": "2026-12-27T02:10:35Z",
+      "title_ar": "Platform 7",
+      "title_en": "Platform 7",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 85106,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "أبو علي",
-      "title_en": "Abu Ali",
-      "detected_at": "2026-12-27T02:10:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49032,
+      "id": 1013233,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "Driven",
-      "title_en": "Driven",
-      "detected_at": "2026-12-27T02:10:07Z",
+      "title_ar": "بطولة العالم لسباقات القوارب الكهربائية اي ١",
+      "title_en": "E1 World Championship",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69229,
+      "id": 49923705092621,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "الملك فاروق",
-      "title_en": "Al Malek Farouq",
-      "detected_at": "2026-12-27T02:09:47Z",
+      "title_ar": "نحييها لنحيا",
+      "title_en": "Revive Your Heart",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 85100,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "شورت وفانلة وكاب",
-      "title_en": "Short Wa Fanela Wa Cap",
-      "detected_at": "2026-12-27T02:09:45Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49027,
+      "id": 1007799,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "فن mania",
-      "title_en": "Fan Mania",
-      "detected_at": "2026-12-27T02:09:44Z",
+      "title_ar": "السجاد الأحمر",
+      "title_en": "Red Carpet",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69228,
+      "id": 49923311056668,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "خارج الأسوار",
-      "title_en": "Kharej Al Aswar",
-      "detected_at": "2026-12-27T02:09:42Z",
+      "title_ar": "Tiny Tales",
+      "title_en": "Tiny Tales",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 85097,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "مذكرات مراهقة",
-      "title_en": "Mozakkerat Morahqa",
-      "detected_at": "2026-12-27T02:09:40Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49026,
+      "id": 949205,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "Al A'ila Al Aqwa",
-      "title_en": "Al A'ila Al Aqwa",
-      "detected_at": "2026-12-27T02:09:40Z",
+      "title_ar": "مهرجان جودوود للسرعة",
+      "title_en": "Goodwood Festival of Speed",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69007,
+      "id": 49922653565297,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "الفلتة",
-      "title_en": "Al Falta",
-      "detected_at": "2026-12-27T02:09:37Z",
+      "title_ar": "عائلة مش-مش",
+      "title_en": "Orange Moo-Cow",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 85095,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "سهر الليالي",
-      "title_en": "Sahar El Layali",
-      "detected_at": "2026-12-27T02:09:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49023,
+      "id": 932466,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "بنات وبس",
-      "title_en": "Banat Wa Bas",
-      "detected_at": "2026-12-27T02:09:32Z",
+      "title_ar": "أهلا بالستات",
+      "title_en": "Ahlan Bi Al Sittat",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 49070,
+      "id": 49922553010801,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "العراف",
-      "title_en": "Al Arraf",
-      "detected_at": "2026-12-27T02:09:28Z",
+      "title_ar": "السفارة 87",
+      "title_en": "Embassy 87",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 85090,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "جاءنا البيان التالي",
-      "title_en": "Ga'ana El Bayan El Tali",
-      "detected_at": "2026-12-27T02:09:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49022,
+      "id": 227165,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "عيش سفاري",
-      "title_en": "Eish Safari",
-      "detected_at": "2026-12-27T02:09:26Z",
+      "title_ar": "دانية على الهواء",
+      "title_en": "Danyah Ala Al Hawa",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 69087,
+      "id": 2141041527,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "ساهر الليل",
-      "title_en": "Sahir Al Layl",
-      "detected_at": "2026-12-27T02:09:21Z",
+      "title_ar": "Shaun The Sheep",
+      "title_en": "Shaun The Sheep",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 85063,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "في محطة مصر",
-      "title_en": "Fi Mahattet Masr",
-      "detected_at": "2026-12-27T02:09:17Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 957448,
+      "id": 90543,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "الشارع السعودي",
-      "title_en": "Al Share' Al Saudi",
-      "detected_at": "2026-12-27T02:09:17Z",
+      "title_ar": "في وداع الملك",
+      "title_en": "في وداع الملك",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 49085,
+      "id": 1032300,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "البيت بيت أبونا",
-      "title_en": "Al Bayt Bayt Abona",
-      "detected_at": "2026-12-27T02:09:06Z",
+      "title_ar": "دراجنوف",
+      "title_en": "Dragunov",
+      "detected_at": "2026-12-27T05:14:32Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 85044,
+      "id": 49924320420846,
       "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "خارج على القانون",
-      "title_en": "Khareg Ala El Qanoun",
-      "detected_at": "2026-12-27T02:09:04Z",
+      "type": "SERIES",
+      "title_ar": "الإخوة",
+      "title_en": "Al Ekhwa",
+      "detected_at": "2026-12-27T05:04:25Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 1037730,
+      "id": 49924296988330,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الكنز",
+      "title_en": "El Kenz",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924294832171,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "On Your Ground",
+      "title_en": "On Your Ground",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924271611585,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Signal",
+      "title_en": "Signal",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924268525567,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "حين غدا الحب خلاصا",
+      "title_en": "Heena Ghada Al Hob Khalasan",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924253558444,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Villains Everywhere",
+      "title_en": "Villains Everywhere",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924253544076,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Nothing Uncovered",
+      "title_en": "Nothing Uncovered",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924253518748,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "My Perfect Stranger",
+      "title_en": "My Perfect Stranger",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924253488657,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Face Me",
+      "title_en": "Face Me",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924233749460,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "The Movies",
+      "title_en": "The Movies",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924220333330,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Sonya From Toastville",
+      "title_en": "Sonya From Toastville",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924219022122,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "يجعله عامر",
+      "title_en": "Yeg'alo Amer",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924379933573,
       "kind": "title",
       "type": "PROGRAM",
-      "title_ar": "صحح",
-      "title_en": "Correction",
-      "detected_at": "2026-12-27T02:09:04Z",
+      "title_ar": "ليلة ياسر بوعلي: دع الموسيقى تسرد قصتها 2",
+      "title_en": "Laylat Yassir Bu Ali: Da' Al Mosiqa Tasroud Qessataha",
+      "detected_at": "2026-12-27T05:04:25Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 48990,
+      "id": 49924213662655,
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "جار القمر",
-      "title_en": "Jar Al Amar",
-      "detected_at": "2026-12-27T02:09:01Z",
+      "title_ar": "بين الروضة والحطيم",
+      "title_en": "Bayn Al Rawda Wa Al Hateem",
+      "detected_at": "2026-12-27T05:04:25Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": 84839,
+      "id": 49924366820652,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة النجمات الست للتنس",
+      "title_en": "The Six",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924213360503,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Happy Anding",
+      "title_en": "Happy Anding",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924366112876,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "GEN34",
+      "title_en": "GEN34",
+      "detected_at": "2026-12-27T05:04:25Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924194618802,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Dragon Ball Super: Beerus",
+      "title_en": "Dragon Ball Super: Beerus",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924349584355,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "كأس السوبر الإيطالي",
+      "title_en": "Italian Super Cup",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924190141658,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الست أومور",
+      "title_en": "Al Sit Omur",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924186810114,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Robert Kirkman's Secret History Of Comics",
+      "title_en": "Robert Kirkman's Secret History Of Comics",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924343160769,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "جوائز غلوب سوكر",
+      "title_en": "Globe Soccer Awards",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924186807442,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "James Cameron's Story Of Science Fiction",
+      "title_en": "James Cameron's Story Of Science Fiction",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924324943874,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "نحو ثروة أكبر",
+      "title_en": "Money Map",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924186763956,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "The Substitute",
+      "title_en": "The Substitute",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924318724189,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "باور سلاب 28",
+      "title_en": "Power Slap 28",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924170392847,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Dandivine",
+      "title_en": "Dandivine",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924316951311,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة العالم للقوة على أجهزة الملاكمة",
+      "title_en": "BMC World Championship",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924170383792,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Vertex Force",
+      "title_en": "Vertex Force",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924311105299,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "مهرجان الخيل السعودي: العلا",
+      "title_en": "The Saudi Arabian Horse Festival: Al Ula",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924143568744,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "حب أسود",
+      "title_en": "Hob Aswad",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924310720258,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بوك عيشي بوصفتك",
+      "title_en": "Puck Rewrite The Recipe",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924140822077,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "إستيفا",
+      "title_en": "Estifa",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924310071945,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Macau GP",
+      "title_en": "Macau GP",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924140750144,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "فوازير ميريام",
+      "title_en": "Fawazeer Myriam",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924309913197,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Daytona Classic",
+      "title_en": "Daytona Classic",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924140705348,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "مين بيقول الحق؟",
+      "title_en": "Meen Beyqoul El Haq?",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924307872924,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "من ذاكرة الدوري الألماني",
+      "title_en": "Historic Bundesliga Matches",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924140541998,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "طالع نازل: الحب اللي كان",
+      "title_en": "Tale' Nazel: El Hob Elli Kan",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924301183388,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بصمتي",
+      "title_en": "Basmati",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924120315783,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Mystery Lane",
+      "title_en": "Mystery Lane",
+      "detected_at": "2026-12-27T05:04:14Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924297330446,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة فراري تحدي الشرق الأوسط",
+      "title_en": "Ferrari Challenge Middle East",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924120085270,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Grizzy And The Lemmings",
+      "title_en": "Grizzy And The Lemmings",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924291615982,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولات قفز السعودية لقفز الحواجز",
+      "title_en": "Jump Saudi",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924113312641,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "أحلى نصيب",
+      "title_en": "Ahla Naseeb",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924289564463,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "ملاعب",
+      "title_en": "Mala'eb",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924110023930,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "عنبر الموت",
+      "title_en": "Anbar El Mout",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924289555656,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "توب شيف VIP",
+      "title_en": "Top Chef VIP",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924103403846,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "لا احد سواك",
+      "title_en": "La Ahad Sewak",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924280791488,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "حفل افتتاح مهرجان إثنوسبورت الثقافي",
+      "title_en": "Opening Ceremony of Ethnosport Cultural Festival",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924096759370,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Selling Superman",
+      "title_en": "Selling Superman",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924275712651,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة إيطاليا T10 للكريكت",
+      "title_en": "Italia T10 Cricket",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093730016,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "The Skinny Jab Revolution",
+      "title_en": "The Skinny Jab Revolution",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924274101606,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "مهرجان الملك عبدالعزيز للصقور",
+      "title_en": "King Abdulaziz Falconry Festival",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093720402,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Ulysses: From Myth To Science",
+      "title_en": "Ulysses: From Myth To Science",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924271514745,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "سالفة مكان",
+      "title_en": "Salfat Makan",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924071542500,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "You're Killing Me",
+      "title_en": "You're Killing Me",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924271497538,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "علامة استفهام",
+      "title_en": "Alamat Estifham",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924046485389,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "القصة الكاملة دراما: جريمة في الزمالك",
+      "title_en": "El Qessa El Kamla Drama: Gareema Fi Al Zamalek",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924267312958,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة BWP للفنون القتالية المختلطة",
+      "title_en": "BWP Fight Nights",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924046472521,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "القصة الكاملة دراما: ما لم يُحكَ عن بني مزار",
+      "title_en": "El Qessa El Kamla Drama: Ma Lam Yohka An Bani Mazar",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924255340261,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Power Slap 26",
+      "title_en": "Power Slap 26",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042130088,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Ghost Doctor",
+      "title_en": "Ghost Doctor",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924250723422,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "أبرز اللقطات لكأس لومان الآسيوية",
+      "title_en": "Asian Le Mans Cup Highlights",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042124991,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Military Prosecutor Doberman",
+      "title_en": "Military Prosecutor Doberman",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924250306952,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "حفل فضل شاكر ومحمد شاكر في جدة",
+      "title_en": "Hafl Fadel Chaker Wa Mohamed Chaker Fi Jeddah",
+      "detected_at": "2026-12-27T05:03:56Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042121304,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Love In Contract",
+      "title_en": "Love In Contract",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924362520463,
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "بنتين من مصر",
-      "title_en": "Bentain Min Masr",
-      "detected_at": "2026-12-27T02:09:00Z",
+      "title_ar": "ما وراء عنبر الموت",
+      "title_en": "Ma Waraa' Anbar El Mout",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924248321110,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "أزمة هوية",
+      "title_en": "Identity Crisis",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042118296,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "All That We Loved",
+      "title_en": "All That We Loved",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924330663552,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "شرهة العوجا",
+      "title_en": "Sharhat Al Awja",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924245886462,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "نوتيلا على طريقتنا",
+      "title_en": "Nutella Your Way",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042114930,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Delightfully Deceitful",
+      "title_en": "Delightfully Deceitful",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924317064433,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "UAE Swat Challenge: The Documentary",
+      "title_en": "UAE Swat Challenge: The Documentary",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924241199130,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "حفل فضل شاكر ومحمد شاكر في الخبر",
+      "title_en": "Hafl Fadel Chaker Wa Mohamed Chaker Fi Al Khobar",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042112578,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Love Your Enemy",
+      "title_en": "Love Your Enemy",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924298742248,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "هيبتا 2: المناظرة الأخيرة",
+      "title_en": "Hepta 2: El Monazra El Akheera",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924225864709,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "موهبة",
+      "title_en": "Mawhiba",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042110086,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Study Group",
+      "title_en": "Study Group",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924272319216,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "أغنية الغراب",
+      "title_en": "Oghneyat Al Ghorab",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924220547891,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "تحدى %1",
+      "title_en": "Tahaddi 1%",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924039290905,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "My Dearest Nemesis",
+      "title_en": "My Dearest Nemesis",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924272318334,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "سطّار: عودة المخمس الأسطوري",
+      "title_en": "Sattar: Awdat Al Mokhammas Al Ostouri",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924213724984,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "روح الأسرة",
+      "title_en": "Rouh Al Osra",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924039288252,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Way Back Love",
+      "title_en": "Way Back Love",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924267404683,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "عصابة الماكس",
+      "title_en": "Esabet El Max",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924213703127,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "ختامه مسك",
+      "title_en": "Khitamoho Misk",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924039282344,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Law And The City",
+      "title_en": "Law And The City",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924256161549,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "راعي الأجرب",
+      "title_en": "Ra'i Al Ajrab",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924213625106,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بيت على الموج",
+      "title_en": "Bayt Ala Al Mawj",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924039279375,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Love, Take Two",
+      "title_en": "Love, Take Two",
+      "detected_at": "2026-12-27T05:03:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924239297701,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "عايشة",
+      "title_en": "Aicha",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924213595276,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بستان السيرة",
+      "title_en": "Bostan Al Seerah",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924039276754,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Shin's Project",
+      "title_en": "Shin's Project",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924239289352,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "نجوم الأمل و الألم",
+      "title_en": "A Sad And Beautiful World",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924213476215,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "الفرائد المكية",
+      "title_en": "Al Fara'id Al Makkiyyah",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924038692059,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Twinkling Watermelon",
+      "title_en": "Twinkling Watermelon",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924232915805,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "القيد",
+      "title_en": "Al Gaid",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924212188336,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "السوق: رحلة الصين",
+      "title_en": "Al Souq: Rihlat Al Seen",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924031651036,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "أحمر ولا أبيض",
+      "title_en": "Ahmar Walla Abyad",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924221489384,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "بوابة الصعود",
+      "title_en": "Gateway to Ascension",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924212168369,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "البر حسن الخلق",
+      "title_en": "El Bir Hosn El Kholoq",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924023015722,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "The Ordinary Jackpot",
+      "title_en": "The Ordinary Jackpot",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924205082006,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "عالم الفناء 2",
+      "title_en": "Alam Al Fanaa 2",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924212134517,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "الأنوار المحمدية",
+      "title_en": "Al Anwar Al Muhammadiyya",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924022976168,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "My Bias, My Boss",
+      "title_en": "My Bias, My Boss",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924188299153,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "32B: مشاكل داخلية",
+      "title_en": "32B: Mashakel Dakheliyya",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924212099251,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "إشراقات في آيات",
+      "title_en": "Ishraqat Fi Ayat",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924022970147,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Fifties Professionals",
+      "title_en": "Fifties Professionals",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924186782620,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Doc Of Chucky",
+      "title_en": "Doc Of Chucky",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924212056584,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "أحسن القصص",
+      "title_en": "Ahsan Al Qasas",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924022962769,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "The Legend Of Kitchen Soldier",
+      "title_en": "The Legend Of Kitchen Soldier",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924185210386,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Never Let Go",
+      "title_en": "Never Let Go",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924211905357,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "مدرسة الحب",
+      "title_en": "Madraset El Hob",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924022951728,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Mad Concrete Dreams",
+      "title_en": "Mad Concrete Dreams",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924185200526,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Gunner",
+      "title_en": "Gunner",
+      "detected_at": "2026-12-27T05:03:18Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924211557201,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "قبل الرحيل",
+      "title_en": "Qabl El Raheel",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924022941797,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "The Practical Guide To Love",
+      "title_en": "The Practical Guide To Love",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924184297146,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Diablo",
+      "title_en": "Diablo",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924211255887,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "حفل فضل شاكر: عودة الغايب",
+      "title_en": "Hafl Fadel Chaker: Awdat Al Ghayeb",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924020436196,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Yumi's Cells",
+      "title_en": "Yumi's Cells",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924181737577,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Arcadian",
+      "title_en": "Arcadian",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924199442241,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "DF Uncaged",
+      "title_en": "DF Uncaged",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924020399415,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Filing For Love",
+      "title_en": "Filing For Love",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924174526523,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "مسألة حياة او موت",
+      "title_en": "A Matter Of Life And Death",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924181939962,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "أسمى معاني الجمال",
+      "title_en": "Asma Ma'ani Al Jamal",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924011146297,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "نقطة إنتهى",
+      "title_en": "Noqta Entaha",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924170643893,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "منها ولها",
+      "title_en": "Minha Wa Laha",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924179509684,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "World Of Freesports",
+      "title_en": "World Of Freesports",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924009977191,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Our Universe",
+      "title_en": "Our Universe",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924170641757,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "عشرة واحد",
+      "title_en": "Ashra Wahed",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924156688704,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "خليجي الديار العربية 27 السعودية 2026",
+      "title_en": "Khaleeji Arabian Dyar 27 Saudi 2026",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924009973441,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "The Judge Returns",
+      "title_en": "The Judge Returns",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924170641023,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "سهم معزي",
+      "title_en": "Sahem Ma'azi",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924153411463,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Game4Hope: Legend & Celebrity Football",
+      "title_en": "Game4Hope: Legend & Celebrity Football",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924007141366,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Inside The Kim Kardashian Heist",
+      "title_en": "Inside The Kim Kardashian Heist",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924170558993,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "حزام",
+      "title_en": "Hezam",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924152042874,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "ورثناها فعل",
+      "title_en": "Rooted in Legacy",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923989453657,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "ما زلت في 17",
+      "title_en": "Ma Zelt Fi 17",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924161128653,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "ليلا TV: عائلتي، مشاعري ويومي",
+      "title_en": "Lila TV: My Family, My Feelings, And My Day",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924136455851,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "سعوديتنا",
+      "title_en": "Saudiatona",
+      "detected_at": "2026-12-27T05:03:05Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923987701401,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "كويت رياض كويت",
+      "title_en": "Kuwait Riyadh Kuwait",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924161115963,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "ليلا TV: هيا نتعلّم ونكتشف",
+      "title_en": "Lila TV: Let's Learn And Explore",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924123474480,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "جاه العقار",
+      "title_en": "Jah Al Aqar",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923986814385,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "أوبي بيب",
+      "title_en": "Ubi Beeb",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924161093203,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "أغاني ليلا: هيا بنا في مغامرة!",
+      "title_en": "Lila Music: Come Along on an Adventure!",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924111299277,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "جوائز الإيمي ال78",
+      "title_en": "78th Emmy Awards",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923981152630,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "مرعشلي",
+      "title_en": "Marasli",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924153396803,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "سلمى",
+      "title_en": "Salma",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924105511112,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "هويتنا",
+      "title_en": "Howiyyatona",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923978677217,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Tomb Raider King",
+      "title_en": "Tomb Raider King",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924143364243,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "الكلام على إيه؟!: أول ليلة",
+      "title_en": "El Kalam Ala Eh?!: Awwel Layla",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924105250521,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "على طاري الوطن",
+      "title_en": "Ala Tari Al Watan",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923978677082,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "False Memory",
+      "title_en": "False Memory",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924127465919,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "نُسُج الميزان 1001 الإعلان التشويقي",
+      "title_en": "1000 Threads Of Mizan Trailer",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924103144809,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "جولة مرتدة",
+      "title_en": "Jawla Mortadda",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923976137014,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "أهلا تيكو",
+      "title_en": "Ahlan Teeko",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093740986,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Trump And The Tech Titans: The Power Game",
+      "title_en": "Trump And The Tech Titans: The Power Game",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924091100504,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة الاتحاد الدولي لسيارات الكارتينج",
+      "title_en": "FIA Karting And World Of Freesports",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923959759755,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "ماهنور",
+      "title_en": "Mahnoor",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093736531,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Trade Secret",
+      "title_en": "Trade Secret",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924086876533,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "كأس القارات للأندية",
+      "title_en": "FIFA Intercontinental Cup",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923959275577,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "حين لا يرانا أحد",
+      "title_en": "Heen La Yarana Ahad",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093664855,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Uncommitted",
+      "title_en": "Uncommitted",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924082559370,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Gamescom Opening Night",
+      "title_en": "Gamescom Opening Night",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923956128675,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "النويلاتي",
+      "title_en": "Al Nowaylati",
+      "detected_at": "2026-12-27T05:02:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093664663,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Loot: A Story Of Crime And Redemption",
+      "title_en": "Loot: A Story Of Crime And Redemption",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924077104322,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بروفايل أندية البوندسليغا",
+      "title_en": "Bundesliga Club Profile",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923931744284,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "احتمال حب!",
+      "title_en": "Ihtimal Hob",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093664017,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Engineers At Ground Zero",
+      "title_en": "Engineers At Ground Zero",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924068078498,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "صوت مصر: أنغام",
+      "title_en": "Voice Of Egypt: Angham",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923926806809,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "شبابيك",
+      "title_en": "Shababeek",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924093661596,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Our Planet, The People, My Blood",
+      "title_en": "Our Planet, The People, My Blood",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924061387358,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "ومضات فكر",
+      "title_en": "Wamadat Fikr",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923919683643,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "وينك من زمان",
+      "title_en": "Wainak Min Zaman",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924092872924,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Hair Fetish Killer",
+      "title_en": "Hair Fetish Killer",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924054888573,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "المزاد الدولي لمزارع إنتاج الصقور",
+      "title_en": "International Falcon Breeders Auction",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923916394556,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "ست شباب",
+      "title_en": "Set Shabab",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924092507309,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Click To Kill: The AI War Machine",
+      "title_en": "Click To Kill: The AI War Machine",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924054823741,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "WSX Championship Highlights",
+      "title_en": "WSX Championship Highlights",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923912083718,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "World Cup: Beyond the Pitch",
+      "title_en": "World Cup: Beyond the Pitch",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924066420418,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "كارول سماحة: حفل أمستردام",
+      "title_en": "Carole Samaha: Amesterdam Concert",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924045325678,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة العالم للدراجات النارية: السوبركروس",
+      "title_en": "WSX Championship",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923908822320,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "بدم بارد",
+      "title_en": "Bi Dam Barid",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924056461875,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "ما بعد النهاية",
+      "title_en": "After The End Of The World",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924042526765,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بطولة ألعاب المستقبل: منافسات كرة القدم الفيجيتال",
+      "title_en": "Phygital Games of the Future: Football",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923903411057,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "قلبي معكم",
+      "title_en": "Qalbi Ma’akom",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924054754356,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "كيميا وذرة",
+      "title_en": "Chemia Wa Tharra",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924037947041,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "كأس فريولي فينيتسيا جوليا",
+      "title_en": "Friuli Venezia Giulia Cup",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923903355762,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الصندوق الأسود",
+      "title_en": "Al Sondouq Al Aswad",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924037233785,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "القصص",
+      "title_en": "El Qesas",
+      "detected_at": "2026-12-27T05:02:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924036492207,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "كأس السوبر الألماني",
+      "title_en": "Franz Beckenbauer Supercup",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923903311715,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الدوامة",
+      "title_en": "Al Dawwama",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924035183120,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Alien Triangles Decoded",
+      "title_en": "Alien Triangles Decoded",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924029513671,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Rebuilding Notre-Dame",
+      "title_en": "Rebuilding Notre-Dame",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923903282818,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "عن الخوف والعزلة",
+      "title_en": "An Al Khawf Wa Al Ozla",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924035127805,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Alien Testimonies",
+      "title_en": "The Alien Testimonies",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924013172066,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "هرجة تشات",
+      "title_en": "Harja Chat",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923902844979,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الخوالي",
+      "title_en": "Al Khawali",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924033454955,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Oceangate Disaster: Minute By Minute",
+      "title_en": "Oceangate Disaster: Minute By Minute",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924012603711,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "The Comeback: Joshua Vs. Prenga",
+      "title_en": "The Comeback: Joshua Vs. Prenga",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923902822132,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الخشخاش",
+      "title_en": "Al Khashkhash",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924033424100,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Hurricane Katrina: Minute By Minute",
+      "title_en": "Hurricane Katrina: Minute By Minute",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924007193098,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "True Story With Ed & Randall",
+      "title_en": "True Story With Ed & Randall",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923901506396,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "أبطال الكرة",
+      "title_en": "The Wild Soccer Bunch",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924030095207,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Eiffel: Towers' War",
+      "title_en": "Eiffel: Towers' War",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924006998443,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Guz Khan's Custom Cars",
+      "title_en": "Guz Khan's Custom Cars",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923896088642,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "يوميات مدير عام",
+      "title_en": "Yawmiyyat Modeer Aam",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924029531766,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Science Of Friendship",
+      "title_en": "The Science Of Friendship",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923992471280,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "من الريف",
+      "title_en": "From Reef",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923896057408,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "سيت كاز",
+      "title_en": "Sait Kaz",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924029458079,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Cargo: The Weight Of Freight",
+      "title_en": "Cargo: The Weight Of Freight",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923968629483,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "إيكولوجيا",
+      "title_en": "Ecology",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923896034550,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "مشاريع صغيرة",
+      "title_en": "Mashare' Sagheera",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924029422754,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Jackie Chan: Building An Icon",
+      "title_en": "Jackie Chan: Building An Icon",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923940166118,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "ملخص بطولة العالم لسبارتان",
+      "title_en": "Spartan World Championships Highlights",
+      "detected_at": "2026-12-27T05:02:22Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923896018923,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "ضبو الشناتي",
+      "title_en": "Dobbo Al Shanati",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924029396835,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Sean Connery Vs James Bond",
+      "title_en": "Sean Connery Vs James Bond",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923939712439,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "FIA World Championship",
+      "title_en": "FIA World Championship",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923894994386,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Dronecats",
+      "title_en": "Dronecats",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924029329924,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Lost Tombs Of Notre-Dame",
+      "title_en": "The Lost Tombs Of Notre-Dame",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923938833758,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "ليلة الموسيقار طلال: حفل أحلام في دار الأوبرا المصرية",
+      "title_en": "Laylat Al Mosiqar Talal: Hafl Ahlam Fi Dar El Opera El Masriyya",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923894040884,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الخربة",
+      "title_en": "Al Khirba",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924029286978,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Robert De Niro: Hiding In The Spotlight",
+      "title_en": "Robert De Niro: Hiding In The Spotlight",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923931903130,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "كورة وشاي وأصحاب و كاس العالم",
+      "title_en": "Koura W Shay W Ashab W Kas El Alam",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923893696889,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "على طول الأيام...",
+      "title_en": "Ala Toul Al Ayyam...",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49924007022776,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Artemis: Return To The Moon",
+      "title_en": "Artemis: Return To The Moon",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923930008365,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "تحت الضغط",
+      "title_en": "Taht Al Daght",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923888472605,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "آلو جميل... آلو هناء",
+      "title_en": "Hello Jamil… Hello Hanaa",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923978656840,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "الأمنية الأخيرة",
+      "title_en": "Al Omniya Al Akheera",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923928682124,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Nahkeeha",
+      "title_en": "Nahkeeha",
+      "detected_at": "2026-12-27T05:02:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49923886822939,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "عشتار",
+      "title_en": "Ashtar",
+      "detected_at": "2026-12-27T05:02:08Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     }
   ]

@@ -17,7 +17,9 @@ SMOKE_MOVIE_ID = 1020654
 DEFAULT_PAUSE = 0.22
 DEFAULT_BACKFILL_TITLES = 180
 DEFAULT_DAILY_TITLES = 250
+DEFAULT_WORKERS = 6
 RECENT_LIMIT = 250
+CHECKPOINT_EVERY = 25
 
 ARABIC_SITEMAP_MARKERS = (
     "sitemap-movies.xml",
@@ -49,6 +51,7 @@ class Settings:
     tmdb_api_key: str | None = None
     pause: float = DEFAULT_PAUSE
     country: str = COUNTRY
+    workers: int = DEFAULT_WORKERS
 
     @property
     def tmdb_enabled(self) -> bool:
@@ -62,6 +65,7 @@ def load_settings(
     with_episodes: bool = True,
     tmdb: bool = False,
     pause: float | None = None,
+    workers: int | None = None,
     root: Path | None = None,
 ) -> Settings:
     base = (root or repo_root()).resolve()
@@ -78,4 +82,5 @@ def load_settings(
         tmdb=bool(tmdb or key),
         tmdb_api_key=key,
         pause=DEFAULT_PAUSE if pause is None else pause,
+        workers=DEFAULT_WORKERS if workers is None else max(1, int(workers)),
     )

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -34,6 +35,7 @@ class HttpClient:
         self.opener = opener or urllib.request.urlopen
         self.sleeper = sleeper
         self._last_request_at = 0.0
+        self._throttle_lock = threading.Lock()
 
     def get_json(self, url: str, headers: dict[str, str] | None = None) -> Any:
         body, _ = self.get(url, headers=headers)
@@ -94,13 +96,20 @@ class HttpClient:
         raise HttpError(url, 0, f"exhausted retries: {last_error}")
 
     def _throttle(self) -> None:
-        if self.pause <= 0:
-            self._last_request_at = time.monotonic()
-            return
-        elapsed = time.monotonic() - self._last_request_at
-        if elapsed < self.pause:
-            self.sleeper(self.pause - elapsed)
-        self._last_request_at = time.monotonic()
+        wait = 0.0
+        with self._throttle_lock:
+            now = time.monotonic()
+            if self.pause <= 0:
+                self._last_request_at = now
+            else:
+                elapsed = now - self._last_request_at
+                if elapsed < self.pause:
+                    wait = self.pause - elapsed
+                    self._last_request_at = now + wait
+                else:
+                    self._last_request_at = now
+        if wait > 0:
+            self.sleeper(wait)
 
     def _sleep_retry(self, headers: dict[str, str], attempt: int) -> None:
         retry_after = headers.get("retry-after")

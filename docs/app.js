@@ -4,12 +4,15 @@ const TYPE_LABELS = {
   MOVIE: "فيلم",
 };
 
+const PAGE_SIZE = 48;
+
 const state = {
   titles: [],
   updates: [],
   stats: {},
   recentIds: new Set(),
   details: {},
+  visibleCount: PAGE_SIZE,
 };
 
 const els = {
@@ -29,6 +32,7 @@ const els = {
   modeBanner: document.getElementById("modeBanner"),
   modal: document.getElementById("detailModal"),
   modalBody: document.getElementById("modalBody"),
+  loadMoreBtn: document.getElementById("loadMoreBtn"),
 };
 
 function escapeHtml(value) {
@@ -160,17 +164,22 @@ function badge(text, kind) {
 
 function renderCatalog() {
   const items = filteredTitles();
+  const visible = items.slice(0, state.visibleCount);
   els.resultCount.textContent = `${items.length} نتيجة`;
   if (!items.length) {
     els.catalogGrid.innerHTML = `<p class="empty">لا توجد نتائج مطابقة للبحث أو التصفية الحالية.</p>`;
+    if (els.loadMoreBtn) els.loadMoreBtn.hidden = true;
     return;
   }
-  els.catalogGrid.innerHTML = items
+  els.catalogGrid.innerHTML = visible
     .map((item) => {
-      const posterStyle = item.poster ? `style="background-image:url('${escapeHtml(item.poster)}')"` : "";
+      const poster = item.poster
+        ? `<img class="poster-img" src="${escapeHtml(item.poster)}" alt="بوستر ${escapeHtml(titleOf(item))}" loading="lazy" decoding="async" />`
+        : "";
       return `
         <button class="card" type="button" data-id="${escapeHtml(item.id)}">
-          <div class="poster" ${posterStyle}>
+          <div class="poster">
+            ${poster}
             <div class="badges">
               ${badge(TYPE_LABELS[item.type] || item.type, "warn")}
               ${item.shahid_original ? badge("أصلي", "ok") : ""}
@@ -183,12 +192,22 @@ function renderCatalog() {
             <h3>${escapeHtml(titleOf(item))}</h3>
             <div class="meta">${escapeHtml(item.title_en || "")} ${item.year ? "· " + escapeHtml(item.year) : ""}</div>
             <div class="meta">${escapeHtml(item.dialect || "")}${item.episode_count ? " · " + escapeHtml(item.episode_count) + " حلقة" : ""}</div>
-            <div class="logo-row">${item.logo_png ? `<img src="${escapeHtml(item.logo_png)}" alt="شعار ${escapeHtml(titleOf(item))}" />` : "<span class='meta'>لا يوجد شعار</span>"}</div>
+            <div class="logo-row">${item.logo_png ? `<img src="${escapeHtml(item.logo_png)}" alt="شعار ${escapeHtml(titleOf(item))}" loading="lazy" decoding="async" />` : "<span class='meta'>لا يوجد شعار</span>"}</div>
           </div>
         </button>
       `;
     })
     .join("");
+  if (els.loadMoreBtn) {
+    const remaining = items.length - visible.length;
+    els.loadMoreBtn.hidden = remaining <= 0;
+    els.loadMoreBtn.textContent = remaining > 0 ? `عرض المزيد (${remaining})` : "عرض المزيد";
+  }
+}
+
+function resetVisibleAndRender() {
+  state.visibleCount = PAGE_SIZE;
+  renderCatalog();
 }
 
 function renderUpdates() {
@@ -278,7 +297,7 @@ async function openModal(id) {
       <div>
         <h2>${escapeHtml(titleOf(item))}</h2>
         <p class="meta">${escapeHtml(item.title_en || "")} ${item.year ? "· " + escapeHtml(item.year) : ""} · ${escapeHtml(TYPE_LABELS[item.type] || item.type)}</p>
-        <p>${escapeHtml(details.description_ar || item.description_ar || "لا يوجد وصف.")}</p>
+        <p>${escapeHtml(details.description_ar || "لا يوجد وصف.")}</p>
         <div class="meta-grid">
           <div><strong>اللهجة</strong><div class="meta">${escapeHtml(item.dialect || "—")}</div></div>
           <div><strong>التصنيف</strong><div class="meta">${escapeHtml((item.genres || []).join("، ") || "—")}</div></div>
@@ -356,7 +375,7 @@ els.modalBody.addEventListener("click", async (event) => {
   }
 });
 
-els.searchInput.addEventListener("input", renderCatalog);
+els.searchInput.addEventListener("input", resetVisibleAndRender);
 [
   els.typeFilter,
   els.originalFilter,
@@ -366,6 +385,13 @@ els.searchInput.addEventListener("input", renderCatalog);
   els.genreFilter,
   els.dialectFilter,
   els.sortFilter,
-].forEach((el) => el.addEventListener("change", renderCatalog));
+].forEach((el) => el.addEventListener("change", resetVisibleAndRender));
+
+if (els.loadMoreBtn) {
+  els.loadMoreBtn.addEventListener("click", () => {
+    state.visibleCount += PAGE_SIZE;
+    renderCatalog();
+  });
+}
 
 boot();

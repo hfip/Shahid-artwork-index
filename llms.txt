@@ -21,18 +21,19 @@ This project stores metadata and image URLs only. It does not host video files o
 
 ## Files
 
-All generated files live in `data/` and are mirrored to `docs/data/` for GitHub Pages.
+Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror from `docs/data/`: catalog, stats, recent updates, per-title JSON, and a gzipped SQLite copy.
 
 | File | Purpose |
 | --- | --- |
 | `data/catalog.json` | Lightweight title index for search and filters |
 | `data/recent.json` | Newly added titles and episodes |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
-| `data/state.json` | Crawl queue, sitemap ids, and content fingerprint |
-| `data/shahid.sqlite` | Normalized SQLite database |
+| `data/state.json` | Compact crawl queue, sitemap ids, and content fingerprint |
+| `data/shahid.sqlite.gz` | Gzipped normalized SQLite database |
+| `docs/data/shahid.sqlite.gz` | Gzipped SQLite copy for GitHub Pages |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 
-Current snapshot: 36 titles, 1923 episodes, last updated 2026-12-27T02:11:07Z.
+Current snapshot: 4092 titles, 113481 episodes, last updated 2026-12-27T05:14:57Z.
 
 ## catalog.json schema
 
@@ -60,6 +61,8 @@ Current snapshot: 36 titles, 1923 episodes, last updated 2026-12-27T02:11:07Z.
 Artwork URLs are stored without `{height}` / `{width}` / `{croppingPoint}` placeholders. Logos also expose `logo_png` with `?type=png` for a transparent PNG.
 
 ## SQLite
+
+The canonical database is stored as `data/shahid.sqlite.gz` so the GitHub file stays under 50 MB. Decompress with `gunzip -k data/shahid.sqlite.gz`.
 
 ```sql
 SELECT title_ar, title_en, year, type, shahid_url

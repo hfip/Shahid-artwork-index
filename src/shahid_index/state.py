@@ -58,9 +58,47 @@ def load_state(path: Path) -> dict[str, Any]:
     return state
 
 
+def resolved_title_id(info: Any) -> int | None:
+    if isinstance(info, dict):
+        title_id = info.get("title_id")
+        return int(title_id) if title_id else None
+    if isinstance(info, int):
+        return info or None
+    return None
+
+
+def compact_resolved_ids(resolved: dict[str, Any] | None) -> dict[str, int]:
+    compact: dict[str, int] = {}
+    for key, info in (resolved or {}).items():
+        title_id = resolved_title_id(info)
+        compact[str(key)] = int(title_id) if title_id else 0
+    return compact
+
+
+def compact_state(state: dict[str, Any]) -> dict[str, Any]:
+    compacted = dict(state)
+    compacted["resolved_ids"] = compact_resolved_ids(state.get("resolved_ids"))
+    titles = {}
+    for key, meta in (state.get("titles") or {}).items():
+        if not isinstance(meta, dict):
+            continue
+        titles[str(key)] = {
+            "id": meta.get("id"),
+            "type": meta.get("type"),
+            "title": meta.get("title"),
+            "source_ids": [int(x) for x in meta.get("source_ids") or []],
+            "indexed": bool(meta.get("indexed")),
+        }
+    compacted["titles"] = titles
+    compacted["recent"] = list(state.get("recent") or [])[:250]
+    return compacted
+
+
 def save_state(path: Path, state: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    payload = compact_state(state)
+    path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    state["resolved_ids"] = payload["resolved_ids"]
 
 
 def title_fingerprint_row(title: dict[str, Any]) -> dict[str, Any]:
@@ -145,13 +183,64 @@ def apply_sitemap_diff(
     state["sitemap_clip_ids"] = sorted(set(int(x) for x in clip_ids))
     if pending:
         state["discovery_complete"] = False
+    refresh_ids = queue_titles_for_sitemap_changes(state, added=added, removed=removed)
     return {
         "added": added,
         "removed": removed,
+        "refresh_ids": refresh_ids,
         "movies": movie_diff,
         "episodes": episode_diff,
         "clips": clip_diff,
     }
+
+
+def queue_title_refresh(state: dict[str, Any], title_id: int) -> None:
+    pending_index = [int(x) for x in state.get("pending_index_ids") or []]
+    if title_id not in pending_index:
+        pending_index.append(int(title_id))
+        state["pending_index_ids"] = pending_index
+    meta = (state.get("titles") or {}).get(str(title_id))
+    if isinstance(meta, dict):
+        meta["indexed"] = False
+
+
+def queue_titles_for_sitemap_changes(
+    state: dict[str, Any],
+    *,
+    added: list[int],
+    removed: list[int],
+) -> list[int]:
+    """Re-queue already indexed titles when seasons/episodes/clips change."""
+    resolved = state.get("resolved_ids") or {}
+    titles_meta = state.get("titles") or {}
+    current_sources = set(int(x) for x in state.get("sitemap_movie_ids") or [])
+    current_sources |= set(int(x) for x in state.get("sitemap_episode_ids") or [])
+    current_sources |= set(int(x) for x in state.get("sitemap_clip_ids") or [])
+    refresh: set[int] = set()
+
+    for pid in added:
+        title_id = resolved_title_id(resolved.get(str(pid)))
+        if not title_id:
+            continue
+        meta = titles_meta.get(str(title_id)) or {}
+        if meta.get("indexed"):
+            refresh.add(int(title_id))
+
+    for pid in removed:
+        title_id = resolved_title_id(resolved.get(str(pid)))
+        if not title_id and str(pid) in titles_meta:
+            title_id = int(pid)
+        if not title_id:
+            continue
+        meta = titles_meta.get(str(title_id)) or {}
+        source_ids = [int(x) for x in meta.get("source_ids") or []]
+        still_present = any(sid in current_sources for sid in source_ids) or title_id in current_sources
+        if still_present:
+            refresh.add(int(title_id))
+
+    for title_id in sorted(refresh):
+        queue_title_refresh(state, title_id)
+    return sorted(refresh)
 
 
 def snapshot_state(state: dict[str, Any]) -> dict[str, Any]:
