@@ -1,0 +1,102 @@
+# Shahid Artwork Index
+# فهرس شاهد للأعمال الفنية والبيانات الوصفية
+
+> Open dataset of Shahid (شاهد) movies, series, and programs: bilingual metadata, official artwork URLs, seasons, and episodes.
+> Sources: public Shahid sitemaps and the anonymous `api3.shahid.net/proxy/v2.1/` endpoints with `country=SA`.
+> Optional TMDB matching runs only when `TMDB_API_KEY` is set.
+
+Project: https://github.com/hfip/Shahid-artwork-index
+Dashboard: https://hfip.github.io/Shahid-artwork-index/
+License: MIT for code. Metadata and artwork remain with their owners.
+
+## What this dataset is for
+
+Use it to:
+- Look up official Shahid posters, transparent PNG logos, and 1920x1080 backdrops
+- Search Arabic and English titles, genres, dialect, and Shahid Originals
+- Match a local library by Shahid id, then optionally by `tmdb_id`
+- Track newly added titles, seasons, and episodes
+
+This project stores metadata and image URLs only. It does not host video files or image binaries.
+
+## Files
+
+All generated files live in `data/` and are mirrored to `docs/data/` for GitHub Pages.
+
+| File | Purpose |
+| --- | --- |
+| `data/catalog.json` | Lightweight title index for search and filters |
+| `data/recent.json` | Newly added titles and episodes |
+| `data/stats.json` | Counts by type, artwork coverage, last updated |
+| `data/state.json` | Crawl queue, sitemap ids, and content fingerprint |
+| `data/shahid.sqlite` | Normalized SQLite database |
+| `data/titles/<id>.json` | Full title record with seasons and episodes |
+
+Current snapshot: 36 titles, 1923 episodes, last updated 2026-12-27T02:11:07Z.
+
+## catalog.json schema
+
+```json
+{
+  "generated_at": "ISO-8601",
+  "count": 0,
+  "titles": [
+    {
+      "id": 955713,
+      "type": "SERIES",
+      "title_ar": "بنات الثانوي",
+      "title_en": "Banat Al Thanawi",
+      "year": 2022,
+      "poster": "https://shahid.mbc.net/mediaObject/...",
+      "logo_png": "https://shahid.mbc.net/mediaObject/...?type=png",
+      "backdrop": "https://shahid.mbc.net/mediaObject/...",
+      "shahid_original": false,
+      "tmdb_id": null
+    }
+  ]
+}
+```
+
+Artwork URLs are stored without `{height}` / `{width}` / `{croppingPoint}` placeholders. Logos also expose `logo_png` with `?type=png` for a transparent PNG.
+
+## SQLite
+
+```sql
+SELECT title_ar, title_en, year, type, shahid_url
+FROM titles
+WHERE type = 'SERIES' AND available = 1
+ORDER BY year DESC;
+```
+
+```sql
+SELECT t.title_ar, a.kind, a.url
+FROM titles t
+JOIN artwork a ON a.title_id = t.id
+WHERE t.id = 955713;
+```
+
+```sql
+SELECT season_number, episode_number, title_ar, url
+FROM episodes
+WHERE title_id = 955713
+ORDER BY season_number, episode_number;
+```
+
+Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches`.
+
+## Usage notes for media apps
+
+- Prefer `poster`, `logo_png`, and `backdrop` from `catalog.json`; they are already direct high-res URLs.
+- Match libraries by Shahid `id` first, then by `tmdb_id` when present, then by normalized title + year.
+- Re-fetch `stats.json` or `recent.json` to detect catalog changes.
+- Episode titles are often empty on Shahid; the indexer fills a display title from season and episode number.
+
+## Scanner
+
+```bash
+python -m shahid_index --mode smoke
+python -m shahid_index --mode backfill --max-titles 40 --with-episodes
+python -m shahid_index --mode daily
+```
+
+Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the Shahid index still works fully.

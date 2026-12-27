@@ -1,0 +1,93 @@
+{
+  "id": 85106,
+  "type": "MOVIE",
+  "title_ar": "أبو علي",
+  "title_en": "Abu Ali",
+  "description_ar": "يضطر حسن إلى السرقة من أجل تأمين لقمة العيش، وهو الأمر الذي يضعه في حالة فرار مستمر. ولكن عندما يتهمه شرطي فاسد بالقتل، يتوجب عليه إيجاد طريقة لإثبات براءته.",
+  "description_en": "Having to steal for a living, Hassan is constantly on the run. But when a corrupt cop accuses him of murder, he must find a way to clear his name.",
+  "year": 2005,
+  "dialect_ar": "مصري",
+  "dialect_en": "Egyptian",
+  "genres": [
+    {
+      "id": 7871,
+      "title_ar": "رومانسي",
+      "title_en": "Romance"
+    },
+    {
+      "id": 49923064877829,
+      "title_ar": "مصري",
+      "title_en": "Egyptian"
+    },
+    {
+      "id": 7858,
+      "title_ar": "كوميدي",
+      "title_en": "Comedy"
+    }
+  ],
+  "people": [
+    {
+      "id": 2461,
+      "name_ar": "كريم عبد العزيز",
+      "name_en": "Karim Abdel Aziz",
+      "role": "cast"
+    },
+    {
+      "id": 2401,
+      "name_ar": "منى زكي",
+      "name_en": "Mona Zaki",
+      "role": "cast"
+    },
+    {
+      "id": 2829,
+      "name_ar": "طلعت زكريا",
+      "name_en": "Talaat Zakaria",
+      "role": "cast"
+    },
+    {
+      "id": 2681,
+      "name_ar": "خالد الصاوي",
+      "name_en": "Khaled Elsawy",
+      "role": "cast"
+    },
+    {
+      "id": 2804,
+      "name_ar": "انتصار",
+      "name_en": "Entsar",
+      "role": "cast"
+    },
+    {
+      "id": 174125,
+      "name_ar": "احمد نادر جلال",
+      "name_en": "Ahmed Nader Galal",
+      "role": "director"
+    }
+  ],
+  "shahid_original": false,
+  "explicit_content": false,
+  "available": true,
+  "duration": 7222,
+  "season_count": 0,
+  "episode_count": 0,
+  "seasons": [],
+  "artwork": {
+    "poster": "https://shahid.mbc.net/mediaObject/2023/Amjad/sep/Poster_Abu-Ali/original/Poster_Abu-Ali.jpg",
+    "logo": "https://shahid.mbc.net/mediaObject/2023/Amjad/sep/Logo_Abu-Ali/original/Logo_Abu-Ali.png",
+    "logo_png": "https://shahid.mbc.net/mediaObject/2023/Amjad/sep/Logo_Abu-Ali/original/Logo_Abu-Ali.png?type=png",
+    "backdrop": "https://shahid.mbc.net/mediaObject/Curation_2023/Hero/SEP/Abu_Ali_Thump_Hero_ar/original/Abu_Ali_Thump_Hero_ar.jpg",
+    "thumbnail": "https://shahid.mbc.net/mediaObject/2023/Amjad/sep/Thump_Abu-Ali/original/Thump_Abu-Ali.jpg",
+    "landscape_clean": "https://shahid.mbc.net/mediaObject/2023/Amjad/sep/Thump_Clean_Abu-Ali/original/Thump_Clean_Abu-Ali.jpg",
+    "poster_clean": "https://shahid.mbc.net/mediaObject/Curation_2023/Hero/SEP/Abu_Ali_poster_Hero/original/Abu_Ali_poster_Hero.jpg",
+    "has_poster": true,
+    "has_logo": true,
+    "has_backdrop": true
+  },
+  "shahid_url": "https://shahid.mbc.net/ar/movies/أبو-علي/movie-85106",
+  "player_url": "https://shahid.mbc.net/ar/player/movies/أبو-علي/id-85106",
+  "created_date": "2023-09-20T00:00:00+0000",
+  "modified_date": "2026-12-12T01:31:39+0000",
+  "content_original_language": "ar",
+  "first_seen": "2026-12-27T02:10:08Z",
+  "last_seen": "2026-12-27T02:10:08Z",
+  "removed_at": null
+}

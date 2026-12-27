@@ -1,0 +1,330 @@
+{
+  "generated_at": "2026-12-27T02:11:07Z",
+  "count": 36,
+  "items": [
+    {
+      "id": 69135,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "حول المملكة",
+      "title_en": "Around the kingdom",
+      "detected_at": "2026-12-27T02:10:55Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69254,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "زوارة الخميس",
+      "title_en": "Zwarat Al Khamees",
+      "detected_at": "2026-12-27T02:10:54Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85122,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "فيلم ثقافي",
+      "title_en": "Film Thaqafi",
+      "detected_at": "2026-12-27T02:10:52Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69467,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "آسيا في 30 يوم",
+      "title_en": "Asia In 30 Days",
+      "detected_at": "2026-12-27T02:10:51Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69251,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "بيني وبينك",
+      "title_en": "Bayni Wa Baynak",
+      "detected_at": "2026-12-27T02:10:50Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85121,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "زهايمر",
+      "title_en": "Alzheimer's",
+      "detected_at": "2026-12-27T02:10:45Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69022,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Zoo Time",
+      "title_en": "Zoo Time",
+      "detected_at": "2026-12-27T02:10:45Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69426,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "مذكرات عائلية جدا",
+      "title_en": "Mothakarat A'elya Jedan",
+      "detected_at": "2026-12-27T02:10:43Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85119,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "لا تراجع ولا استسلام: القبضة الدامية",
+      "title_en": "La Tarago' Wa La Esteslam: El Qabda El Damiya",
+      "detected_at": "2026-12-27T02:10:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69301,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "عيشها مرة",
+      "title_en": "Eishha Marra",
+      "detected_at": "2026-12-27T02:10:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69422,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "نابليون والمحروسة",
+      "title_en": "Napoleon Wa Al Mahrousa",
+      "detected_at": "2026-12-27T02:10:40Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85111,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "أفريكانو",
+      "title_en": "Africano",
+      "detected_at": "2026-12-27T02:10:38Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49060,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "قولولي كيف",
+      "title_en": "Tell Me How",
+      "detected_at": "2026-12-27T02:10:38Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69240,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "طاش",
+      "title_en": "Tash",
+      "detected_at": "2026-12-27T02:10:35Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85106,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "أبو علي",
+      "title_en": "Abu Ali",
+      "detected_at": "2026-12-27T02:10:08Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49032,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Driven",
+      "title_en": "Driven",
+      "detected_at": "2026-12-27T02:10:07Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69229,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الملك فاروق",
+      "title_en": "Al Malek Farouq",
+      "detected_at": "2026-12-27T02:09:47Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85100,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "شورت وفانلة وكاب",
+      "title_en": "Short Wa Fanela Wa Cap",
+      "detected_at": "2026-12-27T02:09:45Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49027,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "فن mania",
+      "title_en": "Fan Mania",
+      "detected_at": "2026-12-27T02:09:44Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69228,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "خارج الأسوار",
+      "title_en": "Kharej Al Aswar",
+      "detected_at": "2026-12-27T02:09:42Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85097,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "مذكرات مراهقة",
+      "title_en": "Mozakkerat Morahqa",
+      "detected_at": "2026-12-27T02:09:40Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49026,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "Al A'ila Al Aqwa",
+      "title_en": "Al A'ila Al Aqwa",
+      "detected_at": "2026-12-27T02:09:40Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69007,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "الفلتة",
+      "title_en": "Al Falta",
+      "detected_at": "2026-12-27T02:09:37Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85095,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "سهر الليالي",
+      "title_en": "Sahar El Layali",
+      "detected_at": "2026-12-27T02:09:32Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49023,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "بنات وبس",
+      "title_en": "Banat Wa Bas",
+      "detected_at": "2026-12-27T02:09:32Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49070,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "العراف",
+      "title_en": "Al Arraf",
+      "detected_at": "2026-12-27T02:09:28Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85090,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "جاءنا البيان التالي",
+      "title_en": "Ga'ana El Bayan El Tali",
+      "detected_at": "2026-12-27T02:09:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49022,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "عيش سفاري",
+      "title_en": "Eish Safari",
+      "detected_at": "2026-12-27T02:09:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 69087,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "ساهر الليل",
+      "title_en": "Sahir Al Layl",
+      "detected_at": "2026-12-27T02:09:21Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85063,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "في محطة مصر",
+      "title_en": "Fi Mahattet Masr",
+      "detected_at": "2026-12-27T02:09:17Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 957448,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "الشارع السعودي",
+      "title_en": "Al Share' Al Saudi",
+      "detected_at": "2026-12-27T02:09:17Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 49085,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "البيت بيت أبونا",
+      "title_en": "Al Bayt Bayt Abona",
+      "detected_at": "2026-12-27T02:09:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 85044,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "خارج على القانون",
+      "title_en": "Khareg Ala El Qanoun",
+      "detected_at": "2026-12-27T02:09:04Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 1037730,
+      "kind": "title",
+      "type": "PROGRAM",
+      "title_ar": "صحح",
+      "title_en": "Correction",
+      "detected_at": "2026-12-27T02:09:04Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 48990,
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "جار القمر",
+      "title_en": "Jar Al Amar",
+      "detected_at": "2026-12-27T02:09:01Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": 84839,
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "بنتين من مصر",
+      "title_en": "Bentain Min Masr",
+      "detected_at": "2026-12-27T02:09:00Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    }
+  ]
+}
