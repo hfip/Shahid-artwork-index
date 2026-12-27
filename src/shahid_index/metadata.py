@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from shahid_index.api import ShahidAPI, episode_playlist_id
+from shahid_index.api import ShahidAPI, episode_playlist_candidates
 from shahid_index.artwork import extract_artwork, normalize_image_url
 from shahid_index.textutil import (
     clean_person_name,
@@ -311,38 +311,55 @@ def fetch_show(
         en_season = en_seasons.get(season_id) or {}
         season["title_en"] = clean_text(en_season.get("title")) or None
         ar_season_model = api.playable_season(season_id, language="AR")
-        playlist_id = episode_playlist_id(ar_season_model)
-        season["playlist_id"] = playlist_id
+        candidates = episode_playlist_candidates(ar_season_model)
+        declared_count = season.get("episode_count")
         season_show = ((ar_season_model or {}).get("show") or {}) if ar_season_model else {}
         season_obj = season_show.get("season") if isinstance(season_show.get("season"), dict) else {}
         if season_obj.get("numberOfEpisodes") is not None:
-            season["episode_count"] = season_obj.get("numberOfEpisodes")
+            declared_count = season_obj.get("numberOfEpisodes")
+            season["episode_count"] = declared_count
         episodes: list[dict[str, Any]] = []
-        if with_episodes and playlist_id:
-            ar_eps = api.iter_playlist(playlist_id, language="AR")
-            en_eps = {
-                int(item["id"]): item
-                for item in api.iter_playlist(playlist_id, language="EN")
-                if isinstance(item, dict) and item.get("id") is not None
-            }
-            for item in ar_eps:
-                eid = int(item["id"])
-                episodes.append(
-                    parse_episode(
-                        item,
-                        en_eps.get(eid),
-                        show_id=show_id,
-                        season_id=season_id,
-                        season_number=season.get("season_number") or "",
-                        sitemap_title=(sitemap_titles or {}).get(eid),
+        playlist_id = candidates[0] if candidates else None
+        fetched_ok = False
+        if with_episodes:
+            for candidate in candidates:
+                ar_eps = api.iter_playlist(candidate, language="AR")
+                if not ar_eps:
+                    continue
+                playlist_id = candidate
+                en_eps = {
+                    int(item["id"]): item
+                    for item in api.iter_playlist(candidate, language="EN")
+                    if isinstance(item, dict) and item.get("id") is not None
+                }
+                for item in ar_eps:
+                    eid = int(item["id"])
+                    episodes.append(
+                        parse_episode(
+                            item,
+                            en_eps.get(eid),
+                            show_id=show_id,
+                            season_id=season_id,
+                            season_number=season.get("season_number") or "",
+                            sitemap_title=(sitemap_titles or {}).get(eid),
+                        )
                     )
-                )
+                fetched_ok = True
+                break
+        season["playlist_id"] = playlist_id
+        if fetched_ok:
             season["episode_count"] = len(episodes)
+        elif declared_count is not None:
+            # Keep the API-declared count when every candidate playlist is empty or 404.
+            season["episode_count"] = declared_count
         season["episodes"] = episodes
+        season["episodes_fetched"] = fetched_ok or not with_episodes
         total_episodes += int(season.get("episode_count") or len(episodes) or 0)
         detailed_seasons.append(season)
     record["seasons"] = detailed_seasons
     if total_episodes:
         record["episode_count"] = total_episodes
+    elif not with_episodes:
+        record["episode_count"] = int(record.get("episode_count") or 0)
     record["season_count"] = len(detailed_seasons) or record.get("season_count") or 0
     return record

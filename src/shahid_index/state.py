@@ -26,21 +26,32 @@ def empty_state() -> dict[str, Any]:
         "titles": {},
         "pending_index_ids": [],
         "unavailable_ids": [],
+        "unavailable_reasons": {},
         "first_seen": {},
         "recent": [],
+        "sitemap_lastmod": {},
     }
+
+
+class StateError(ValueError):
+    """Raised when an existing crawl state file cannot be parsed."""
 
 
 def load_state(path: Path) -> dict[str, Any]:
     if not path.exists():
         return empty_state()
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return empty_state()
+        raw = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise StateError(f"Unable to read crawl state {path}: {exc}") from exc
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise StateError(f"Corrupt crawl state {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise StateError(f"Corrupt crawl state {path}: expected a JSON object")
     state = empty_state()
-    if isinstance(data, dict):
-        state.update(data)
+    state.update(data)
     for key in (
         "sitemap_movie_ids",
         "sitemap_episode_ids",
@@ -52,7 +63,7 @@ def load_state(path: Path) -> dict[str, Any]:
     ):
         if not isinstance(state.get(key), list):
             state[key] = []
-    for key in ("resolved_ids", "titles", "first_seen"):
+    for key in ("resolved_ids", "titles", "first_seen", "unavailable_reasons", "sitemap_lastmod"):
         if not isinstance(state.get(key), dict):
             state[key] = {}
     return state
@@ -88,9 +99,17 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
             "title": meta.get("title"),
             "source_ids": [int(x) for x in meta.get("source_ids") or []],
             "indexed": bool(meta.get("indexed")),
+            "modified_date": meta.get("modified_date"),
         }
     compacted["titles"] = titles
     compacted["recent"] = list(state.get("recent") or [])[:250]
+    compacted["sitemap_lastmod"] = {
+        str(k): str(v) for k, v in (state.get("sitemap_lastmod") or {}).items() if v
+    }
+    compacted["unavailable_reasons"] = {
+        str(k): str(v) for k, v in (state.get("unavailable_reasons") or {}).items() if v
+    }
+    compacted["unavailable_ids"] = sorted({int(x) for x in state.get("unavailable_ids") or []})
     return compacted
 
 
@@ -103,12 +122,41 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
 
 def title_fingerprint_row(title: dict[str, Any]) -> dict[str, Any]:
     art = title.get("artwork") or {}
+    genres = []
+    for genre in title.get("genres") or []:
+        if isinstance(genre, dict):
+            genres.append(
+                {
+                    "id": genre.get("id"),
+                    "title_ar": genre.get("title_ar"),
+                    "title_en": genre.get("title_en"),
+                }
+            )
+        else:
+            genres.append(genre)
+    people = []
+    for person in title.get("people") or []:
+        if isinstance(person, dict):
+            people.append(
+                {
+                    "id": person.get("id"),
+                    "name_ar": person.get("name_ar"),
+                    "name_en": person.get("name_en"),
+                    "role": person.get("role"),
+                }
+            )
     return {
         "id": title.get("id"),
         "type": title.get("type"),
         "title_ar": title.get("title_ar"),
         "title_en": title.get("title_en"),
+        "description_ar": title.get("description_ar"),
+        "description_en": title.get("description_en"),
         "year": title.get("year"),
+        "dialect_ar": title.get("dialect_ar"),
+        "dialect_en": title.get("dialect_en"),
+        "genres": genres,
+        "people": people,
         "available": title.get("available"),
         "poster": art.get("poster") or title.get("poster"),
         "logo": art.get("logo") or title.get("logo"),
@@ -150,12 +198,38 @@ def push_recent(state: dict[str, Any], event: dict[str, Any], limit: int = 250) 
     state["recent"] = recent[:limit]
 
 
+def retry_unresolved_ids(state: dict[str, Any], current_ids: set[int] | None = None) -> list[int]:
+    """Re-queue sitemap ids that previously resolved to 0."""
+    pending = [int(x) for x in state.get("pending_resolve_ids") or []]
+    pending_set = set(pending)
+    retried: list[int] = []
+    for key, info in (state.get("resolved_ids") or {}).items():
+        if resolved_title_id(info):
+            continue
+        try:
+            pid = int(key)
+        except (TypeError, ValueError):
+            continue
+        if current_ids is not None and pid not in current_ids:
+            continue
+        if pid not in pending_set:
+            pending.append(pid)
+            pending_set.add(pid)
+            retried.append(pid)
+    state["pending_resolve_ids"] = pending
+    if retried:
+        state["discovery_complete"] = False
+    return retried
+
+
 def apply_sitemap_diff(
     state: dict[str, Any],
     *,
     movie_ids: list[int],
     episode_ids: list[int],
     clip_ids: list[int],
+    lastmods: dict[int, str] | None = None,
+    retry_unresolved: bool = False,
 ) -> dict[str, Any]:
     movie_diff = diff_sitemap_ids(state.get("sitemap_movie_ids") or [], movie_ids)
     episode_diff = diff_sitemap_ids(state.get("sitemap_episode_ids") or [], episode_ids)
@@ -181,17 +255,41 @@ def apply_sitemap_diff(
     state["sitemap_movie_ids"] = sorted(set(int(x) for x in movie_ids))
     state["sitemap_episode_ids"] = sorted(set(int(x) for x in episode_ids))
     state["sitemap_clip_ids"] = sorted(set(int(x) for x in clip_ids))
+    retried = retry_unresolved_ids(state, current_all) if retry_unresolved else []
+    pending = [int(x) for x in state.get("pending_resolve_ids") or []]
     if pending:
         state["discovery_complete"] = False
-    refresh_ids = queue_titles_for_sitemap_changes(state, added=added, removed=removed)
+    lastmod_changed = changed_lastmod_ids(state, lastmods or {})
+    if lastmods:
+        state["sitemap_lastmod"] = {str(int(k)): str(v) for k, v in lastmods.items() if v}
+    refresh_ids = queue_titles_for_sitemap_changes(
+        state,
+        added=added,
+        removed=removed,
+        changed=lastmod_changed,
+    )
     return {
         "added": added,
         "removed": removed,
         "refresh_ids": refresh_ids,
+        "retried_unresolved": retried,
+        "lastmod_changed": lastmod_changed,
         "movies": movie_diff,
         "episodes": episode_diff,
         "clips": clip_diff,
     }
+
+
+def changed_lastmod_ids(state: dict[str, Any], lastmods: dict[int, str]) -> list[int]:
+    previous = state.get("sitemap_lastmod") or {}
+    if not previous or not lastmods:
+        return []
+    changed: list[int] = []
+    for pid, lastmod in lastmods.items():
+        old = previous.get(str(int(pid)))
+        if old and lastmod and old != lastmod:
+            changed.append(int(pid))
+    return sorted(changed)
 
 
 def queue_title_refresh(state: dict[str, Any], title_id: int) -> None:
@@ -209,6 +307,7 @@ def queue_titles_for_sitemap_changes(
     *,
     added: list[int],
     removed: list[int],
+    changed: list[int] | None = None,
 ) -> list[int]:
     """Re-queue already indexed titles when seasons/episodes/clips change."""
     resolved = state.get("resolved_ids") or {}
@@ -218,12 +317,15 @@ def queue_titles_for_sitemap_changes(
     current_sources |= set(int(x) for x in state.get("sitemap_clip_ids") or [])
     refresh: set[int] = set()
 
-    for pid in added:
+    for pid in list(added) + list(changed or []):
         title_id = resolved_title_id(resolved.get(str(pid)))
         if not title_id:
-            continue
+            if str(pid) in titles_meta:
+                title_id = int(pid)
+            else:
+                continue
         meta = titles_meta.get(str(title_id)) or {}
-        if meta.get("indexed"):
+        if meta.get("indexed") or str(title_id) in titles_meta:
             refresh.add(int(title_id))
 
     for pid in removed:

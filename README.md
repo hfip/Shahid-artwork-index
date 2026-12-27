@@ -17,7 +17,7 @@ The dashboard works without a TMDB key. After the key is added, matching and TMD
 | File | Contents |
 | --- | --- |
 | `data/catalog.json` | Lightweight title index for search and filters |
-| `data/recent.json` | Recently added titles, seasons, and episodes |
+| `data/recent.json` | Recently added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, episode totals, artwork coverage, and last update time |
 | `data/state.json` | Compact crawl queue and content fingerprint so only real changes are saved |
 | `data/shahid.sqlite.gz` | Gzipped relational database after `VACUUM`: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches`. Decompress with `gunzip -k data/shahid.sqlite.gz` |
@@ -49,7 +49,7 @@ WHERE t.id = 955713;
 ```sql
 SELECT season_number, episode_number, title_ar, url
 FROM episodes
-WHERE title_id = 955713
+WHERE title_id = 955713 AND available = 1
 ORDER BY season_number, episode_number;
 ```
 
@@ -75,7 +75,7 @@ Modes:
 
 - `smoke`: checks `sitemap.xml` and a `product/id?country=SA` request
 - `backfill`: continues indexing in limited batches so GitHub Actions does not time out. `--max-titles 0` processes the full catalog
-- `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, refreshes affected titles, and marks removed items unavailable without deleting history
+- `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, retries unresolved sitemap ids, refreshes titles whose sitemap `lastmod` changed, fills episode and artwork gaps within the run budget, and marks removed items unavailable without deleting history
 - `export`: regenerates JSON, SQLite, and `llms.txt` from the current records
 
 Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, and `--workers`.

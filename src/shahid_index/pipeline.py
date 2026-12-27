@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-from shahid_index.api import ShahidAPI, parent_from_product
+from shahid_index.api import ShahidAPI
 from shahid_index.config import (
     BATCH_SIZE,
     CHECKPOINT_EVERY,
@@ -25,6 +25,7 @@ from shahid_index.sitemap import (
     sitemap_kind,
 )
 from shahid_index.state import (
+    StateError,
     apply_sitemap_diff,
     content_fingerprint,
     load_state,
@@ -68,6 +69,94 @@ def load_existing_titles(data_dir: Path) -> dict[int, dict[str, Any]]:
             if item.get("id") is not None:
                 titles[int(item["id"])] = item
     return titles
+
+
+def stored_episode_rows(title: dict[str, Any]) -> int:
+    return sum(len(season.get("episodes") or []) for season in title.get("seasons") or [])
+
+
+def title_has_gap(title: dict[str, Any]) -> bool:
+    art = title.get("artwork") or {}
+    if not (art.get("poster") or title.get("poster")):
+        return True
+    if not (art.get("logo") or title.get("logo")):
+        return True
+    if not str(title.get("title_ar") or "").strip():
+        return True
+    if title.get("type") == "MOVIE":
+        return False
+    declared = int(title.get("episode_count") or 0)
+    return declared > stored_episode_rows(title)
+
+
+def preserve_previous_episodes(previous: dict[str, Any] | None, record: dict[str, Any]) -> dict[str, Any]:
+    """Keep stored episodes when a playlist fetch fails instead of wiping history."""
+    if not previous or record.get("type") == "MOVIE":
+        return record
+    previous_seasons = {
+        int(season["id"]): season
+        for season in previous.get("seasons") or []
+        if season.get("id") is not None
+    }
+    restored_total = 0
+    for season in record.get("seasons") or []:
+        fetched = bool(season.get("episodes_fetched", True))
+        season_id = int(season["id"]) if season.get("id") is not None else None
+        previous_season = previous_seasons.get(season_id) if season_id is not None else None
+        current_rows = list(season.get("episodes") or [])
+        previous_rows = list((previous_season or {}).get("episodes") or [])
+        if not fetched and previous_rows and not current_rows:
+            season["episodes"] = previous_rows
+            season["episode_count"] = int(
+                (previous_season or {}).get("episode_count")
+                or len([ep for ep in previous_rows if ep.get("available", True)])
+                or season.get("episode_count")
+                or 0
+            )
+            if previous_season and previous_season.get("playlist_id") and not season.get("playlist_id"):
+                season["playlist_id"] = previous_season.get("playlist_id")
+        elif not fetched:
+            season["episode_count"] = max(
+                int(season.get("episode_count") or 0),
+                int((previous_season or {}).get("episode_count") or 0),
+            )
+        restored_total += int(season.get("episode_count") or 0)
+    if restored_total:
+        record["episode_count"] = restored_total
+    elif previous.get("episode_count") and not stored_episode_rows(record):
+        record["episode_count"] = previous.get("episode_count")
+    return record
+
+
+def strip_internal_season_fields(record: dict[str, Any]) -> dict[str, Any]:
+    for season in record.get("seasons") or []:
+        season.pop("episodes_fetched", None)
+    return record
+
+
+def queue_catalog_gaps(state: dict[str, Any], existing: dict[int, dict[str, Any]]) -> list[int]:
+    queued: list[int] = []
+    for title_id, title in existing.items():
+        if title_has_gap(title):
+            queue_title_refresh(state, int(title_id))
+            queued.append(int(title_id))
+    return queued
+
+
+def sync_unavailable_ids(state: dict[str, Any], titles: list[dict[str, Any]]) -> None:
+    unavailable = []
+    reasons = dict(state.get("unavailable_reasons") or {})
+    for title in titles:
+        title_id = title.get("id")
+        if title_id is None:
+            continue
+        if title.get("available", True):
+            reasons.pop(str(title_id), None)
+            continue
+        unavailable.append(int(title_id))
+        reasons.setdefault(str(title_id), "api")
+    state["unavailable_ids"] = sorted(set(unavailable))
+    state["unavailable_reasons"] = reasons
 
 
 class Indexer:
@@ -117,7 +206,7 @@ class Indexer:
             "previous_total": previous_total,
         }
 
-    def fetch_sitemaps(self) -> dict[str, list[int]]:
+    def fetch_sitemaps(self) -> dict[str, Any]:
         xml_text = self.client.get_text(SITEMAP_INDEX_URL)
         children = arabic_child_sitemaps(parse_sitemap_index(xml_text))
         movie_ids: list[int] = []
@@ -137,10 +226,16 @@ class Indexer:
                     clip_ids.append(entry.product_id)
                 else:
                     episode_ids.append(entry.product_id)
+        lastmods = {
+            int(pid): entry.lastmod
+            for pid, entry in self.sitemap_entries.items()
+            if entry.lastmod
+        }
         return {
             "movie_ids": sorted(set(movie_ids)),
             "episode_ids": sorted(set(episode_ids)),
             "clip_ids": sorted(set(clip_ids)),
+            "lastmods": lastmods,
         }
 
     def _apply_resolved_batch(
@@ -156,7 +251,7 @@ class Indexer:
             if not product:
                 resolved_ids[str(pid)] = 0
                 continue
-            parent = parent_from_product(product)
+            parent = self.api.parent_for_product(product, language="AR") if product else None
             resolved_ids[str(pid)] = 0 if not parent else int(parent["id"])
             if not parent:
                 continue
@@ -200,9 +295,14 @@ class Indexer:
             pending = pending[wave_size:]
             batches = _chunks(wave, BATCH_SIZE)
             results: list[tuple[list[int], dict[int, dict[str, Any]]]] = []
+            failed_ids: list[int] = []
             if workers == 1 or len(batches) == 1:
                 for batch in batches:
-                    results.append((batch, self.api.resolve_ids(batch, language="AR")))
+                    try:
+                        results.append((batch, self.api.resolve_ids(batch, language="AR")))
+                    except Exception as exc:  # noqa: BLE001
+                        print(f"تعذر حل دفعة المعرّفات {batch[:3]}…: {exc}", flush=True)
+                        failed_ids.extend(batch)
             else:
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     future_map = {
@@ -210,11 +310,17 @@ class Indexer:
                     }
                     for future in as_completed(future_map):
                         batch = future_map[future]
-                        results.append((batch, future.result()))
+                        try:
+                            results.append((batch, future.result()))
+                        except Exception as exc:  # noqa: BLE001
+                            print(f"تعذر حل دفعة المعرّفات {batch[:3]}…: {exc}", flush=True)
+                            failed_ids.extend(batch)
             for batch, found in results:
                 self._apply_resolved_batch(state, batch, found)
                 resolved_count += len(batch)
                 batches_since_checkpoint += 1
+            if failed_ids:
+                pending = failed_ids + pending
             state["pending_resolve_ids"] = pending
             if batches_since_checkpoint >= CHECKPOINT_EVERY:
                 save_state(self.settings.data_dir / "state.json", state)
@@ -328,12 +434,16 @@ class Indexer:
                     unavailable = set(int(x) for x in state.get("unavailable_ids") or [])
                     unavailable.add(title_id)
                     state["unavailable_ids"] = sorted(unavailable)
+                    reasons = dict(state.get("unavailable_reasons") or {})
+                    reasons[str(title_id)] = "api"
+                    state["unavailable_reasons"] = reasons
                     meta["indexed"] = True
                     meta_map[str(title_id)] = meta
                     indexed_now.append(title_id)
                     continue
                 first_seen = mark_first_seen(state, title_id, now)
                 previous = existing.get(title_id)
+                record = preserve_previous_episodes(previous, record)
                 record["first_seen"] = first_seen
                 record["last_seen"] = now
                 record["removed_at"] = None
@@ -432,17 +542,42 @@ class Indexer:
                             removed_episode["available"] = False
                             kept.append(removed_episode)
                         target_season["episodes"] = kept
-                        target_season["episode_count"] = len(
-                            [ep for ep in kept if ep.get("available", True)]
-                        )
+                        available_rows = len([ep for ep in kept if ep.get("available", True)])
+                        if target_season.get("episodes_fetched", True) or available_rows:
+                            target_season["episode_count"] = available_rows
+                        else:
+                            target_season["episode_count"] = max(
+                                int(target_season.get("episode_count") or 0),
+                                int(season.get("episode_count") or 0),
+                                available_rows,
+                            )
                     record["season_count"] = len(record.get("seasons") or [])
                     record["episode_count"] = sum(
                         int(season.get("episode_count") or 0) for season in record.get("seasons") or []
                     )
+                if record.get("available", True) is False:
+                    unavailable = set(int(x) for x in state.get("unavailable_ids") or [])
+                    unavailable.add(title_id)
+                    state["unavailable_ids"] = sorted(unavailable)
+                    reasons = dict(state.get("unavailable_reasons") or {})
+                    reasons[str(title_id)] = "api"
+                    state["unavailable_reasons"] = reasons
+                    if previous is None or previous.get("available", True):
+                        push_recent(
+                            state,
+                            {
+                                "id": title_id,
+                                "kind": "unavailable",
+                                "title_ar": record.get("title_ar"),
+                                "detected_at": now,
+                                "message_ar": "العنوان غير متاح في واجهة البيانات",
+                            },
+                        )
                 existing[title_id] = record
                 meta["indexed"] = True
+                meta["modified_date"] = record.get("modified_date")
                 meta_map[str(title_id)] = meta
-                write_json(titles_dir / f"{title_id}.json", record, compact=True)
+                write_json(titles_dir / f"{title_id}.json", strip_internal_season_fields(record), compact=True)
                 indexed_now.append(title_id)
 
             state["pending_index_ids"] = list(
@@ -492,6 +627,12 @@ class Indexer:
                 record["available"] = False
                 record["removed_at"] = record.get("removed_at") or now
                 existing[title_id] = record
+                unavailable = set(int(x) for x in state.get("unavailable_ids") or [])
+                unavailable.add(title_id)
+                state["unavailable_ids"] = sorted(unavailable)
+                reasons = dict(state.get("unavailable_reasons") or {})
+                reasons[str(title_id)] = "sitemap"
+                state["unavailable_reasons"] = reasons
                 push_recent(
                     state,
                     {
@@ -511,12 +652,16 @@ class Indexer:
             return result
 
         self.settings.data_dir.mkdir(parents=True, exist_ok=True)
-        state = load_state(self.settings.data_dir / "state.json")
+        try:
+            state = load_state(self.settings.data_dir / "state.json")
+        except StateError as exc:
+            raise PipelineError(str(exc)) from exc
         existing = load_existing_titles(self.settings.data_dir)
         previous_fingerprint = state.get("fingerprint")
 
         if mode == "export":
             titles = list(existing.values())
+            sync_unavailable_ids(state, titles)
             exported = export_outputs(
                 data_dir=self.settings.data_dir,
                 docs_data_dir=self.settings.docs_data_dir,
@@ -540,7 +685,11 @@ class Indexer:
             movie_ids=sitemap_ids["movie_ids"],
             episode_ids=sitemap_ids["episode_ids"],
             clip_ids=sitemap_ids["clip_ids"],
+            lastmods=sitemap_ids.get("lastmods") or {},
+            retry_unresolved=(mode == "daily"),
         )
+        if mode == "daily":
+            queue_catalog_gaps(state, existing)
 
         if self.settings.max_titles == 0:
             limit = None
@@ -558,6 +707,7 @@ class Indexer:
         self.mark_removed_titles(state, existing, diff.get("removed") or [])
 
         titles = list(existing.values())
+        sync_unavailable_ids(state, titles)
         exported = export_outputs(
             data_dir=self.settings.data_dir,
             docs_data_dir=self.settings.docs_data_dir,

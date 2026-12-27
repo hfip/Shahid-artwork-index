@@ -100,13 +100,20 @@ CREATE INDEX IF NOT EXISTS idx_seasons_title ON seasons(title_id);
 """
 
 
-def write_json(path: Path, payload: Any, *, compact: bool = False) -> None:
+def write_json(path: Path, payload: Any, *, compact: bool = False) -> bool:
     path.parent.mkdir(parents=True, exist_ok=True)
     if compact:
         text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
     else:
         text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    if path.exists():
+        try:
+            if path.read_text(encoding="utf-8") == text:
+                return False
+        except OSError:
+            pass
     path.write_text(text, encoding="utf-8")
+    return True
 
 
 def catalog_entry(title: dict[str, Any], recent_ids: set[int] | None = None) -> dict[str, Any]:
@@ -340,8 +347,9 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
 
 def gzip_file(source: Path, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with source.open("rb") as src, gzip.open(destination, "wb", compresslevel=9) as dst:
-        shutil.copyfileobj(src, dst)
+    with source.open("rb") as src, destination.open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as dst:
+            shutil.copyfileobj(src, dst)
 
 
 def render_llms_txt(stats: dict[str, Any] | None = None) -> str:
@@ -363,7 +371,7 @@ Use it to:
 - Look up poster, transparent PNG logo, and 1920x1080 backdrop reference URLs
 - Search Arabic and English titles, genres, dialect, and original productions
 - Match a local library by source catalog id, then optionally by `tmdb_id`
-- Track newly added titles, seasons, and episodes
+- Track newly added titles, seasons, episodes, and removals
 
 This project stores publicly accessible metadata and reference URLs only. It does not host, mirror, distribute, or provide access to video streams, audio files, DRM content, or image binaries.
 
@@ -374,7 +382,7 @@ Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror f
 | File | Purpose |
 | --- | --- |
 | `data/catalog.json` | Lightweight title index for search and filters |
-| `data/recent.json` | Newly added titles and episodes |
+| `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
 | `data/state.json` | Compact crawl queue, sitemap ids, and content fingerprint |
 | `data/shahid.sqlite.gz` | Gzipped normalized SQLite database |
@@ -429,7 +437,7 @@ WHERE t.id = 955713;
 ```sql
 SELECT season_number, episode_number, title_ar, url
 FROM episodes
-WHERE title_id = 955713
+WHERE title_id = 955713 AND available = 1
 ORDER BY season_number, episode_number;
 ```
 
@@ -505,23 +513,31 @@ def export_outputs(
         encoding="utf-8",
     )
     write_sqlite(data_dir / "shahid.sqlite", titles)
-    gzip_file(data_dir / "shahid.sqlite", data_dir / "shahid.sqlite.gz")
 
     for title in titles:
         write_json(titles_dir / f"{title['id']}.json", title, compact=True)
 
     llms = render_llms_txt(stats)
-    (root / "llms.txt").write_text(llms, encoding="utf-8")
-    (root / "docs" / "llms.txt").write_text(llms, encoding="utf-8")
+    llms_path = root / "llms.txt"
+    docs_llms_path = root / "docs" / "llms.txt"
+    if not llms_path.exists() or llms_path.read_text(encoding="utf-8") != llms:
+        llms_path.write_text(llms, encoding="utf-8")
+    docs_llms_path.parent.mkdir(parents=True, exist_ok=True)
+    if not docs_llms_path.exists() or docs_llms_path.read_text(encoding="utf-8") != llms:
+        docs_llms_path.write_text(llms, encoding="utf-8")
 
     for name in ("catalog.json", "recent.json", "stats.json"):
         shutil.copy2(data_dir / name, docs_data_dir / name)
-    gzip_file(data_dir / "shahid.sqlite", docs_data_dir / "shahid.sqlite.gz")
+    gzip_file(data_dir / "shahid.sqlite", data_dir / "shahid.sqlite.gz")
+    shutil.copy2(data_dir / "shahid.sqlite.gz", docs_data_dir / "shahid.sqlite.gz")
     for stale in ("state.json", "shahid.sqlite"):
         stale_path = docs_data_dir / stale
         if stale_path.exists():
             stale_path.unlink()
     for path in titles_dir.glob("*.json"):
-        shutil.copy2(path, docs_titles_dir / path.name)
+        dest = docs_titles_dir / path.name
+        if dest.exists() and dest.read_bytes() == path.read_bytes():
+            continue
+        shutil.copy2(path, dest)
 
     return {"stats": stats, "fingerprint": fingerprint, "generated_at": generated_at}

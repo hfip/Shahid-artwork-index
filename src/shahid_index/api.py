@@ -65,6 +65,36 @@ class ShahidAPI:
                 found[pid] = product
         return found
 
+    def parent_for_product(self, product: dict[str, Any], language: str = "AR") -> dict[str, Any] | None:
+        """Resolve a catalog title, including episode payloads that omit `show`."""
+        parent = parent_from_product(product)
+        if parent:
+            return parent
+        season_id = season_id_from_product(product)
+        if season_id is None:
+            return None
+        season_model = self.playable_season(season_id, language=language)
+        if not season_model:
+            return None
+        show = season_model.get("show") if isinstance(season_model.get("show"), dict) else season_model
+        if not isinstance(show, dict) or show.get("id") is None:
+            season = show.get("season") if isinstance(show.get("season"), dict) else {}
+            show_item = season.get("showItem") if isinstance(season.get("showItem"), dict) else None
+            if show_item and show_item.get("id") is not None:
+                return _parent_stub(
+                    int(show_item["id"]),
+                    _media_type_from_show(show_item),
+                    show_item.get("title"),
+                    show_item.get("available", product.get("available", True)),
+                )
+            return None
+        return _parent_stub(
+            int(show["id"]),
+            _media_type_from_show(show),
+            show.get("title"),
+            show.get("available", product.get("available", True)),
+        )
+
     def playable_show(self, show_id: int, language: str = "AR") -> dict[str, Any] | None:
         try:
             data = self.get("playableAsset", {"showId": int(show_id)}, language=language)
@@ -131,27 +161,59 @@ class ShahidAPI:
         return episodes
 
 
-def episode_playlist_id(season_payload: dict[str, Any] | None) -> str | None:
+def _playlist_count(item: dict[str, Any]) -> int:
+    try:
+        return int(item.get("count") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def episode_playlist_candidates(season_payload: dict[str, Any] | None) -> list[str]:
+    """Return EPISODE playlist ids, preferring lists that report episodes."""
     if not season_payload:
-        return None
+        return []
     show = season_payload.get("show") if isinstance(season_payload.get("show"), dict) else {}
     season = show.get("season") if isinstance(show.get("season"), dict) else {}
     playlists = season.get("playlists") or season_payload.get("playlists") or []
-    fallback = None
-    for item in playlists:
+    ranked: list[tuple[int, int, int, str]] = []
+    seen: set[str] = set()
+    for index, item in enumerate(playlists):
         if not isinstance(item, dict):
             continue
         if item.get("type") != "EPISODE":
             continue
-        playlist_type = item.get("playlistType")
         pid = item.get("id")
         if not pid:
             continue
-        if not playlist_type:
-            return str(pid)
-        if fallback is None:
-            fallback = str(pid)
-    return fallback
+        key = str(pid)
+        if key in seen:
+            continue
+        seen.add(key)
+        count = _playlist_count(item)
+        typed = 1 if item.get("playlistType") else 0
+        # Higher count first, then untyped lists, then original order.
+        ranked.append((-count, typed, index, key))
+    ranked.sort()
+    return [item[3] for item in ranked]
+
+
+def episode_playlist_id(season_payload: dict[str, Any] | None) -> str | None:
+    candidates = episode_playlist_candidates(season_payload)
+    return candidates[0] if candidates else None
+
+
+def _media_type_from_show(show: dict[str, Any], fallback: str = "SERIES") -> str:
+    subtype = str(show.get("productSubType") or show.get("showType") or fallback).upper()
+    return "PROGRAM" if subtype == "PROGRAM" else "SERIES"
+
+
+def _parent_stub(show_id: int, media_type: str, title: Any, available: Any) -> dict[str, Any]:
+    return {
+        "id": int(show_id),
+        "type": media_type,
+        "title": title,
+        "available": available,
+    }
 
 
 def parent_from_product(product: dict[str, Any]) -> dict[str, Any] | None:
@@ -169,14 +231,43 @@ def parent_from_product(product: dict[str, Any]) -> dict[str, Any] | None:
             }
     show = product.get("show") if isinstance(product.get("show"), dict) else None
     if show and show.get("id") is not None:
-        subtype = str(show.get("productSubType") or show.get("showType") or "SERIES").upper()
-        media_type = "PROGRAM" if subtype == "PROGRAM" else "SERIES"
-        return {
-            "id": int(show["id"]),
-            "type": media_type,
-            "title": show.get("title"),
-            "available": show.get("available", product.get("available", True)),
-        }
+        return _parent_stub(
+            int(show["id"]),
+            _media_type_from_show(show),
+            show.get("title"),
+            show.get("available", product.get("available", True)),
+        )
+    season = product.get("season") if isinstance(product.get("season"), dict) else None
+    if season:
+        nested_show = season.get("show") if isinstance(season.get("show"), dict) else None
+        if nested_show is None and isinstance(season.get("showItem"), dict):
+            nested_show = season.get("showItem")
+        show_id = None
+        if nested_show and nested_show.get("id") is not None:
+            show_id = nested_show.get("id")
+            return _parent_stub(
+                int(show_id),
+                _media_type_from_show(nested_show),
+                nested_show.get("title") or season.get("title"),
+                nested_show.get("available", product.get("available", True)),
+            )
+        for key in ("showId", "seriesId", "programId"):
+            if season.get(key) is not None:
+                media_type = "PROGRAM" if key == "programId" else "SERIES"
+                return _parent_stub(
+                    int(season[key]),
+                    media_type,
+                    season.get("title") or product.get("title"),
+                    product.get("available", True),
+                )
+    for key, media_type in (("showId", "SERIES"), ("seriesId", "SERIES"), ("programId", "PROGRAM")):
+        if product.get(key) is not None:
+            return _parent_stub(
+                int(product[key]),
+                media_type,
+                product.get("title"),
+                product.get("available", True),
+            )
     if product_type == "MOVIE" and product.get("id") is not None:
         return {
             "id": int(product["id"]),
@@ -184,4 +275,21 @@ def parent_from_product(product: dict[str, Any]) -> dict[str, Any] | None:
             "title": product.get("title"),
             "available": product.get("available", True),
         }
+    return None
+
+
+def season_id_from_product(product: dict[str, Any] | None) -> int | None:
+    if not product:
+        return None
+    season = product.get("season") if isinstance(product.get("season"), dict) else None
+    if season and season.get("id") is not None:
+        try:
+            return int(season["id"])
+        except (TypeError, ValueError):
+            return None
+    if product.get("seasonId") is not None:
+        try:
+            return int(product["seasonId"])
+        except (TypeError, ValueError):
+            return None
     return None

@@ -1,2256 +1,2255 @@
 {
-  "generated_at": "2026-12-27T05:14:57Z",
+  "generated_at": "2026-12-27T23:04:09Z",
   "count": 250,
   "items": [
     {
-      "id": 49924345731468,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "أنت وأنت: The Untold",
-      "title_en": "Ant Wa Ant: The Untold",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": 910836,
+      "kind": "episode",
+      "episode_id": 49924364646345,
+      "title_ar": "الدوري السعودي الممتاز لكرة السلة",
+      "episode_title": "القادسية وأحد",
+      "detected_at": "2026-12-27T23:02:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": 49923642835429,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "مخيال رمضان",
-      "title_en": "Mikhyal Ramadan",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": 910836,
+      "kind": "episode",
+      "episode_id": 49924364646321,
+      "title_ar": "الدوري السعودي الممتاز لكرة السلة",
+      "episode_title": "أحد والاتحاد",
+      "detected_at": "2026-12-27T23:02:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": 1038609,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "سمفونية الأمل",
-      "title_en": "Symphony Of Hope",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": 910836,
+      "kind": "episode",
+      "episode_id": 49924364646297,
+      "title_ar": "الدوري السعودي الممتاز لكرة السلة",
+      "episode_title": "أحد والفتح",
+      "detected_at": "2026-12-27T23:02:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": 1034809,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Courtois: The Return Of The Number 1",
-      "title_en": "Courtois: The Return Of The Number 1",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": 910836,
+      "kind": "episode",
+      "episode_id": 49924364646273,
+      "title_ar": "الدوري السعودي الممتاز لكرة السلة",
+      "episode_title": "أحد والعلا",
+      "detected_at": "2026-12-27T23:02:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": 1029978,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "لوك في الصندوق",
-      "title_en": "Look Fi El Sondouk",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923862820537,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Platform 7",
-      "title_en": "Platform 7",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 1013233,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة العالم لسباقات القوارب الكهربائية اي ١",
-      "title_en": "E1 World Championship",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923705092621,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "نحييها لنحيا",
-      "title_en": "Revive Your Heart",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 1007799,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "السجاد الأحمر",
-      "title_en": "Red Carpet",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923311056668,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Tiny Tales",
-      "title_en": "Tiny Tales",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 949205,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "مهرجان جودوود للسرعة",
-      "title_en": "Goodwood Festival of Speed",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49922653565297,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "عائلة مش-مش",
-      "title_en": "Orange Moo-Cow",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 932466,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "أهلا بالستات",
-      "title_en": "Ahlan Bi Al Sittat",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49922553010801,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "السفارة 87",
-      "title_en": "Embassy 87",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 227165,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "دانية على الهواء",
-      "title_en": "Danyah Ala Al Hawa",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 2141041527,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Shaun The Sheep",
-      "title_en": "Shaun The Sheep",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 90543,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "في وداع الملك",
-      "title_en": "في وداع الملك",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 1032300,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "دراجنوف",
-      "title_en": "Dragunov",
-      "detected_at": "2026-12-27T05:14:32Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924320420846,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الإخوة",
-      "title_en": "Al Ekhwa",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924296988330,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الكنز",
-      "title_en": "El Kenz",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924294832171,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "On Your Ground",
-      "title_en": "On Your Ground",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924271611585,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Signal",
-      "title_en": "Signal",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924268525567,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "حين غدا الحب خلاصا",
-      "title_en": "Heena Ghada Al Hob Khalasan",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924253558444,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Villains Everywhere",
-      "title_en": "Villains Everywhere",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924253544076,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Nothing Uncovered",
-      "title_en": "Nothing Uncovered",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924253518748,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "My Perfect Stranger",
-      "title_en": "My Perfect Stranger",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924253488657,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Face Me",
-      "title_en": "Face Me",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924233749460,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Movies",
-      "title_en": "The Movies",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924220333330,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Sonya From Toastville",
-      "title_en": "Sonya From Toastville",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924219022122,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "يجعله عامر",
-      "title_en": "Yeg'alo Amer",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924379933573,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "ليلة ياسر بوعلي: دع الموسيقى تسرد قصتها 2",
-      "title_en": "Laylat Yassir Bu Ali: Da' Al Mosiqa Tasroud Qessataha",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924213662655,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "بين الروضة والحطيم",
-      "title_en": "Bayn Al Rawda Wa Al Hateem",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924366820652,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة النجمات الست للتنس",
-      "title_en": "The Six",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924213360503,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Happy Anding",
-      "title_en": "Happy Anding",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924366112876,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "GEN34",
-      "title_en": "GEN34",
-      "detected_at": "2026-12-27T05:04:25Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924194618802,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Dragon Ball Super: Beerus",
-      "title_en": "Dragon Ball Super: Beerus",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924349584355,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "كأس السوبر الإيطالي",
-      "title_en": "Italian Super Cup",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924190141658,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الست أومور",
-      "title_en": "Al Sit Omur",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924186810114,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Robert Kirkman's Secret History Of Comics",
-      "title_en": "Robert Kirkman's Secret History Of Comics",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924343160769,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "جوائز غلوب سوكر",
-      "title_en": "Globe Soccer Awards",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924186807442,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "James Cameron's Story Of Science Fiction",
-      "title_en": "James Cameron's Story Of Science Fiction",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924324943874,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "نحو ثروة أكبر",
-      "title_en": "Money Map",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924186763956,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Substitute",
-      "title_en": "The Substitute",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924318724189,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "باور سلاب 28",
-      "title_en": "Power Slap 28",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924170392847,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Dandivine",
-      "title_en": "Dandivine",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924316951311,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة العالم للقوة على أجهزة الملاكمة",
-      "title_en": "BMC World Championship",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924170383792,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Vertex Force",
-      "title_en": "Vertex Force",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924311105299,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "مهرجان الخيل السعودي: العلا",
-      "title_en": "The Saudi Arabian Horse Festival: Al Ula",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924143568744,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "حب أسود",
-      "title_en": "Hob Aswad",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924310720258,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بوك عيشي بوصفتك",
-      "title_en": "Puck Rewrite The Recipe",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924140822077,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "إستيفا",
-      "title_en": "Estifa",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924310071945,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Macau GP",
-      "title_en": "Macau GP",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924140750144,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "فوازير ميريام",
-      "title_en": "Fawazeer Myriam",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924309913197,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Daytona Classic",
-      "title_en": "Daytona Classic",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924140705348,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "مين بيقول الحق؟",
-      "title_en": "Meen Beyqoul El Haq?",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924307872924,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "من ذاكرة الدوري الألماني",
-      "title_en": "Historic Bundesliga Matches",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924140541998,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "طالع نازل: الحب اللي كان",
-      "title_en": "Tale' Nazel: El Hob Elli Kan",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": 910836,
+      "kind": "episode",
+      "episode_id": 49924364646249,
+      "title_ar": "الدوري السعودي الممتاز لكرة السلة",
+      "episode_title": "الاتحاد والعلا",
+      "detected_at": "2026-12-27T23:02:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
       "id": 49924301183388,
-      "kind": "title",
-      "type": "PROGRAM",
+      "kind": "episode",
+      "episode_id": 49924301181933,
       "title_ar": "بصمتي",
-      "title_en": "Basmati",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924120315783,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Mystery Lane",
-      "title_en": "Mystery Lane",
-      "detected_at": "2026-12-27T05:04:14Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924297330446,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة فراري تحدي الشرق الأوسط",
-      "title_en": "Ferrari Challenge Middle East",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924120085270,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Grizzy And The Lemmings",
-      "title_en": "Grizzy And The Lemmings",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924291615982,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولات قفز السعودية لقفز الحواجز",
-      "title_en": "Jump Saudi",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924113312641,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "أحلى نصيب",
-      "title_en": "Ahla Naseeb",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "episode_title": "مريم لبيض",
+      "detected_at": "2026-12-27T23:02:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
       "id": 49924289564463,
-      "kind": "title",
-      "type": "PROGRAM",
+      "kind": "episode",
+      "episode_id": 49924289500890,
       "title_ar": "ملاعب",
-      "title_en": "Mala'eb",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924110023930,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "عنبر الموت",
-      "title_en": "Anbar El Mout",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924289555656,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "توب شيف VIP",
-      "title_en": "Top Chef VIP",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924103403846,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "لا احد سواك",
-      "title_en": "La Ahad Sewak",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924280791488,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "حفل افتتاح مهرجان إثنوسبورت الثقافي",
-      "title_en": "Opening Ceremony of Ethnosport Cultural Festival",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924096759370,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Selling Superman",
-      "title_en": "Selling Superman",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924275712651,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة إيطاليا T10 للكريكت",
-      "title_en": "Italia T10 Cricket",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093730016,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Skinny Jab Revolution",
-      "title_en": "The Skinny Jab Revolution",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924274101606,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "مهرجان الملك عبدالعزيز للصقور",
-      "title_en": "King Abdulaziz Falconry Festival",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093720402,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Ulysses: From Myth To Science",
-      "title_en": "Ulysses: From Myth To Science",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "episode_title": "ملاعب موسم 2026 حلقة 26",
+      "detected_at": "2026-12-27T23:02:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
       "id": 49924271514745,
-      "kind": "title",
-      "type": "PROGRAM",
+      "kind": "episode",
+      "episode_id": 49924271513462,
       "title_ar": "سالفة مكان",
-      "title_en": "Salfat Makan",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924071542500,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "You're Killing Me",
-      "title_en": "You're Killing Me",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924271497538,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "علامة استفهام",
-      "title_en": "Alamat Estifham",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924046485389,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "القصة الكاملة دراما: جريمة في الزمالك",
-      "title_en": "El Qessa El Kamla Drama: Gareema Fi Al Zamalek",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924267312958,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة BWP للفنون القتالية المختلطة",
-      "title_en": "BWP Fight Nights",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924046472521,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "القصة الكاملة دراما: ما لم يُحكَ عن بني مزار",
-      "title_en": "El Qessa El Kamla Drama: Ma Lam Yohka An Bani Mazar",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924255340261,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Power Slap 26",
-      "title_en": "Power Slap 26",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042130088,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Ghost Doctor",
-      "title_en": "Ghost Doctor",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924250723422,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "أبرز اللقطات لكأس لومان الآسيوية",
-      "title_en": "Asian Le Mans Cup Highlights",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042124991,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Military Prosecutor Doberman",
-      "title_en": "Military Prosecutor Doberman",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924250306952,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "حفل فضل شاكر ومحمد شاكر في جدة",
-      "title_en": "Hafl Fadel Chaker Wa Mohamed Chaker Fi Jeddah",
-      "detected_at": "2026-12-27T05:03:56Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042121304,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Love In Contract",
-      "title_en": "Love In Contract",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924362520463,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "ما وراء عنبر الموت",
-      "title_en": "Ma Waraa' Anbar El Mout",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924248321110,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "أزمة هوية",
-      "title_en": "Identity Crisis",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042118296,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "All That We Loved",
-      "title_en": "All That We Loved",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924330663552,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "شرهة العوجا",
-      "title_en": "Sharhat Al Awja",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924245886462,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "نوتيلا على طريقتنا",
-      "title_en": "Nutella Your Way",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042114930,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Delightfully Deceitful",
-      "title_en": "Delightfully Deceitful",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924317064433,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "UAE Swat Challenge: The Documentary",
-      "title_en": "UAE Swat Challenge: The Documentary",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924241199130,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "حفل فضل شاكر ومحمد شاكر في الخبر",
-      "title_en": "Hafl Fadel Chaker Wa Mohamed Chaker Fi Al Khobar",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042112578,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Love Your Enemy",
-      "title_en": "Love Your Enemy",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924298742248,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "هيبتا 2: المناظرة الأخيرة",
-      "title_en": "Hepta 2: El Monazra El Akheera",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924225864709,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "موهبة",
-      "title_en": "Mawhiba",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042110086,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Study Group",
-      "title_en": "Study Group",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924272319216,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "أغنية الغراب",
-      "title_en": "Oghneyat Al Ghorab",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924220547891,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "تحدى %1",
-      "title_en": "Tahaddi 1%",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924039290905,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "My Dearest Nemesis",
-      "title_en": "My Dearest Nemesis",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924272318334,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "سطّار: عودة المخمس الأسطوري",
-      "title_en": "Sattar: Awdat Al Mokhammas Al Ostouri",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924213724984,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "روح الأسرة",
-      "title_en": "Rouh Al Osra",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924039288252,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Way Back Love",
-      "title_en": "Way Back Love",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924267404683,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "عصابة الماكس",
-      "title_en": "Esabet El Max",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924213703127,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "ختامه مسك",
-      "title_en": "Khitamoho Misk",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924039282344,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Law And The City",
-      "title_en": "Law And The City",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924256161549,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "راعي الأجرب",
-      "title_en": "Ra'i Al Ajrab",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924213625106,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بيت على الموج",
-      "title_en": "Bayt Ala Al Mawj",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924039279375,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Love, Take Two",
-      "title_en": "Love, Take Two",
-      "detected_at": "2026-12-27T05:03:31Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924239297701,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "عايشة",
-      "title_en": "Aicha",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924213595276,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بستان السيرة",
-      "title_en": "Bostan Al Seerah",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924039276754,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Shin's Project",
-      "title_en": "Shin's Project",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924239289352,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "نجوم الأمل و الألم",
-      "title_en": "A Sad And Beautiful World",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924213476215,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "الفرائد المكية",
-      "title_en": "Al Fara'id Al Makkiyyah",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924038692059,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Twinkling Watermelon",
-      "title_en": "Twinkling Watermelon",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924232915805,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "القيد",
-      "title_en": "Al Gaid",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924212188336,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "السوق: رحلة الصين",
-      "title_en": "Al Souq: Rihlat Al Seen",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924031651036,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "أحمر ولا أبيض",
-      "title_en": "Ahmar Walla Abyad",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924221489384,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "بوابة الصعود",
-      "title_en": "Gateway to Ascension",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924212168369,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "البر حسن الخلق",
-      "title_en": "El Bir Hosn El Kholoq",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924023015722,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Ordinary Jackpot",
-      "title_en": "The Ordinary Jackpot",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924205082006,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "عالم الفناء 2",
-      "title_en": "Alam Al Fanaa 2",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924212134517,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "الأنوار المحمدية",
-      "title_en": "Al Anwar Al Muhammadiyya",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924022976168,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "My Bias, My Boss",
-      "title_en": "My Bias, My Boss",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924188299153,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "32B: مشاكل داخلية",
-      "title_en": "32B: Mashakel Dakheliyya",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924212099251,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "إشراقات في آيات",
-      "title_en": "Ishraqat Fi Ayat",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924022970147,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Fifties Professionals",
-      "title_en": "Fifties Professionals",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924186782620,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Doc Of Chucky",
-      "title_en": "Doc Of Chucky",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924212056584,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "أحسن القصص",
-      "title_en": "Ahsan Al Qasas",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924022962769,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Legend Of Kitchen Soldier",
-      "title_en": "The Legend Of Kitchen Soldier",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924185210386,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Never Let Go",
-      "title_en": "Never Let Go",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924211905357,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "مدرسة الحب",
-      "title_en": "Madraset El Hob",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924022951728,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Mad Concrete Dreams",
-      "title_en": "Mad Concrete Dreams",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924185200526,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Gunner",
-      "title_en": "Gunner",
-      "detected_at": "2026-12-27T05:03:18Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924211557201,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "قبل الرحيل",
-      "title_en": "Qabl El Raheel",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924022941797,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Practical Guide To Love",
-      "title_en": "The Practical Guide To Love",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924184297146,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Diablo",
-      "title_en": "Diablo",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924211255887,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "حفل فضل شاكر: عودة الغايب",
-      "title_en": "Hafl Fadel Chaker: Awdat Al Ghayeb",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924020436196,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Yumi's Cells",
-      "title_en": "Yumi's Cells",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924181737577,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Arcadian",
-      "title_en": "Arcadian",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924199442241,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "DF Uncaged",
-      "title_en": "DF Uncaged",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924020399415,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Filing For Love",
-      "title_en": "Filing For Love",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924174526523,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "مسألة حياة او موت",
-      "title_en": "A Matter Of Life And Death",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924181939962,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "أسمى معاني الجمال",
-      "title_en": "Asma Ma'ani Al Jamal",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924011146297,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "نقطة إنتهى",
-      "title_en": "Noqta Entaha",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924170643893,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "منها ولها",
-      "title_en": "Minha Wa Laha",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "episode_title": "سالفة مكان موسم 1 حلقة 13",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
     },
     {
       "id": 49924179509684,
-      "kind": "title",
-      "type": "PROGRAM",
+      "kind": "episode",
+      "episode_id": 49924091286788,
       "title_ar": "World Of Freesports",
-      "title_en": "World Of Freesports",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924009977191,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Our Universe",
-      "title_en": "Our Universe",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924170641757,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "عشرة واحد",
-      "title_en": "Ashra Wahed",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924156688704,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "خليجي الديار العربية 27 السعودية 2026",
-      "title_en": "Khaleeji Arabian Dyar 27 Saudi 2026",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924009973441,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Judge Returns",
-      "title_en": "The Judge Returns",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924170641023,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "سهم معزي",
-      "title_en": "Sahem Ma'azi",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924153411463,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Game4Hope: Legend & Celebrity Football",
-      "title_en": "Game4Hope: Legend & Celebrity Football",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924007141366,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Inside The Kim Kardashian Heist",
-      "title_en": "Inside The Kim Kardashian Heist",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924170558993,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "حزام",
-      "title_en": "Hezam",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924152042874,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "ورثناها فعل",
-      "title_en": "Rooted in Legacy",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923989453657,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "ما زلت في 17",
-      "title_en": "Ma Zelt Fi 17",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924161128653,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "ليلا TV: عائلتي، مشاعري ويومي",
-      "title_en": "Lila TV: My Family, My Feelings, And My Day",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924136455851,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "سعوديتنا",
-      "title_en": "Saudiatona",
-      "detected_at": "2026-12-27T05:03:05Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923987701401,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "كويت رياض كويت",
-      "title_en": "Kuwait Riyadh Kuwait",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924161115963,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "ليلا TV: هيا نتعلّم ونكتشف",
-      "title_en": "Lila TV: Let's Learn And Explore",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924123474480,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "جاه العقار",
-      "title_en": "Jah Al Aqar",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923986814385,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "أوبي بيب",
-      "title_en": "Ubi Beeb",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924161093203,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "أغاني ليلا: هيا بنا في مغامرة!",
-      "title_en": "Lila Music: Come Along on an Adventure!",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924111299277,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "جوائز الإيمي ال78",
-      "title_en": "78th Emmy Awards",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923981152630,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "مرعشلي",
-      "title_en": "Marasli",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924153396803,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "سلمى",
-      "title_en": "Salma",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924105511112,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "هويتنا",
-      "title_en": "Howiyyatona",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923978677217,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Tomb Raider King",
-      "title_en": "Tomb Raider King",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924143364243,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "الكلام على إيه؟!: أول ليلة",
-      "title_en": "El Kalam Ala Eh?!: Awwel Layla",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924105250521,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "على طاري الوطن",
-      "title_en": "Ala Tari Al Watan",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923978677082,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "False Memory",
-      "title_en": "False Memory",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924127465919,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "نُسُج الميزان 1001 الإعلان التشويقي",
-      "title_en": "1000 Threads Of Mizan Trailer",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924103144809,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "جولة مرتدة",
-      "title_en": "Jawla Mortadda",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923976137014,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "أهلا تيكو",
-      "title_en": "Ahlan Teeko",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093740986,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Trump And The Tech Titans: The Power Game",
-      "title_en": "Trump And The Tech Titans: The Power Game",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924091100504,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة الاتحاد الدولي لسيارات الكارتينج",
-      "title_en": "FIA Karting And World Of Freesports",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923959759755,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "ماهنور",
-      "title_en": "Mahnoor",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093736531,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Trade Secret",
-      "title_en": "Trade Secret",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924086876533,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "كأس القارات للأندية",
-      "title_en": "FIFA Intercontinental Cup",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923959275577,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "حين لا يرانا أحد",
-      "title_en": "Heen La Yarana Ahad",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093664855,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Uncommitted",
-      "title_en": "Uncommitted",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924082559370,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Gamescom Opening Night",
-      "title_en": "Gamescom Opening Night",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923956128675,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "النويلاتي",
-      "title_en": "Al Nowaylati",
-      "detected_at": "2026-12-27T05:02:51Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093664663,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Loot: A Story Of Crime And Redemption",
-      "title_en": "Loot: A Story Of Crime And Redemption",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924077104322,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بروفايل أندية البوندسليغا",
-      "title_en": "Bundesliga Club Profile",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923931744284,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "احتمال حب!",
-      "title_en": "Ihtimal Hob",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093664017,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Engineers At Ground Zero",
-      "title_en": "Engineers At Ground Zero",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924068078498,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "صوت مصر: أنغام",
-      "title_en": "Voice Of Egypt: Angham",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923926806809,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "شبابيك",
-      "title_en": "Shababeek",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924093661596,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Our Planet, The People, My Blood",
-      "title_en": "Our Planet, The People, My Blood",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924061387358,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "ومضات فكر",
-      "title_en": "Wamadat Fikr",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923919683643,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "وينك من زمان",
-      "title_en": "Wainak Min Zaman",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924092872924,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Hair Fetish Killer",
-      "title_en": "Hair Fetish Killer",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924054888573,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "المزاد الدولي لمزارع إنتاج الصقور",
-      "title_en": "International Falcon Breeders Auction",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923916394556,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "ست شباب",
-      "title_en": "Set Shabab",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924092507309,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Click To Kill: The AI War Machine",
-      "title_en": "Click To Kill: The AI War Machine",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924054823741,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "WSX Championship Highlights",
-      "title_en": "WSX Championship Highlights",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923912083718,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "World Cup: Beyond the Pitch",
-      "title_en": "World Cup: Beyond the Pitch",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924066420418,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "كارول سماحة: حفل أمستردام",
-      "title_en": "Carole Samaha: Amesterdam Concert",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924045325678,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة العالم للدراجات النارية: السوبركروس",
-      "title_en": "WSX Championship",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923908822320,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "بدم بارد",
-      "title_en": "Bi Dam Barid",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924056461875,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "ما بعد النهاية",
-      "title_en": "After The End Of The World",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924042526765,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "بطولة ألعاب المستقبل: منافسات كرة القدم الفيجيتال",
-      "title_en": "Phygital Games of the Future: Football",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923903411057,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "قلبي معكم",
-      "title_en": "Qalbi Ma’akom",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924054754356,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "كيميا وذرة",
-      "title_en": "Chemia Wa Tharra",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924037947041,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "كأس فريولي فينيتسيا جوليا",
-      "title_en": "Friuli Venezia Giulia Cup",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923903355762,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الصندوق الأسود",
-      "title_en": "Al Sondouq Al Aswad",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924037233785,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "القصص",
-      "title_en": "El Qesas",
-      "detected_at": "2026-12-27T05:02:37Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924036492207,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "كأس السوبر الألماني",
-      "title_en": "Franz Beckenbauer Supercup",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923903311715,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الدوامة",
-      "title_en": "Al Dawwama",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924035183120,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Alien Triangles Decoded",
-      "title_en": "Alien Triangles Decoded",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924029513671,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Rebuilding Notre-Dame",
-      "title_en": "Rebuilding Notre-Dame",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923903282818,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "عن الخوف والعزلة",
-      "title_en": "An Al Khawf Wa Al Ozla",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924035127805,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Alien Testimonies",
-      "title_en": "The Alien Testimonies",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924013172066,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "هرجة تشات",
-      "title_en": "Harja Chat",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923902844979,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الخوالي",
-      "title_en": "Al Khawali",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924033454955,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Oceangate Disaster: Minute By Minute",
-      "title_en": "Oceangate Disaster: Minute By Minute",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924012603711,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "The Comeback: Joshua Vs. Prenga",
-      "title_en": "The Comeback: Joshua Vs. Prenga",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923902822132,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الخشخاش",
-      "title_en": "Al Khashkhash",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924033424100,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Hurricane Katrina: Minute By Minute",
-      "title_en": "Hurricane Katrina: Minute By Minute",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924007193098,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "True Story With Ed & Randall",
-      "title_en": "True Story With Ed & Randall",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923901506396,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "أبطال الكرة",
-      "title_en": "The Wild Soccer Bunch",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924030095207,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Eiffel: Towers' War",
-      "title_en": "Eiffel: Towers' War",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924006998443,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Guz Khan's Custom Cars",
-      "title_en": "Guz Khan's Custom Cars",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923896088642,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "يوميات مدير عام",
-      "title_en": "Yawmiyyat Modeer Aam",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924029531766,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Science Of Friendship",
-      "title_en": "The Science Of Friendship",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923992471280,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "من الريف",
-      "title_en": "From Reef",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923896057408,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "سيت كاز",
-      "title_en": "Sait Kaz",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924029458079,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Cargo: The Weight Of Freight",
-      "title_en": "Cargo: The Weight Of Freight",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923968629483,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "إيكولوجيا",
-      "title_en": "Ecology",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923896034550,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "مشاريع صغيرة",
-      "title_en": "Mashare' Sagheera",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924029422754,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Jackie Chan: Building An Icon",
-      "title_en": "Jackie Chan: Building An Icon",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923940166118,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "ملخص بطولة العالم لسبارتان",
-      "title_en": "Spartan World Championships Highlights",
-      "detected_at": "2026-12-27T05:02:22Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923896018923,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "ضبو الشناتي",
-      "title_en": "Dobbo Al Shanati",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924029396835,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Sean Connery Vs James Bond",
-      "title_en": "Sean Connery Vs James Bond",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923939712439,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "FIA World Championship",
-      "title_en": "FIA World Championship",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923894994386,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Dronecats",
-      "title_en": "Dronecats",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924029329924,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Lost Tombs Of Notre-Dame",
-      "title_en": "The Lost Tombs Of Notre-Dame",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923938833758,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "ليلة الموسيقار طلال: حفل أحلام في دار الأوبرا المصرية",
-      "title_en": "Laylat Al Mosiqar Talal: Hafl Ahlam Fi Dar El Opera El Masriyya",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923894040884,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "الخربة",
-      "title_en": "Al Khirba",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924029286978,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Robert De Niro: Hiding In The Spotlight",
-      "title_en": "Robert De Niro: Hiding In The Spotlight",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923931903130,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "كورة وشاي وأصحاب و كاس العالم",
-      "title_en": "Koura W Shay W Ashab W Kas El Alam",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923893696889,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "على طول الأيام...",
-      "title_en": "Ala Toul Al Ayyam...",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49924007022776,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Artemis: Return To The Moon",
-      "title_en": "Artemis: Return To The Moon",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923930008365,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "تحت الضغط",
-      "title_en": "Taht Al Daght",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923888472605,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "آلو جميل... آلو هناء",
-      "title_en": "Hello Jamil… Hello Hanaa",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923978656840,
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "الأمنية الأخيرة",
-      "title_en": "Al Omniya Al Akheera",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923928682124,
-      "kind": "title",
-      "type": "PROGRAM",
-      "title_ar": "Nahkeeha",
-      "title_en": "Nahkeeha",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": 49923886822939,
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "عشتار",
-      "title_en": "Ashtar",
-      "detected_at": "2026-12-27T05:02:08Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "episode_title": "World Of Freesports موسم 2026 حلقة 26",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 49924179509684,
+      "kind": "episode",
+      "episode_id": 49924091286767,
+      "title_ar": "World Of Freesports",
+      "episode_title": "World Of Freesports موسم 2026 حلقة 25",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 995480,
+      "kind": "episode",
+      "episode_id": 49924057626292,
+      "title_ar": "دورينا غير",
+      "episode_title": "دورينا غير موسم 4 حلقة 140",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 401426,
+      "kind": "episode",
+      "episode_id": 49923753233012,
+      "title_ar": "A-List Lifestyle",
+      "episode_title": "A-List Lifestyle موسم 7 حلقة 1",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 401426,
+      "kind": "season",
+      "season_id": 49923753230116,
+      "title_ar": "A-List Lifestyle",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "موسم جديد"
+    },
+    {
+      "id": 86773,
+      "kind": "episode",
+      "episode_id": 49923644661771,
+      "title_ar": "صباحك مصري",
+      "episode_title": "صباحك مصري موسم 2026 حلقة 289",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 71362,
+      "kind": "episode",
+      "episode_id": 49923644566976,
+      "title_ar": "من القلب للقلب",
+      "episode_title": "من القلب للقلب موسم 2026 حلقة 224",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49923644210772,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2026 حلقة 218",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803942074,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 1",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949421,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 2",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949448,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 3",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949475,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 4",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949502,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 5",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949539,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 6",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949566,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 7",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949593,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 8",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949630,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 9",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949657,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 10",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949684,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 11",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949711,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 12",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949738,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 13",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949765,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 14",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949792,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 15",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949819,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 16",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949846,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 17",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949873,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 18",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949900,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 19",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949927,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 20",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803949954,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 21",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950008,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 22",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950035,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 23",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950062,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 24",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950089,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 25",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950116,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 26",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950143,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 27",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950170,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 28",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950197,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 29",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950224,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950251,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 31",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950278,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 32",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950305,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 33",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950332,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 34",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950359,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 35",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950386,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 36",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950413,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 37",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950440,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 38",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950467,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 39",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950494,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 40",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950521,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 41",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950548,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 42",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950585,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 43",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950612,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 44",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950639,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 45",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950676,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 46",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950713,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 47",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950740,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 48",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950767,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 49",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950804,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 50",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950831,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 51",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950858,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 52",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950895,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 53",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950922,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 54",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950949,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 55",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803950976,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 56",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951003,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 57",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951040,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 58",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951067,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 59",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951094,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 60",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951121,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 61",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951148,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 62",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951175,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 63",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951202,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 64",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951229,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 65",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951256,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 66",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951283,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 67",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951310,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 68",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951337,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 69",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951364,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 70",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951401,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 71",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951428,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 72",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951455,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 73",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951482,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 74",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951519,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 75",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951546,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 76",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951573,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 77",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951600,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 78",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951627,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 79",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951654,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 80",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951681,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 81",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951708,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 82",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951735,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 83",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951762,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 84",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951789,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 85",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951816,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 86",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951853,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 87",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951880,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 88",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951907,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 89",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951934,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 90",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951961,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 91",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803951988,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 92",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952015,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 93",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952042,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 94",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952069,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 95",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952096,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 96",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952123,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 97",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952150,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 98",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952177,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 99",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952204,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 100",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952231,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 101",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952258,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 102",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952285,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 103",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952312,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 104",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952339,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 105",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952366,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 106",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952393,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 107",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952420,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 108",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952447,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 109",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952474,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 110",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952501,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 111",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952528,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلا بالستات الموسم 2025 حلقة 112",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952555,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 113",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952582,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 114",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952609,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 115",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952636,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 116",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952663,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 117",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952690,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 118",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952717,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 119",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952744,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 120",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952771,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 121",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952798,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 122",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952825,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 123",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952852,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 124",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952879,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 125",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952906,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 126",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952933,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 127",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952960,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 128",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803952987,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 129",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953014,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 130",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953041,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 131",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953068,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 132",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953122,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 133",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953149,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 134",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953176,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 135",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953203,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 136",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953230,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 137",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953257,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 138",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953284,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 139",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953311,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 140",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953338,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 141",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953365,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 142",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953392,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 143",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953419,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 144",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953446,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 145",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953473,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 146",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953500,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 147",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953527,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 148",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953554,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 149",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953581,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 150",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953618,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 151",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953645,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 152",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953672,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 153",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953699,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 154",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953726,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 155",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953753,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 156",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953780,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 157",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953807,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 158",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953834,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 159",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953861,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 160",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953888,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 161",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953915,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 162",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953942,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 163",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953969,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 164",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803953996,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 165",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954023,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 166",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954050,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 167",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954077,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 168",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954104,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 169",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954131,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 170",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954158,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 171",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954185,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 172",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954222,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 173",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954249,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 174",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954276,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة175",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954303,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 176",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954340,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 177",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954367,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 178",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954394,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 179",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954431,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 180",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954458,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 181",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954485,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 182",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954512,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 183",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954539,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 184",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954566,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 185",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954593,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 186",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954620,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 187",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954647,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 188",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954674,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 189",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954701,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 190",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954728,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 191",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954755,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 192",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954782,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 193",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954809,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 194",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954836,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 195",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954863,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 196",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954890,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 197",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954917,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 198",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954944,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 199",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954971,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 200",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803954998,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 201",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955025,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 202",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955052,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 203",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955079,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 204",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955106,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 205",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955133,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 206",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955160,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 207",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955187,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 208",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955214,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 209",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955241,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 210",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955268,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 211",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955295,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 212",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955322,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 213",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955349,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 214",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955376,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 215",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955403,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 216",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955430,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 217",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955457,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 218",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955484,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 219",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955511,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 220",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955538,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 221",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955575,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 222",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955602,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 223",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955629,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 224",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955656,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 225",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955683,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 226",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955710,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "أهلاً بالستات موسم 2025 حلقة 227",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 932466,
+      "kind": "episode",
+      "episode_id": 49922803955737,
+      "title_ar": "أهلا بالستات",
+      "episode_title": "الأخيرة",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 49000,
+      "kind": "episode",
+      "episode_id": 49923610188925,
+      "title_ar": "الأخبار MBC",
+      "episode_title": "الأخبار MBC موسم 2026 حلقة 321",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 48983,
+      "kind": "episode",
+      "episode_id": 49923609981949,
+      "title_ar": "صباح الخير يا عرب",
+      "episode_title": "صباح الخير يا عرب موسم 2026 حلقة 230",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 929298,
+      "kind": "episode",
+      "episode_id": 49923591971364,
+      "title_ar": "تفاعلكم",
+      "episode_title": "27-12-2026",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 921896,
+      "kind": "episode",
+      "episode_id": 49923591379401,
+      "title_ar": "صباح العربية",
+      "episode_title": "صباح العربية موسم 2026 حلقة 160",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 49923534618591,
+      "kind": "episode",
+      "episode_id": 49923534616121,
+      "title_ar": "Fifth Gear Recharged",
+      "episode_title": "الأخيرة",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": 49923649426670,
+      "kind": "episode",
+      "episode_id": 49924271322760,
+      "title_ar": "بيت بابا",
+      "episode_title": "بيت بابا موسم 2 حلقة 22",
+      "detected_at": "2026-12-27T23:02:46Z",
+      "message_ar": "حلقة جديدة"
     }
   ]
 }
