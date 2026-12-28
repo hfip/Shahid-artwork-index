@@ -40,9 +40,11 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | `docs/feed.xml` | Generated Atom feed of new titles and episodes. |
 | `docs/data/` | Pages mirror of `catalog.json`, `recent.json`, `stats.json`, and `titles/<id>.json`. Does **not** include `state.json`, uncompressed SQLite, or `shahid.sqlite.gz`. |
 | `docs/llms.txt` | Copy of root `llms.txt` for the dashboard. |
+| `schema/` | JSON Schema (draft 2020-12) for `catalog.json`, `stats.json`, `recent.json`, and `titles/<id>.json`. |
+| `docs/schema/` | Pages mirror of `schema/`. |
 | `src/shahid_index/` | Indexer source. Change behavior here. |
 | `tests/` | Pytest suite and sitemap fixtures. |
-| `.github/workflows/ci.yml` | Runs `pytest` on pushes and pull requests. |
+| `.github/workflows/ci.yml` | Runs `pytest` and `--mode validate` on pushes and pull requests. |
 | `.github/workflows/update-index.yml` | Daily indexer at `30 21 * * *` UTC (`00:30` Asia/Riyadh). |
 | `.github/workflows/watchdog.yml` | Every 6 hours, alerts on `index-health` if `update-index.yml` has no successful run in 48 hours. |
 | `llms.txt` | Generated schema and usage notes for apps and language models. |
@@ -57,6 +59,7 @@ Public URLs:
 - Raw canonical data: `https://raw.githubusercontent.com/hfip/Shahid-artwork-index/main/data/<file>`
 - SQLite release asset: `https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz`
 - Atom feed: `https://hfip.github.io/Shahid-artwork-index/feed.xml`
+- JSON Schema: `https://hfip.github.io/Shahid-artwork-index/schema/catalog.schema.json` (also `stats`, `recent`, and `title`)
 
 `data/catalog.json`, `data/recent.json`, `data/stats.json`, and `data/titles/<id>.json` currently match the copies under `docs/data/`. That duplication exists so GitHub Pages can serve the dashboard without reading `data/` from the repository root. Prefer `data/` when working in a git checkout. Prefer `docs/data/` when consuming the published dashboard. Do not restructure that split unless asked.
 
@@ -73,6 +76,7 @@ Public URLs:
 | Seasons, episodes, descriptions, people, or full artwork | `data/titles/<id>.json` |
 | Bulk SQL analytics | Download `https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz`, then `gunzip -k shahid.sqlite.gz` |
 | Crawl progress or fingerprint | `data/state.json` (indexer only; not on GitHub Pages) |
+| Validate a downloaded snapshot | `schema/*.schema.json` or the Pages URLs under `/schema/` |
 
 Do not load every `titles/<id>.json` file to answer a catalog search. Start with `catalog.json`, then fetch a title record on demand.
 
@@ -159,6 +163,19 @@ When TMDB matching ran, records may also contain `tmdb` and `tmdb_id`. The curre
 Movies use `seasons: []`, `season_count: 0`, and `episode_count: 0`.
 
 Removed episodes stay in the season list with `available: false`. Filter on `available` unless you need history.
+
+### JSON Schema
+
+Draft 2020-12 schemas live in `schema/` and are published from `docs/schema/`:
+
+- `https://hfip.github.io/Shahid-artwork-index/schema/catalog.schema.json`
+- `https://hfip.github.io/Shahid-artwork-index/schema/stats.schema.json`
+- `https://hfip.github.io/Shahid-artwork-index/schema/recent.schema.json`
+- `https://hfip.github.io/Shahid-artwork-index/schema/title.schema.json`
+
+`title_ar` is required on catalog and title records. One published title currently stores an empty Arabic title and falls back to `title_en`. Artwork, thumbnail, and page URLs must be `http` or `https` when present. Indexer timestamps use `Z`; upstream catalog dates use `+0000`.
+
+Validate a checkout with `python -m shahid_index --mode validate`. The command checks every exported JSON file, rejects duplicate ids, and confirms that catalog counts match `stats.json` and the per-title files.
 
 ### SQLite
 
@@ -296,7 +313,7 @@ Do not invent extra types. Clips discovered in sitemaps resolve to a parent `SER
 
 ## Indexer CLI
 
-Requires Python 3.12 or newer. Runtime dependencies are the standard library only. `pytest` is a development extra.
+Requires Python 3.12 or newer. Crawl and export use the standard library only. `--mode validate` needs the `jsonschema` package. `pytest` is a development extra.
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -304,11 +321,12 @@ python -m shahid_index --mode smoke
 python -m shahid_index --mode backfill --max-titles 40 --with-episodes
 python -m shahid_index --mode daily
 python -m shahid_index --mode export
+python -m shahid_index --mode validate
 ```
 
 | Flag | Meaning |
 | --- | --- |
-| `--mode {smoke,backfill,daily,export}` | Default: `backfill` |
+| `--mode {smoke,backfill,daily,export,validate}` | Default: `backfill` |
 | `--max-titles N` | Batch size. `0` means no title cap. |
 | `--with-episodes` | Fetch seasons and episodes. Default. |
 | `--no-episodes` | Skip episode fetch. |
@@ -325,6 +343,7 @@ Modes:
 - `backfill`: continue discovery and indexing in bounded batches.
 - `daily`: after `discovery_complete: true`, collect new or changed items, retry sitemap ids that resolved to `0` unless they returned HTTP 400/404 within the last 7 days, reindex titles whose sitemap `lastmod` changed, fill episode/artwork gaps within `--max-titles` at most once every 7 days per title, and mark missing titles unavailable without deleting history. Default daily batch is 600 titles.
 - `export`: rebuild JSON, SQLite, `llms.txt`, and `docs/feed.xml` from records already on disk.
+- `validate`: check exported JSON against `schema/` and run catalog sanity checks.
 
 Environment:
 
@@ -336,9 +355,9 @@ Default politeness: `0.22` seconds between requests, batches of 30 ids, 6 worker
 ## Rules for agents modifying this repository
 
 1. **Do not hand-edit generated files** under `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, or `docs/llms.txt`. Change `src/shahid_index/` and regenerate with `--mode export` or a crawl mode.
-2. **Keep runtime dependencies stdlib-only** on Python 3.12. Do not add third-party runtime packages.
+2. **Keep crawl and export stdlib-only** on Python 3.12. `jsonschema` is allowed only for `--mode validate`. Do not add other third-party runtime packages.
 3. **Keep crawl traffic gentle.** Preserve retries, the default pause, and bounded `--max-titles` batches so GitHub Actions can finish.
-4. **Respect the CI commit guard.** `update-index.yml` stages `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt`, then skips the commit when `data/state.json` `fingerprint` is unchanged. The gzipped SQLite database is uploaded to the `data-latest` release instead of being committed. `watchdog.yml` checks the last successful `update-index.yml` run through the GitHub API, not `data/stats.json`, because a successful daily run may skip the commit.
+4. **Respect the CI commit guard.** `update-index.yml` validates exported JSON after the indexer finishes. If validation fails, the workflow does not commit, push, or upload the SQLite release asset, writes the first errors to the step summary, and opens or comments on the `index-health` issue. When validation passes, the workflow stages `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt`, then skips the commit when `data/state.json` `fingerprint` is unchanged. The gzipped SQLite database is uploaded to the `data-latest` release instead of being committed. `watchdog.yml` checks the last successful `update-index.yml` run through the GitHub API, not `data/stats.json`, because a successful daily run may skip the commit.
 5. **Do not commit** `data/shahid.sqlite`, `data/shahid.sqlite.gz`, `docs/data/shahid.sqlite`, `docs/data/shahid.sqlite.gz`, `.env`, API keys, or image binaries.
 6. **Keep documentation in neutral English** (`README.md`, `AGENTS.md`, `llms.txt`) with the non-affiliation and metadata-only disclaimers.
 7. **Do not add playback, DRM, stream extraction, or image-mirroring code.**
@@ -346,12 +365,13 @@ Default politeness: `0.22` seconds between requests, batches of 30 ids, 6 worker
 
 ```bash
 pytest -q
+python -m shahid_index --mode validate
 python -m shahid_index --mode smoke
 ```
 
-`smoke` needs network access to the public sitemap and metadata API. `pytest -q` does not.
+`smoke` needs network access to the public sitemap and metadata API. `pytest -q` and `--mode validate` do not.
 
-When you change JSON or SQLite shape, update `store.py`, this file, `README.md`, and `render_llms_txt()` together, then regenerate `llms.txt`.
+When you change JSON or SQLite shape, update `store.py`, `schema/`, `docs/schema/`, this file, `README.md`, and `render_llms_txt()` together, then regenerate `llms.txt`.
 
 ## Disclaimer
 

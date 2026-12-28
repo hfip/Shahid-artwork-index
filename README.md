@@ -25,6 +25,7 @@ The dashboard works without a TMDB key. After the key is added, matching and TMD
 | `docs/feed.xml` | Atom feed of new titles and episodes |
 | `docs/` | Static dashboard published on GitHub Pages |
 | `llms.txt` | Schema notes and usage guidance for apps and language models |
+| `schema/` | JSON Schema files for the published catalog, stats, recent updates, and title records |
 | `AGENTS.md` | Guide for AI coding agents, LLM tools, and developers working with assistants |
 
 The dashboard reads the lightweight catalog, stats, recent updates, and per-title JSON from `docs/data/`. Those JSON files are duplicated from `data/` so GitHub Pages can serve them. The gzipped SQLite database is published on the rolling [`data-latest` release](https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz) and is not committed. The uncompressed SQLite file is generated locally and is not committed.
@@ -87,6 +88,7 @@ Modes:
 - `backfill`: continues indexing in limited batches so GitHub Actions does not time out. `--max-titles 0` processes the full catalog
 - `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, retries unresolved sitemap ids, refreshes titles whose sitemap `lastmod` changed, fills episode and artwork gaps within the run budget at most once every 7 days per title, and marks removed items unavailable without deleting history. Product ids that return HTTP 400 or 404 are recorded as unavailable and retried only after about 7 days
 - `export`: regenerates JSON, SQLite, `llms.txt`, and `docs/feed.xml` from the current records
+- `validate`: checks exported JSON against `schema/` and confirms catalog, title-file, and stats counts agree
 
 Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, `--no-tmdb`, `--workers`, and `--time-budget-minutes`. Matching turns on automatically when `TMDB_API_KEY` is set, unless `--no-tmdb` is passed.
 
@@ -125,23 +127,31 @@ Then run the **Update Shahid Artwork Index** workflow manually from the Actions 
 
 The dashboard is static and does not need a build step on visit.
 
+Published JSON Schema URLs:
+
+- [catalog.schema.json](https://hfip.github.io/Shahid-artwork-index/schema/catalog.schema.json)
+- [stats.schema.json](https://hfip.github.io/Shahid-artwork-index/schema/stats.schema.json)
+- [recent.schema.json](https://hfip.github.io/Shahid-artwork-index/schema/recent.schema.json)
+- [title.schema.json](https://hfip.github.io/Shahid-artwork-index/schema/title.schema.json)
+
 ## GitHub Actions
 
-- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt` only when content actually changes. After a successful indexer run it uploads `shahid.sqlite.gz` to the rolling `data-latest` GitHub Release. If the workflow fails, or a health check finds that total titles fell by more than 5% or the run saved 0 titles after a catalog already existed, it opens or comments on an `index-health` issue. The next healthy run comments on that issue and closes it.
+- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt` only when content actually changes. After export it runs `--mode validate`. If validation fails, the job writes the first errors to the step summary, skips the data commit and the SQLite release upload, and opens or comments on an `index-health` issue with those errors. After a successful validation it uploads `shahid.sqlite.gz` to the rolling `data-latest` GitHub Release. If the workflow fails, or a health check finds that total titles fell by more than 5% or the run saved 0 titles after a catalog already existed, it opens or comments on an `index-health` issue. The next healthy run comments on that issue and closes it.
 - `watchdog.yml`: every 6 hours (`17 */6 * * *`) and on manual dispatch, checks the last successful `update-index.yml` run through the GitHub API. The daily job can succeed without a commit when the catalog fingerprint is unchanged, so this check does not use `data/stats.json`. If that successful run is more than 48 hours old, or none exists, the watchdog opens or comments on the existing `index-health` issue with the age in hours and a link to the Actions page. A later fresh check closes only an issue the watchdog itself opened.
-- `ci.yml`: runs `pytest` on pushes and pull requests.
+- `ci.yml`: runs `pytest` and `--mode validate` against the committed data on pushes and pull requests.
 
 ## Tests
 
 ```bash
 pytest -q
+python -m shahid_index --mode validate
 ```
 
-The tests cover sitemap parsing, artwork URL normalization, reconciliation of identifiers removed from batches, SQLite / JSON / `llms.txt` / Atom feed generation, catalog health checks, watchdog freshness checks, and incremental state diffs.
+The tests cover sitemap parsing, artwork URL normalization, reconciliation of identifiers removed from batches, SQLite / JSON / `llms.txt` / Atom feed generation, catalog health checks, watchdog freshness checks, JSON Schema validation, and incremental state diffs.
 
 ## Use in media apps
 
-See [`llms.txt`](llms.txt) for the schema and for JSON or SQLite lookup notes. Match a library by source catalog id first, then by `tmdb_id` when present, then by normalized title and year. Use `poster`, `logo_png`, and `backdrop` as stored; they are direct high-resolution reference URLs.
+See [`llms.txt`](llms.txt) for the schema and for JSON or SQLite lookup notes. Match a library by source catalog id first, then by `tmdb_id` when present, then by normalized title and year. Use `poster`, `logo_png`, and `backdrop` as stored; they are direct high-resolution reference URLs. Apps can validate downloaded files against the published JSON Schema URLs.
 
 AI coding agents and LLM tools should read [`AGENTS.md`](AGENTS.md) for exact schemas, matching rules, and repository edit guardrails.
 

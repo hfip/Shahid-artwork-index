@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hfip.github.io/Shahid-artwork-index/schema/recent.schema.json",
+  "title": "Shahid artwork index recent updates",
+  "description": "Rolling list of recently detected titles, seasons, episodes, and removals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated_at", "count", "items"],
+  "properties": {
+    "generated_at": { "$ref": "#/$defs/indexerDateTime" },
+    "count": { "type": "integer", "minimum": 0, "maximum": 250 },
+    "items": {
+      "type": "array",
+      "maxItems": 250,
+      "items": { "$ref": "#/$defs/recentItem" }
+    }
+  },
+  "$defs": {
+    "indexerDateTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})$"
+    },
+    "recentItem": {
+      "oneOf": [
+        { "$ref": "#/$defs/titleItem" },
+        { "$ref": "#/$defs/seasonItem" },
+        { "$ref": "#/$defs/episodeItem" },
+        { "$ref": "#/$defs/unavailableItem" }
+      ]
+    },
+    "titleItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "type", "title_ar", "title_en", "detected_at", "message_ar"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "kind": { "const": "title" },
+        "type": { "type": "string", "enum": ["MOVIE", "SERIES", "PROGRAM"] },
+        "title_ar": { "type": ["string", "null"] },
+        "title_en": { "type": ["string", "null"] },
+        "detected_at": { "$ref": "#/$defs/indexerDateTime" },
+        "message_ar": { "type": "string", "minLength": 1 }
+      }
+    },
+    "seasonItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "season_id", "title_ar", "detected_at", "message_ar"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "kind": { "const": "season" },
+        "season_id": { "type": "integer", "minimum": 1 },
+        "title_ar": { "type": ["string", "null"] },
+        "detected_at": { "$ref": "#/$defs/indexerDateTime" },
+        "message_ar": { "type": "string", "minLength": 1 }
+      }
+    },
+    "episodeItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "episode_id", "title_ar", "episode_title", "detected_at", "message_ar"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "kind": { "const": "episode" },
+        "episode_id": { "type": "integer", "minimum": 1 },
+        "title_ar": { "type": ["string", "null"] },
+        "episode_title": { "type": ["string", "null"] },
+        "detected_at": { "$ref": "#/$defs/indexerDateTime" },
+        "message_ar": { "type": "string", "minLength": 1 }
+      }
+    },
+    "unavailableItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title_ar", "detected_at", "message_ar"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "kind": { "const": "unavailable" },
+        "title_ar": { "type": ["string", "null"] },
+        "detected_at": { "$ref": "#/$defs/indexerDateTime" },
+        "message_ar": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
