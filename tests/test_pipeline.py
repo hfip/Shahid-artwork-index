@@ -1,7 +1,13 @@
 from pathlib import Path
 
 from shahid_index.config import load_settings
-from shahid_index.pipeline import Indexer, preserve_previous_episodes, queue_catalog_gaps
+from shahid_index.config import MAX_RESOLVE_ATTEMPTS
+from shahid_index.pipeline import (
+    Indexer,
+    preserve_previous_episodes,
+    preserve_previous_tmdb,
+    queue_catalog_gaps,
+)
 from shahid_index.state import empty_state
 
 
@@ -54,9 +60,123 @@ def test_queue_catalog_gaps_flags_missing_episodes_and_artwork():
             "seasons": [{"id": 1, "episodes": [{"id": 1}]}],
         }
     }
-    queued = queue_catalog_gaps(state, existing)
+    queued = queue_catalog_gaps(state, existing, now="2026-12-01T00:00:00Z")
     assert queued == [7]
     assert 7 in state["pending_index_ids"]
+    assert state["gap_attempts"]["7"] == "2026-12-01T00:00:00Z"
+
+
+def test_queue_catalog_gaps_respects_seven_day_cooldown():
+    state = empty_state()
+    existing = {
+        7: {
+            "id": 7,
+            "type": "SERIES",
+            "title_ar": "عمل",
+            "episode_count": 4,
+            "artwork": {"poster": "p", "logo": "l"},
+            "seasons": [{"id": 1, "episodes": [{"id": 1}]}],
+        }
+    }
+    first = queue_catalog_gaps(state, existing, now="2026-12-01T00:00:00Z")
+    assert first == [7]
+    state["pending_index_ids"] = []
+    state["titles"] = {"7": {"id": 7, "indexed": True}}
+    skipped = queue_catalog_gaps(state, existing, now="2026-12-05T00:00:00Z")
+    assert skipped == []
+    assert 7 not in state["pending_index_ids"]
+    retried = queue_catalog_gaps(state, existing, now="2026-12-08T00:00:00Z")
+    assert retried == [7]
+    filled = {
+        7: {
+            "id": 7,
+            "type": "MOVIE",
+            "title_ar": "عمل",
+            "artwork": {"poster": "p", "logo": "l"},
+        }
+    }
+    cleared = queue_catalog_gaps(state, filled, now="2026-12-20T00:00:00Z")
+    assert cleared == []
+    assert "7" not in state["gap_attempts"]
+
+
+def test_preserve_previous_tmdb_when_reindexing_without_client():
+    previous = {
+        "id": 9,
+        "tmdb_id": 550,
+        "tmdb": {"tmdb_id": 550, "matched": True, "tmdb_url": "https://www.themoviedb.org/movie/550"},
+    }
+    record = {"id": 9, "title_ar": "فيلم"}
+    kept = preserve_previous_tmdb(previous, record)
+    assert kept["tmdb_id"] == 550
+    assert kept["tmdb"]["matched"] is True
+
+
+def test_resolve_pending_stops_after_attempt_limit(tmp_path: Path):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    settings = load_settings(mode="backfill", max_titles=10, root=tmp_path, workers=1, pause=0)
+    indexer = Indexer(settings, client=DailyFakeClient())
+    calls = {"n": 0}
+
+    class FailingAPI:
+        def resolve_ids(self, batch, language="AR"):
+            calls["n"] += 1
+            raise RuntimeError("upstream blocked")
+
+    indexer.api = FailingAPI()
+    state = empty_state()
+    state["pending_resolve_ids"] = [11, 12]
+    resolved = indexer.resolve_pending(state, budget=None)
+    assert resolved == 0
+    assert calls["n"] == MAX_RESOLVE_ATTEMPTS
+    assert state["pending_resolve_ids"] == [11, 12]
+    assert state["discovery_complete"] is False
+
+
+def test_index_pending_preserves_tmdb_without_client(tmp_path: Path):
+    data_dir = tmp_path / "data"
+    titles_dir = data_dir / "titles"
+    titles_dir.mkdir(parents=True)
+    previous = {
+        "id": 1020654,
+        "type": "MOVIE",
+        "title_ar": "Spider-Man: Homecoming",
+        "title_en": "Spider-Man: Homecoming",
+        "available": True,
+        "artwork": {"poster": "p", "logo": "l", "backdrop": "b"},
+        "seasons": [],
+        "tmdb_id": 315635,
+        "tmdb": {
+            "tmdb_id": 315635,
+            "matched": True,
+            "tmdb_url": "https://www.themoviedb.org/movie/315635",
+        },
+        "first_seen": "2026-12-01T00:00:00Z",
+    }
+    (titles_dir / "1020654.json").write_text(
+        __import__("json").dumps(previous, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    settings = load_settings(mode="backfill", max_titles=1, root=tmp_path, workers=1, pause=0, tmdb=False)
+    indexer = Indexer(settings, client=DailyFakeClient())
+    assert indexer.tmdb is None
+    state = empty_state()
+    state["pending_index_ids"] = [1020654]
+    state["titles"] = {
+        "1020654": {
+            "id": 1020654,
+            "type": "MOVIE",
+            "title": "Spider-Man: Homecoming",
+            "source_ids": [1020654],
+            "indexed": False,
+        }
+    }
+    existing = {1020654: previous}
+    indexer.index_pending(state, existing, limit=1)
+    updated = __import__("json").loads((titles_dir / "1020654.json").read_text(encoding="utf-8"))
+    assert updated["tmdb_id"] == 315635
+    assert updated["tmdb"]["matched"] is True
 
 
 class DailyFakeClient:

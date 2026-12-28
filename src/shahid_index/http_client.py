@@ -38,11 +38,7 @@ class HttpClient:
         self._throttle_lock = threading.Lock()
 
     def get_json(self, url: str, headers: dict[str, str] | None = None) -> Any:
-        body, _ = self.get(url, headers=headers)
-        text = body.decode("utf-8", "replace").strip()
-        if not text:
-            return {}
-        return json.loads(text)
+        return self._request(url, headers=headers, parse_json=True)
 
     def get_text(self, url: str, headers: dict[str, str] | None = None) -> str:
         body, _ = self.get(url, headers=headers)
@@ -51,6 +47,15 @@ class HttpClient:
     def get(
         self, url: str, headers: dict[str, str] | None = None
     ) -> tuple[bytes, dict[str, str]]:
+        return self._request(url, headers=headers, parse_json=False)
+
+    def _request(
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
+        *,
+        parse_json: bool,
+    ) -> Any:
         merged = {
             "User-Agent": USER_AGENT,
             "Accept": "application/json, text/javascript, text/xml, text/html;q=0.9, */*;q=0.8",
@@ -75,6 +80,13 @@ class HttpClient:
                         continue
                     if status >= 400:
                         raise HttpError(url, status, body[:200].decode("utf-8", "replace"))
+                    if parse_json:
+                        try:
+                            return self._parse_json_body(body)
+                        except json.JSONDecodeError as exc:
+                            last_error = exc
+                            self.sleeper(min(2**attempt, 16))
+                            continue
                     return body, raw_headers
             except urllib.error.HTTPError as exc:
                 raw_headers = {k.lower(): v for k, v in (exc.headers or {}).items()}
@@ -90,10 +102,16 @@ class HttpClient:
                 raise HttpError(
                     url, exc.code, body[:200].decode("utf-8", "replace") or str(exc.reason)
                 ) from exc
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 last_error = exc
                 self.sleeper(min(2**attempt, 16))
         raise HttpError(url, 0, f"exhausted retries: {last_error}")
+
+    def _parse_json_body(self, body: bytes) -> Any:
+        text = body.decode("utf-8", "replace").strip()
+        if not text:
+            return {}
+        return json.loads(text)
 
     def _throttle(self) -> None:
         wait = 0.0

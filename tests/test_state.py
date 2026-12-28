@@ -97,6 +97,56 @@ def test_fingerprint_ignores_unrelated_timestamp_fields():
     assert content_fingerprint(titles) != content_fingerprint(described)
 
 
+def test_fingerprint_includes_episode_details_and_ignores_episode_timestamps():
+    title = {
+        "id": 2,
+        "type": "SERIES",
+        "title_ar": "مسلسل",
+        "available": True,
+        "artwork": {"poster": "p", "logo": "l", "backdrop": "b"},
+        "season_count": 1,
+        "episode_count": 1,
+        "last_seen": "2026-12-01T00:00:00Z",
+        "seasons": [
+            {
+                "id": 20,
+                "season_number": "1",
+                "episodes": [
+                    {
+                        "id": 200,
+                        "number": 1,
+                        "title_ar": "الحلقة 1",
+                        "title_en": "Episode 1",
+                        "thumbnail": "https://example.test/thumb.jpg",
+                        "available": True,
+                        "first_seen": "2026-12-01T00:00:00Z",
+                    }
+                ],
+            }
+        ],
+    }
+    same = dict(title, last_seen="2026-12-27T00:00:00Z")
+    same["seasons"] = [
+        {
+            "id": 20,
+            "season_number": "1",
+            "episodes": [
+                dict(title["seasons"][0]["episodes"][0], first_seen="2026-12-27T00:00:00Z")
+            ],
+        }
+    ]
+    assert content_fingerprint([title]) == content_fingerprint([same])
+    renamed = dict(title)
+    renamed["seasons"] = [
+        {
+            "id": 20,
+            "season_number": "1",
+            "episodes": [dict(title["seasons"][0]["episodes"][0], title_ar="عنوان جديد")],
+        }
+    ]
+    assert content_fingerprint([title]) != content_fingerprint([renamed])
+
+
 def test_load_state_fails_loudly_on_corrupt_json(tmp_path: Path):
     path = tmp_path / "state.json"
     path.write_text("{not-json", encoding="utf-8")

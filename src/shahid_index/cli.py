@@ -34,8 +34,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--tmdb",
+        dest="tmdb",
         action="store_true",
+        default=None,
         help="تفعيل مطابقة TMDB عند توفر TMDB_API_KEY",
+    )
+    parser.add_argument(
+        "--no-tmdb",
+        dest="tmdb",
+        action="store_false",
+        help="تعطيل مطابقة TMDB حتى عند توفر TMDB_API_KEY",
     )
     parser.add_argument("--json", action="store_true", help="اطبع ملخصاً بصيغة JSON")
     parser.add_argument("--pause", type=float, default=None, help="فاصل لطيف بين الطلبات بالثواني")

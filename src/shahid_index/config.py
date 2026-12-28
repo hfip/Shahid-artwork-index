@@ -20,6 +20,8 @@ DEFAULT_DAILY_TITLES = 600
 DEFAULT_WORKERS = 6
 RECENT_LIMIT = 250
 CHECKPOINT_EVERY = 25
+MAX_RESOLVE_ATTEMPTS = 3
+GAP_RETRY_DAYS = 7
 
 ARABIC_SITEMAP_MARKERS = (
     "sitemap-movies.xml",
@@ -47,7 +49,7 @@ class Settings:
     mode: str = "backfill"
     max_titles: int | None = None
     with_episodes: bool = True
-    tmdb: bool = False
+    tmdb: bool = True
     tmdb_api_key: str | None = None
     pause: float = DEFAULT_PAUSE
     country: str = COUNTRY
@@ -55,7 +57,8 @@ class Settings:
 
     @property
     def tmdb_enabled(self) -> bool:
-        return bool(self.tmdb_api_key) and (self.tmdb or True)
+        # Matching runs when a key is present and the CLI flag did not disable it.
+        return bool(self.tmdb_api_key) and bool(self.tmdb)
 
 
 def load_settings(
@@ -63,7 +66,7 @@ def load_settings(
     mode: str = "backfill",
     max_titles: int | None = None,
     with_episodes: bool = True,
-    tmdb: bool = False,
+    tmdb: bool | None = None,
     pause: float | None = None,
     workers: int | None = None,
     root: Path | None = None,
@@ -72,6 +75,8 @@ def load_settings(
     key = os.environ.get("TMDB_API_KEY") or None
     if key:
         key = key.strip() or None
+    # Default on when a key exists; --tmdb requests matching; --no-tmdb disables it.
+    tmdb_allowed = True if tmdb is None else bool(tmdb)
     return Settings(
         root=base,
         data_dir=base / "data",
@@ -79,7 +84,7 @@ def load_settings(
         mode=mode,
         max_titles=max_titles,
         with_episodes=with_episodes,
-        tmdb=bool(tmdb or key),
+        tmdb=tmdb_allowed,
         tmdb_api_key=key,
         pause=DEFAULT_PAUSE if pause is None else pause,
         workers=DEFAULT_WORKERS if workers is None else max(1, int(workers)),

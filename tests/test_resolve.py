@@ -74,6 +74,7 @@ def test_parent_from_movie_product():
     )
     assert parent["type"] == "MOVIE"
     assert parent["id"] == 1020654
+    assert parent_from_product({"productType": "MOVIE", "title": "بدون رقم"}) is None
 
 
 def test_episode_playlist_prefers_nonzero_count_and_falls_back():

@@ -11,6 +11,8 @@ from shahid_index.config import (
     CHECKPOINT_EVERY,
     DEFAULT_BACKFILL_TITLES,
     DEFAULT_DAILY_TITLES,
+    GAP_RETRY_DAYS,
+    MAX_RESOLVE_ATTEMPTS,
     SITEMAP_INDEX_URL,
     SMOKE_MOVIE_ID,
     Settings,
@@ -27,9 +29,12 @@ from shahid_index.sitemap import (
 from shahid_index.state import (
     StateError,
     apply_sitemap_diff,
+    clear_gap_attempt,
     content_fingerprint,
+    gap_retry_due,
     load_state,
     mark_first_seen,
+    mark_gap_attempt,
     push_recent,
     queue_title_refresh,
     resolved_title_id,
@@ -134,12 +139,38 @@ def strip_internal_season_fields(record: dict[str, Any]) -> dict[str, Any]:
     return record
 
 
-def queue_catalog_gaps(state: dict[str, Any], existing: dict[int, dict[str, Any]]) -> list[int]:
+def preserve_previous_tmdb(previous: dict[str, Any] | None, record: dict[str, Any]) -> dict[str, Any]:
+    """Keep stored TMDB match fields when this run has no TMDB client."""
+    if not previous:
+        return record
+    if previous.get("tmdb") and not record.get("tmdb"):
+        record["tmdb"] = previous.get("tmdb")
+    if previous.get("tmdb_id") is not None and record.get("tmdb_id") is None:
+        record["tmdb_id"] = previous.get("tmdb_id")
+    if previous.get("tmdb_confidence") is not None and record.get("tmdb_confidence") is None:
+        record["tmdb_confidence"] = previous.get("tmdb_confidence")
+    return record
+
+
+def queue_catalog_gaps(
+    state: dict[str, Any],
+    existing: dict[int, dict[str, Any]],
+    *,
+    now: str | None = None,
+    retry_days: int = GAP_RETRY_DAYS,
+) -> list[int]:
     queued: list[int] = []
+    stamp = now or utc_now()
     for title_id, title in existing.items():
-        if title_has_gap(title):
-            queue_title_refresh(state, int(title_id))
-            queued.append(int(title_id))
+        tid = int(title_id)
+        if not title_has_gap(title):
+            clear_gap_attempt(state, tid)
+            continue
+        if not gap_retry_due(state, tid, now=stamp, days=retry_days):
+            continue
+        queue_title_refresh(state, tid)
+        mark_gap_attempt(state, tid, stamp)
+        queued.append(tid)
     return queued
 
 
@@ -287,6 +318,8 @@ class Indexer:
         max_new_titles = None if budget is None else max(budget * 3, budget)
         workers = max(1, int(self.settings.workers or 1))
         batches_since_checkpoint = 0
+        attempts: dict[int, int] = {}
+        deferred: list[int] = []
         while pending:
             if max_new_titles is not None and (len(titles_meta) - len(discovered_before)) >= max_new_titles:
                 break
@@ -320,15 +353,23 @@ class Indexer:
                 resolved_count += len(batch)
                 batches_since_checkpoint += 1
             if failed_ids:
-                pending = failed_ids + pending
-            state["pending_resolve_ids"] = pending
+                retry_now: list[int] = []
+                for pid in failed_ids:
+                    attempts[pid] = attempts.get(pid, 0) + 1
+                    if attempts[pid] < MAX_RESOLVE_ATTEMPTS:
+                        retry_now.append(pid)
+                    else:
+                        deferred.append(pid)
+                pending = retry_now + pending
+            state["pending_resolve_ids"] = pending + deferred
             if batches_since_checkpoint >= CHECKPOINT_EVERY:
                 save_state(self.settings.data_dir / "state.json", state)
                 print(
-                    f"حلّ المعرّفات: {resolved_count}، المتبقي {len(pending)}، العناوين المكتشفة {len(titles_meta)}",
+                    f"حلّ المعرّفات: {resolved_count}، المتبقي {len(pending) + len(deferred)}، العناوين المكتشفة {len(titles_meta)}",
                     flush=True,
                 )
                 batches_since_checkpoint = 0
+        pending = list(dict.fromkeys(pending + deferred))
         if not pending:
             state["discovery_complete"] = True
         else:
@@ -444,6 +485,8 @@ class Indexer:
                 first_seen = mark_first_seen(state, title_id, now)
                 previous = existing.get(title_id)
                 record = preserve_previous_episodes(previous, record)
+                if self.tmdb is None:
+                    record = preserve_previous_tmdb(previous, record)
                 record["first_seen"] = first_seen
                 record["last_seen"] = now
                 record["removed_at"] = None
@@ -460,6 +503,10 @@ class Indexer:
                             "message_ar": "عنوان جديد أُضيف إلى الفهرس",
                         },
                     )
+                    for season in record.get("seasons") or []:
+                        for episode in season.get("episodes") or []:
+                            if not episode.get("first_seen"):
+                                episode["first_seen"] = first_seen
                 else:
                     old_seasons = {int(s["id"]) for s in previous.get("seasons") or [] if s.get("id")}
                     new_seasons = {int(s["id"]) for s in record.get("seasons") or [] if s.get("id")}
@@ -503,8 +550,6 @@ class Indexer:
                                 episode["first_seen"] = (
                                     previous_episode.get("first_seen") or previous.get("first_seen") or now
                                 )
-                            elif not episode.get("first_seen"):
-                                episode["first_seen"] = previous.get("first_seen") or now
                     new_eps = {
                         int(ep["id"])
                         for season in record.get("seasons") or []
@@ -574,6 +619,10 @@ class Indexer:
                             },
                         )
                 existing[title_id] = record
+                if title_has_gap(record):
+                    mark_gap_attempt(state, title_id, now)
+                else:
+                    clear_gap_attempt(state, title_id)
                 meta["indexed"] = True
                 meta["modified_date"] = record.get("modified_date")
                 meta_map[str(title_id)] = meta

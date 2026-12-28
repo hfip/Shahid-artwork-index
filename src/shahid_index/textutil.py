@@ -5,6 +5,7 @@ import unicodedata
 from typing import Any
 
 ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
+ARABIC_TATWEEL = "\u0640"
 NON_ALNUM = re.compile(r"[^\w\s]+", re.UNICODE)
 SPACES = re.compile(r"\s+")
 YEAR_RE = re.compile(r"(19|20)\d{2}")
@@ -60,6 +61,27 @@ def normalize_title(value: str | None) -> str:
     text = ARABIC_DIACRITICS.sub("", text)
     text = text.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
     text = NON_ALNUM.sub(" ", text)
+    return SPACES.sub(" ", text).strip()
+
+
+def normalize_search_text(value: str | None) -> str:
+    """Looser Arabic/Latin folding for catalog search."""
+    text = clean_text(value).lower()
+    text = unicodedata.normalize("NFKC", text)
+    text = ARABIC_DIACRITICS.sub("", text)
+    text = text.replace(ARABIC_TATWEEL, "")
+    replacements = {
+        "أ": "ا",
+        "إ": "ا",
+        "آ": "ا",
+        "ٱ": "ا",
+        "ة": "ه",
+        "ى": "ي",
+        "ؤ": "و",
+        "ئ": "ي",
+    }
+    for source, target in replacements.items():
+        text = text.replace(source, target)
     return SPACES.sub(" ", text).strip()
 
 
