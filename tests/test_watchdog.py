@@ -3,15 +3,18 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from shahid_index.watchdog import (
+    WATCHDOG_COMMENT_MARKER,
     WATCHDOG_MARKER,
     actions_page_url,
     apply_watchdog_result,
     evaluate_run_freshness,
     format_hours,
     hours_since,
+    is_watchdog_comment,
     latest_successful_updated_at,
     main,
     opened_by_watchdog,
+    should_comment_on_stale_issue,
     stale_issue_body,
 )
 
@@ -55,6 +58,12 @@ def test_watchdog_marker_is_required_to_claim_an_issue():
     assert opened_by_watchdog("Index health alert", "The daily update workflow failed.") is False
 
 
+def test_watchdog_comment_marker_is_detected():
+    assert is_watchdog_comment(f"stale\n{WATCHDOG_COMMENT_MARKER}") is True
+    assert is_watchdog_comment(f"stale\n{WATCHDOG_MARKER}") is True
+    assert is_watchdog_comment("The daily update workflow failed.") is False
+
+
 def test_stale_issue_body_includes_hours_and_actions_link():
     freshness = evaluate_run_freshness("2026-12-26T00:00:00Z", now=NOW)
     body = stale_issue_body(
@@ -73,10 +82,30 @@ def test_format_hours_for_missing_and_short_ages():
     assert format_hours(4.5) == "4.5"
 
 
+def test_stale_comment_waits_twenty_four_hours_after_issue_creation():
+    issue = {"created_at": "2026-12-28T00:00:00Z"}
+    assert should_comment_on_stale_issue(issue, [], now=NOW) is False
+    older = {"created_at": "2026-12-27T12:00:00Z"}
+    assert should_comment_on_stale_issue(older, [], now=NOW) is True
+
+
+def test_stale_comment_uses_latest_watchdog_comment_age():
+    issue = {"created_at": "2026-12-20T12:00:00Z"}
+    recent = [{"body": f"still stale\n{WATCHDOG_COMMENT_MARKER}", "createdAt": "2026-12-28T06:00:00Z"}]
+    aged = [{"body": f"still stale\n{WATCHDOG_MARKER}", "createdAt": "2026-12-27T12:00:00Z"}]
+    unrelated = [{"body": "The daily update workflow failed.", "createdAt": "2026-12-28T11:00:00Z"}]
+    assert should_comment_on_stale_issue(issue, recent, now=NOW) is False
+    assert should_comment_on_stale_issue(issue, aged, now=NOW) is True
+    assert should_comment_on_stale_issue(issue, unrelated, now=NOW) is True
+
+
 class FakeGh:
-    def __init__(self, issues=None, labels=None):
+    def __init__(self, issues=None, labels=None, comments=None, runs=None, created_at=None):
         self.issues = list(issues or [])
         self.labels = list(labels or [{"name": "index-health"}])
+        self.comments = list(comments or [])
+        self.runs = list(runs or [])
+        self.created_at = created_at
         self.calls: list[list[str]] = []
 
     def __call__(self, command, check=True, text=True, capture_output=True):
@@ -87,8 +116,12 @@ class FakeGh:
             stdout = json.dumps(self.labels)
         elif args[:2] == ["issue", "list"]:
             stdout = json.dumps(self.issues)
+        elif args[:2] == ["issue", "view"]:
+            stdout = json.dumps({"comments": self.comments, "createdAt": self.created_at})
         elif args[:2] == ["issue", "create"]:
             stdout = "https://github.com/hfip/Shahid-artwork-index/issues/12"
+        elif args[:2] == ["run", "list"]:
+            stdout = json.dumps(self.runs)
         return SimpleNamespace(stdout=stdout, returncode=0)
 
 
@@ -99,6 +132,7 @@ def test_stale_watchdog_opens_marked_issue_when_none_exist():
         freshness,
         actions_url=actions_page_url("hfip/Shahid-artwork-index"),
         runner=runner,
+        now=NOW,
     )
     assert "issues/12" in status
     create = next(call for call in runner.calls if call[:2] == ["issue", "create"])
@@ -109,20 +143,88 @@ def test_stale_watchdog_opens_marked_issue_when_none_exist():
 
 def test_stale_watchdog_comments_on_existing_issue_without_duplicates():
     runner = FakeGh(
-        issues=[{"number": 4, "title": "Index health alert", "body": "The daily update workflow failed."}]
+        issues=[
+            {
+                "number": 4,
+                "title": "Index health alert",
+                "body": "The daily update workflow failed.",
+                "createdAt": "2026-12-26T12:00:00Z",
+            }
+        ],
+        created_at="2026-12-26T12:00:00Z",
     )
     freshness = evaluate_run_freshness("2026-12-25T12:00:00Z", now=NOW)
     status = apply_watchdog_result(
         freshness,
         actions_url=actions_page_url("hfip/Shahid-artwork-index"),
         runner=runner,
+        now=NOW,
     )
     assert status == "Commented on existing health issue #4."
     assert not any(call[:2] == ["issue", "create"] for call in runner.calls)
     comment = next(call for call in runner.calls if call[:2] == ["issue", "comment"])
     body = comment[comment.index("--body") + 1]
     assert WATCHDOG_MARKER not in body
+    assert WATCHDOG_COMMENT_MARKER in body
     assert "Hours since last successful run: 72" in body
+
+
+def test_stale_watchdog_skips_comment_when_last_notice_is_recent():
+    runner = FakeGh(
+        issues=[
+            {
+                "number": 4,
+                "title": "Index health alert",
+                "body": f"Index health alert\n\n{WATCHDOG_MARKER}\n",
+                "createdAt": "2026-12-26T12:00:00Z",
+            }
+        ],
+        comments=[
+            {
+                "body": f"still stale\n{WATCHDOG_COMMENT_MARKER}",
+                "createdAt": "2026-12-28T06:00:00Z",
+            }
+        ],
+        created_at="2026-12-26T12:00:00Z",
+    )
+    freshness = evaluate_run_freshness("2026-12-25T12:00:00Z", now=NOW)
+    status = apply_watchdog_result(
+        freshness,
+        actions_url=actions_page_url("hfip/Shahid-artwork-index"),
+        runner=runner,
+        now=NOW,
+    )
+    assert "Skipped stale comment on health issue #4" in status
+    assert not any(call[:2] == ["issue", "comment"] for call in runner.calls)
+
+
+def test_stale_watchdog_comments_again_after_twenty_four_hours():
+    runner = FakeGh(
+        issues=[
+            {
+                "number": 4,
+                "title": "Index health alert",
+                "body": f"Index health alert\n\n{WATCHDOG_MARKER}\n",
+                "createdAt": "2026-12-26T12:00:00Z",
+            }
+        ],
+        comments=[
+            {
+                "body": f"still stale\n{WATCHDOG_COMMENT_MARKER}",
+                "createdAt": "2026-12-27T12:00:00Z",
+            }
+        ],
+        created_at="2026-12-26T12:00:00Z",
+    )
+    freshness = evaluate_run_freshness("2026-12-25T12:00:00Z", now=NOW)
+    status = apply_watchdog_result(
+        freshness,
+        actions_url=actions_page_url("hfip/Shahid-artwork-index"),
+        runner=runner,
+        now=NOW,
+    )
+    assert status == "Commented on existing health issue #4."
+    assert any(call[:2] == ["issue", "comment"] for call in runner.calls)
 
 
 def test_fresh_watchdog_closes_only_its_own_issue():
@@ -140,6 +242,7 @@ def test_fresh_watchdog_closes_only_its_own_issue():
         freshness,
         actions_url=actions_page_url("hfip/Shahid-artwork-index"),
         runner=runner,
+        now=NOW,
     )
     assert status == "Closed watchdog health issue #8."
     assert ["issue", "close", "8"] in runner.calls
@@ -154,6 +257,7 @@ def test_fresh_watchdog_leaves_unrelated_health_issue_open():
         freshness,
         actions_url=actions_page_url("hfip/Shahid-artwork-index"),
         runner=runner,
+        now=NOW,
     )
     assert "leaving issues unchanged" in status
     assert not any(call[:2] == ["issue", "close"] for call in runner.calls)
@@ -175,3 +279,25 @@ def test_watchdog_cli_dry_run_json(capsys):
     assert code == 1
     assert payload["stale"] is True
     assert payload["hours"] == 49.0
+
+
+def test_watchdog_cli_dry_run_fetches_last_successful_run(capsys):
+    runner = FakeGh(runs=[{"updatedAt": "2026-12-28T10:00:00Z"}])
+    code = main(
+        [
+            "--dry-run",
+            "--json",
+            "--now",
+            "2026-12-28T12:00:00Z",
+        ],
+        runner=runner,
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["stale"] is False
+    assert payload["updated_at"] == "2026-12-28T10:00:00Z"
+    assert any(call[:2] == ["run", "list"] for call in runner.calls)
+    assert not any(call[:2] == ["issue", "create"] for call in runner.calls)
+    assert not any(call[:2] == ["issue", "comment"] for call in runner.calls)
+    assert not any(call[:2] == ["issue", "close"] for call in runner.calls)
+    assert not any(call[:2] == ["label", "list"] for call in runner.calls)
