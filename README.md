@@ -127,7 +127,8 @@ The dashboard is static and does not need a build step on visit.
 
 ## GitHub Actions
 
-- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, `docs/feed.xml`, and `llms.txt` only when content actually changes. After a successful indexer run it uploads `shahid.sqlite.gz` to the rolling `data-latest` GitHub Release. If the workflow fails, or a health check finds that total titles fell by more than 5% or the run saved 0 titles after a catalog already existed, it opens or comments on an `index-health` issue. The next healthy run comments on that issue and closes it.
+- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt` only when content actually changes. After a successful indexer run it uploads `shahid.sqlite.gz` to the rolling `data-latest` GitHub Release. If the workflow fails, or a health check finds that total titles fell by more than 5% or the run saved 0 titles after a catalog already existed, it opens or comments on an `index-health` issue. The next healthy run comments on that issue and closes it.
+- `watchdog.yml`: every 6 hours (`17 */6 * * *`) and on manual dispatch, checks the last successful `update-index.yml` run through the GitHub API. The daily job can succeed without a commit when the catalog fingerprint is unchanged, so this check does not use `data/stats.json`. If that successful run is more than 48 hours old, or none exists, the watchdog opens or comments on the existing `index-health` issue with the age in hours and a link to the Actions page. A later fresh check closes only an issue the watchdog itself opened.
 - `ci.yml`: runs `pytest` on pushes and pull requests.
 
 ## Tests
@@ -136,7 +137,7 @@ The dashboard is static and does not need a build step on visit.
 pytest -q
 ```
 
-The tests cover sitemap parsing, artwork URL normalization, reconciliation of identifiers removed from batches, SQLite / JSON / `llms.txt` / Atom feed generation, catalog health checks, and incremental state diffs.
+The tests cover sitemap parsing, artwork URL normalization, reconciliation of identifiers removed from batches, SQLite / JSON / `llms.txt` / Atom feed generation, catalog health checks, watchdog freshness checks, and incremental state diffs.
 
 ## Use in media apps
 
