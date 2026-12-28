@@ -32,7 +32,7 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | `data/catalog.json` | Lightweight title index for search, browse, and matching. Compact JSON. |
 | `data/recent.json` | Rolling list of recently detected titles, seasons, episodes, and removals. Pretty-printed JSON. Cap: 250 items. |
 | `data/stats.json` | Counts, artwork coverage, TMDB status, and last update time. Pretty-printed JSON. |
-| `data/state.json` | Compact crawl queue, sitemap ids, per-id sitemap `lastmod`, unavailable ids, and content fingerprint. Compact JSON. Indexer-internal. |
+| `data/state.json` | Compact crawl queue, sitemap ids, per-id sitemap `lastmod`, unavailable ids, unavailable-id `last_attempt` cooldown, and content fingerprint. Compact JSON. Indexer-internal. |
 | `data/titles/<id>.json` | Full title record, including seasons and episodes. Compact JSON. Filename is the native numeric `id`. |
 | `data/shahid.sqlite.gz` | Gzipped SQLite database after `VACUUM`. |
 | `data/shahid.sqlite` | Uncompressed database generated locally. Gitignored; do not commit. |
@@ -309,12 +309,13 @@ python -m shahid_index --mode export
 | `--json` | Print the run summary as JSON. |
 | `--pause SECONDS` | Delay between HTTP requests. Default `0.22`. |
 | `--workers N` | Parallel workers. Default `6`. |
+| `--time-budget-minutes N` | Stop resolve/index loops after N minutes, save pending ids, and still export. `0` means no limit. The daily workflow uses `75`. |
 
 Modes:
 
 - `smoke`: sitemap index plus one `product/id?country=SA` request. Use this to detect geographic blocking.
 - `backfill`: continue discovery and indexing in bounded batches.
-- `daily`: after `discovery_complete: true`, collect new or changed items, retry sitemap ids that resolved to `0`, reindex titles whose sitemap `lastmod` changed, fill episode/artwork gaps within `--max-titles` at most once every 7 days per title, and mark missing titles unavailable without deleting history. Default daily batch is 600 titles.
+- `daily`: after `discovery_complete: true`, collect new or changed items, retry sitemap ids that resolved to `0` unless they returned HTTP 400/404 within the last 7 days, reindex titles whose sitemap `lastmod` changed, fill episode/artwork gaps within `--max-titles` at most once every 7 days per title, and mark missing titles unavailable without deleting history. Default daily batch is 600 titles.
 - `export`: rebuild JSON, SQLite, and `llms.txt` from records already on disk.
 
 Environment:
@@ -322,7 +323,7 @@ Environment:
 - `TMDB_API_KEY`: optional TMDB v3 key. Never commit it.
 - `SHAHID_INDEX_ROOT`: optional repo root override.
 
-Default politeness: `0.22` seconds between requests, batches of 30 ids, 6 workers, retries on HTTP 429 and 5xx. Do not lower `--pause` or raise `--workers` in CI without a clear reason.
+Default politeness: `0.22` seconds between requests, batches of 30 ids, 6 workers, retries on HTTP 429 and 5xx. HTTP 400/404 product ids are treated as a permanent result for that run, recorded with a last-attempt timestamp, and retried only after about 7 days. Other 4xx responses except 429 are not retried in the same run. Each request has connect/read timeouts and a per-URL attempt cap. Do not lower `--pause` or raise `--workers` in CI without a clear reason.
 
 ## Rules for agents modifying this repository
 

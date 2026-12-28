@@ -1,14 +1,17 @@
+import time
 from pathlib import Path
 
+from shahid_index.api import ShahidAPI
 from shahid_index.config import load_settings
 from shahid_index.config import MAX_RESOLVE_ATTEMPTS
+from shahid_index.http_client import HttpError
 from shahid_index.pipeline import (
     Indexer,
     preserve_previous_episodes,
     preserve_previous_tmdb,
     queue_catalog_gaps,
 )
-from shahid_index.state import empty_state
+from shahid_index.state import empty_state, load_state
 
 
 def test_preserve_previous_episodes_when_playlist_fetch_fails():
@@ -132,6 +135,89 @@ def test_resolve_pending_stops_after_attempt_limit(tmp_path: Path):
     assert calls["n"] == MAX_RESOLVE_ATTEMPTS
     assert state["pending_resolve_ids"] == [11, 12]
     assert state["discovery_complete"] is False
+
+
+def test_resolve_pending_marks_400_ids_unavailable_and_keeps_good_ids(tmp_path: Path):
+    from test_resolve import Batch400Client
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    settings = load_settings(mode="daily", max_titles=10, root=tmp_path, workers=1, pause=0)
+    indexer = Indexer(settings, client=DailyFakeClient())
+    indexer.api = ShahidAPI(Batch400Client({234985}))
+    state = empty_state()
+    state["pending_resolve_ids"] = [20, 234985, 22]
+    resolved = indexer.resolve_pending(state, budget=None)
+    assert resolved == 3
+    assert state["resolved_ids"]["20"] == 955713
+    assert state["resolved_ids"]["22"] == 955713
+    assert state["resolved_ids"]["234985"] == 0
+    assert "234985" in state["unavailable_attempts"]
+    assert 234985 not in state["pending_resolve_ids"]
+    assert state["discovery_complete"] is True
+    saved = load_state(data_dir / "state.json")
+    assert saved["unavailable_attempts"]["234985"]
+    assert 234985 in indexer.marked_unavailable_ids
+
+
+def test_resolve_pending_does_not_retry_http_403_in_same_run(tmp_path: Path):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    settings = load_settings(mode="backfill", max_titles=10, root=tmp_path, workers=1, pause=0)
+    indexer = Indexer(settings, client=DailyFakeClient())
+    calls = {"n": 0}
+
+    class ForbiddenAPI:
+        def resolve_ids_with_status(self, batch, language="AR"):
+            calls["n"] += 1
+            raise HttpError("https://example.test/ids", 403, "forbidden")
+
+    indexer.api = ForbiddenAPI()
+    state = empty_state()
+    state["pending_resolve_ids"] = [11, 12]
+    resolved = indexer.resolve_pending(state, budget=None)
+    assert resolved == 0
+    assert calls["n"] == 1
+    assert state["pending_resolve_ids"] == [11, 12]
+    assert state["discovery_complete"] is False
+
+
+def test_time_budget_stop_saves_pending_state(tmp_path: Path):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    settings = load_settings(
+        mode="backfill",
+        max_titles=10,
+        root=tmp_path,
+        workers=1,
+        pause=0,
+        time_budget_minutes=75,
+    )
+    indexer = Indexer(settings, client=DailyFakeClient())
+    indexer._deadline = time.monotonic() - 1
+    state = empty_state()
+    state["pending_resolve_ids"] = [11, 12, 13]
+    resolved = indexer.resolve_pending(state, budget=None)
+    assert resolved == 0
+    saved = load_state(data_dir / "state.json")
+    assert saved["pending_resolve_ids"] == [11, 12, 13]
+    assert saved["discovery_complete"] is False
+    assert indexer.time_budget_hit is True
+
+    state["pending_index_ids"] = [1020654]
+    state["titles"] = {
+        "1020654": {
+            "id": 1020654,
+            "type": "MOVIE",
+            "title": "Spider-Man: Homecoming",
+            "source_ids": [1020654],
+            "indexed": False,
+        }
+    }
+    indexed = indexer.index_pending(state, {}, limit=10)
+    assert indexed == []
+    saved = load_state(data_dir / "state.json")
+    assert saved["pending_index_ids"] == [1020654]
 
 
 def test_index_pending_preserves_tmdb_without_client(tmp_path: Path):

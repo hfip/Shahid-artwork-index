@@ -75,10 +75,10 @@ Modes:
 
 - `smoke`: checks `sitemap.xml` and a `product/id?country=SA` request
 - `backfill`: continues indexing in limited batches so GitHub Actions does not time out. `--max-titles 0` processes the full catalog
-- `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, retries unresolved sitemap ids, refreshes titles whose sitemap `lastmod` changed, fills episode and artwork gaps within the run budget at most once every 7 days per title, and marks removed items unavailable without deleting history
+- `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, retries unresolved sitemap ids, refreshes titles whose sitemap `lastmod` changed, fills episode and artwork gaps within the run budget at most once every 7 days per title, and marks removed items unavailable without deleting history. Product ids that return HTTP 400 or 404 are recorded as unavailable and retried only after about 7 days
 - `export`: regenerates JSON, SQLite, and `llms.txt` from the current records
 
-Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, `--no-tmdb`, and `--workers`. Matching turns on automatically when `TMDB_API_KEY` is set, unless `--no-tmdb` is passed.
+Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, `--no-tmdb`, `--workers`, and `--time-budget-minutes`. Matching turns on automatically when `TMDB_API_KEY` is set, unless `--no-tmdb` is passed.
 
 Without a TMDB key, the index still works fully from the source catalog metadata:
 
@@ -117,7 +117,7 @@ The dashboard is static and does not need a build step on visit.
 
 ## GitHub Actions
 
-- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, and `llms.txt` only when content actually changes.
+- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, and `llms.txt` only when content actually changes.
 - `ci.yml`: runs `pytest` on pushes and pull requests.
 
 ## Tests

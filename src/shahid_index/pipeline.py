@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
@@ -10,7 +11,9 @@ from shahid_index.config import (
     BATCH_SIZE,
     CHECKPOINT_EVERY,
     DEFAULT_BACKFILL_TITLES,
+    DEFAULT_CONNECT_TIMEOUT,
     DEFAULT_DAILY_TITLES,
+    DEFAULT_READ_TIMEOUT,
     GAP_RETRY_DAYS,
     MAX_RESOLVE_ATTEMPTS,
     SITEMAP_INDEX_URL,
@@ -30,11 +33,13 @@ from shahid_index.state import (
     StateError,
     apply_sitemap_diff,
     clear_gap_attempt,
+    clear_product_unavailable,
     content_fingerprint,
     gap_retry_due,
     load_state,
     mark_first_seen,
     mark_gap_attempt,
+    mark_product_unavailable,
     push_recent,
     queue_title_refresh,
     resolved_title_id,
@@ -193,15 +198,42 @@ def sync_unavailable_ids(state: dict[str, Any], titles: list[dict[str, Any]]) ->
 class Indexer:
     def __init__(self, settings: Settings, client: HttpClient | None = None):
         self.settings = settings
-        self.client = client or HttpClient(pause=settings.pause)
+        self.client = client or HttpClient(
+            pause=settings.pause,
+            connect_timeout=DEFAULT_CONNECT_TIMEOUT,
+            read_timeout=DEFAULT_READ_TIMEOUT,
+        )
         self.api = ShahidAPI(self.client, country=settings.country)
         self.tmdb = (
-            TmdbClient(HttpClient(pause=max(settings.pause, 0.15)), settings.tmdb_api_key)
+            TmdbClient(
+                HttpClient(
+                    pause=max(settings.pause, 0.15),
+                    connect_timeout=DEFAULT_CONNECT_TIMEOUT,
+                    read_timeout=DEFAULT_READ_TIMEOUT,
+                ),
+                settings.tmdb_api_key,
+            )
             if settings.tmdb_enabled and settings.tmdb_api_key
             else None
         )
         self.sitemap_titles: dict[int, str] = {}
         self.sitemap_entries: dict[int, SitemapEntry] = {}
+        self._run_started = time.monotonic()
+        minutes = float(getattr(settings, "time_budget_minutes", 0) or 0)
+        self._deadline = None if minutes <= 0 else self._run_started + (minutes * 60.0)
+        self.time_budget_hit = False
+        self.marked_unavailable_ids: list[int] = []
+
+    def elapsed_seconds(self) -> float:
+        return max(0.0, time.monotonic() - self._run_started)
+
+    def budget_exceeded(self) -> bool:
+        if self._deadline is None:
+            return False
+        if time.monotonic() >= self._deadline:
+            self.time_budget_hit = True
+            return True
+        return False
 
     def smoke(self) -> dict[str, Any]:
         try:
@@ -244,6 +276,9 @@ class Indexer:
         episode_ids: list[int] = []
         clip_ids: list[int] = []
         for url in children:
+            if self.budget_exceeded():
+                print("توقف جلب خرائط الموقع بسبب ميزانية الوقت.", flush=True)
+                break
             kind = sitemap_kind(url)
             xml_child = self.client.get_text(url)
             entries = parse_urlset(xml_child, kind=kind)
@@ -262,11 +297,13 @@ class Indexer:
             for pid, entry in self.sitemap_entries.items()
             if entry.lastmod
         }
+        complete = not self.time_budget_hit
         return {
             "movie_ids": sorted(set(movie_ids)),
             "episode_ids": sorted(set(episode_ids)),
             "clip_ids": sorted(set(clip_ids)),
             "lastmods": lastmods,
+            "complete": complete,
         }
 
     def _apply_resolved_batch(
@@ -284,6 +321,8 @@ class Indexer:
                 continue
             parent = self.api.parent_for_product(product, language="AR") if product else None
             resolved_ids[str(pid)] = 0 if not parent else int(parent["id"])
+            if parent:
+                clear_product_unavailable(state, pid)
             if not parent:
                 continue
             key = str(parent["id"])
@@ -310,6 +349,21 @@ class Indexer:
             if is_new_source and current.get("indexed"):
                 queue_title_refresh(state, int(parent["id"]))
 
+    def _resolve_batch(self, batch: list[int]) -> tuple[dict[int, dict[str, Any]], list[int]]:
+        resolver = getattr(self.api, "resolve_ids_with_status", None)
+        if callable(resolver):
+            return resolver(batch, language="AR")
+        return self.api.resolve_ids(batch, language="AR"), []
+
+    def _mark_unavailable_products(self, state: dict[str, Any], product_ids: list[int]) -> None:
+        now = utc_now()
+        resolved_ids = state.setdefault("resolved_ids", {})
+        for pid in product_ids:
+            mark_product_unavailable(state, pid, now)
+            resolved_ids[str(pid)] = 0
+            if pid not in self.marked_unavailable_ids:
+                self.marked_unavailable_ids.append(pid)
+
     def resolve_pending(self, state: dict[str, Any], budget: int | None) -> int:
         pending = [int(x) for x in state.get("pending_resolve_ids") or []]
         resolved_count = 0
@@ -321,37 +375,60 @@ class Indexer:
         attempts: dict[int, int] = {}
         deferred: list[int] = []
         while pending:
+            if self.budget_exceeded():
+                print("توقف حل المعرّفات بسبب ميزانية الوقت.", flush=True)
+                break
             if max_new_titles is not None and (len(titles_meta) - len(discovered_before)) >= max_new_titles:
                 break
             wave_size = BATCH_SIZE * workers
             wave = pending[:wave_size]
             pending = pending[wave_size:]
             batches = _chunks(wave, BATCH_SIZE)
-            results: list[tuple[list[int], dict[int, dict[str, Any]]]] = []
+            results: list[tuple[list[int], dict[int, dict[str, Any]], list[int]]] = []
             failed_ids: list[int] = []
+            permanent_fail_ids: list[int] = []
             if workers == 1 or len(batches) == 1:
                 for batch in batches:
                     try:
-                        results.append((batch, self.api.resolve_ids(batch, language="AR")))
+                        found, unavailable = self._resolve_batch(batch)
+                        results.append((batch, found, unavailable))
+                    except HttpError as exc:
+                        print(f"تعذر حل دفعة المعرّفات {batch[:3]}…: {exc}", flush=True)
+                        if exc.permanent_client_error:
+                            permanent_fail_ids.extend(batch)
+                        else:
+                            failed_ids.extend(batch)
                     except Exception as exc:  # noqa: BLE001
                         print(f"تعذر حل دفعة المعرّفات {batch[:3]}…: {exc}", flush=True)
                         failed_ids.extend(batch)
             else:
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     future_map = {
-                        pool.submit(self.api.resolve_ids, batch, "AR"): batch for batch in batches
+                        pool.submit(self._resolve_batch, batch): batch for batch in batches
                     }
                     for future in as_completed(future_map):
                         batch = future_map[future]
                         try:
-                            results.append((batch, future.result()))
+                            found, unavailable = future.result()
+                            results.append((batch, found, unavailable))
+                        except HttpError as exc:
+                            print(f"تعذر حل دفعة المعرّفات {batch[:3]}…: {exc}", flush=True)
+                            if exc.permanent_client_error:
+                                permanent_fail_ids.extend(batch)
+                            else:
+                                failed_ids.extend(batch)
                         except Exception as exc:  # noqa: BLE001
                             print(f"تعذر حل دفعة المعرّفات {batch[:3]}…: {exc}", flush=True)
                             failed_ids.extend(batch)
-            for batch, found in results:
+            for batch, found, unavailable in results:
                 self._apply_resolved_batch(state, batch, found)
+                if unavailable:
+                    self._mark_unavailable_products(state, unavailable)
                 resolved_count += len(batch)
                 batches_since_checkpoint += 1
+            if permanent_fail_ids:
+                # 4xx other than 429 is not retried in this run.
+                deferred.extend(permanent_fail_ids)
             if failed_ids:
                 retry_now: list[int] = []
                 for pid in failed_ids:
@@ -439,7 +516,13 @@ class Indexer:
         titles_dir = self.settings.data_dir / "titles"
         titles_dir.mkdir(parents=True, exist_ok=True)
         wave_size = max(workers, CHECKPOINT_EVERY)
+        stopped_for_budget = False
         for wave_start in range(0, len(selected), wave_size):
+            if self.budget_exceeded():
+                print("توقف فهرسة العناوين بسبب ميزانية الوقت.", flush=True)
+                remaining.extend(selected[wave_start:])
+                stopped_for_budget = True
+                break
             wave = selected[wave_start : wave_start + wave_size]
             fetched: dict[int, dict[str, Any] | None] = {}
             failed: set[int] = set()
@@ -478,6 +561,8 @@ class Indexer:
                     reasons = dict(state.get("unavailable_reasons") or {})
                     reasons[str(title_id)] = "api"
                     state["unavailable_reasons"] = reasons
+                    if title_id not in self.marked_unavailable_ids:
+                        self.marked_unavailable_ids.append(title_id)
                     meta["indexed"] = True
                     meta_map[str(title_id)] = meta
                     indexed_now.append(title_id)
@@ -607,6 +692,8 @@ class Indexer:
                     reasons = dict(state.get("unavailable_reasons") or {})
                     reasons[str(title_id)] = "api"
                     state["unavailable_reasons"] = reasons
+                    if title_id not in self.marked_unavailable_ids:
+                        self.marked_unavailable_ids.append(title_id)
                     if previous is None or previous.get("available", True):
                         push_recent(
                             state,
@@ -645,6 +732,8 @@ class Indexer:
         leftover = remaining + [
             tid for tid in selected if tid not in indexed_now and tid not in remaining
         ] + [tid for tid in pending if tid not in mixed and tid not in indexed_now]
+        if stopped_for_budget:
+            leftover = list(dict.fromkeys(leftover))
         # Keep failed titles queued; titles marked unavailable are already indexed.
         leftover = list(dict.fromkeys(leftover))
         state["pending_index_ids"] = leftover
@@ -707,6 +796,8 @@ class Indexer:
             raise PipelineError(str(exc)) from exc
         existing = load_existing_titles(self.settings.data_dir)
         previous_fingerprint = state.get("fingerprint")
+        episodes_before = sum(int(title.get("episode_count") or 0) for title in existing.values())
+        unavailable_before = set(int(x) for x in state.get("unavailable_ids") or [])
 
         if mode == "export":
             titles = list(existing.values())
@@ -719,9 +810,16 @@ class Indexer:
                 state=state,
                 tmdb_enabled=bool(self.tmdb),
             )
+            episodes_after = sum(int(title.get("episode_count") or 0) for title in titles)
             return {
                 "mode": "export",
                 "titles": len(titles),
+                "indexed_titles": 0,
+                "episodes_before": episodes_before,
+                "episodes_after": episodes_after,
+                "marked_unavailable": 0,
+                "elapsed_seconds": round(self.elapsed_seconds(), 1),
+                "time_budget_hit": False,
                 "changed": exported["fingerprint"] != previous_fingerprint,
                 "fingerprint": exported["fingerprint"],
                 "stats": exported["stats"],
@@ -729,31 +827,37 @@ class Indexer:
 
         smoke = self.smoke()
         sitemap_ids = self.fetch_sitemaps()
-        diff = apply_sitemap_diff(
-            state,
-            movie_ids=sitemap_ids["movie_ids"],
-            episode_ids=sitemap_ids["episode_ids"],
-            clip_ids=sitemap_ids["clip_ids"],
-            lastmods=sitemap_ids.get("lastmods") or {},
-            retry_unresolved=(mode == "daily"),
-        )
-        if mode == "daily":
-            queue_catalog_gaps(state, existing)
+        diff: dict[str, Any] = {"added": [], "removed": []}
+        resolved = 0
+        indexed: list[int] = []
+        if sitemap_ids.get("complete", True) and not self.budget_exceeded():
+            diff = apply_sitemap_diff(
+                state,
+                movie_ids=sitemap_ids["movie_ids"],
+                episode_ids=sitemap_ids["episode_ids"],
+                clip_ids=sitemap_ids["clip_ids"],
+                lastmods=sitemap_ids.get("lastmods") or {},
+                retry_unresolved=(mode == "daily"),
+            )
+            if mode == "daily":
+                queue_catalog_gaps(state, existing)
 
-        if self.settings.max_titles == 0:
-            limit = None
-            resolve_budget = None
-        elif mode == "daily":
-            limit = self.settings.max_titles or DEFAULT_DAILY_TITLES
-            # Daily still continues unfinished backfill in bounded chunks.
-            resolve_budget = limit
+            if self.settings.max_titles == 0:
+                limit = None
+                resolve_budget = None
+            elif mode == "daily":
+                limit = self.settings.max_titles or DEFAULT_DAILY_TITLES
+                # Daily still continues unfinished backfill in bounded chunks.
+                resolve_budget = limit
+            else:
+                limit = self.settings.max_titles or DEFAULT_BACKFILL_TITLES
+                resolve_budget = limit
+
+            resolved = self.resolve_pending(state, budget=resolve_budget)
+            indexed = self.index_pending(state, existing, limit=limit)
+            self.mark_removed_titles(state, existing, diff.get("removed") or [])
         else:
-            limit = self.settings.max_titles or DEFAULT_BACKFILL_TITLES
-            resolve_budget = limit
-
-        resolved = self.resolve_pending(state, budget=resolve_budget)
-        indexed = self.index_pending(state, existing, limit=limit)
-        self.mark_removed_titles(state, existing, diff.get("removed") or [])
+            save_state(self.settings.data_dir / "state.json", state)
 
         titles = list(existing.values())
         sync_unavailable_ids(state, titles)
@@ -766,6 +870,11 @@ class Indexer:
             tmdb_enabled=bool(self.tmdb),
         )
         save_state(self.settings.data_dir / "state.json", state)
+        unavailable_after = set(int(x) for x in state.get("unavailable_ids") or [])
+        marked_unavailable = len(
+            set(self.marked_unavailable_ids) | (unavailable_after - unavailable_before)
+        )
+        episodes_after = sum(int(title.get("episode_count") or 0) for title in titles)
         changed = exported["fingerprint"] != previous_fingerprint or bool(indexed) or bool(diff.get("added"))
         return {
             "mode": mode,
@@ -778,6 +887,11 @@ class Indexer:
             "discovery_complete": bool(state.get("discovery_complete")),
             "added_sitemap_ids": len(diff.get("added") or []),
             "removed_sitemap_ids": len(diff.get("removed") or []),
+            "episodes_before": episodes_before,
+            "episodes_after": episodes_after,
+            "marked_unavailable": marked_unavailable,
+            "elapsed_seconds": round(self.elapsed_seconds(), 1),
+            "time_budget_hit": bool(self.time_budget_hit),
             "changed": changed,
             "fingerprint": exported["fingerprint"] or content_fingerprint(titles),
             "stats": exported["stats"],

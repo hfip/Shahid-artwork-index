@@ -1,3 +1,6 @@
+import io
+import urllib.error
+
 from shahid_index.http_client import HttpClient, HttpError
 
 
@@ -47,3 +50,100 @@ def test_get_json_raises_after_repeated_invalid_json():
         assert "exhausted retries" in str(exc)
     else:
         raise AssertionError("expected HttpError")
+
+
+def test_get_json_does_not_retry_http_400():
+    calls = {"n": 0}
+
+    def opener(request, timeout=None):
+        calls["n"] += 1
+        raise urllib.error.HTTPError(
+            request.full_url,
+            400,
+            "Bad Request",
+            hdrs=None,
+            fp=io.BytesIO(b'{"faults":[{"responseCode":400}]}'),
+        )
+
+    client = HttpClient(max_retries=5, pause=0, opener=opener, sleeper=lambda _delay: None)
+    try:
+        client.get_json("https://example.test/product/ids")
+    except HttpError as exc:
+        assert exc.status == 400
+        assert exc.permanent_client_error is True
+    else:
+        raise AssertionError("expected HttpError")
+    assert calls["n"] == 1
+
+
+def test_get_json_does_not_retry_http_404():
+    calls = {"n": 0}
+
+    def opener(request, timeout=None):
+        calls["n"] += 1
+        raise urllib.error.HTTPError(
+            request.full_url,
+            404,
+            "Not Found",
+            hdrs=None,
+            fp=io.BytesIO(b"missing"),
+        )
+
+    client = HttpClient(max_retries=4, pause=0, opener=opener, sleeper=lambda _delay: None)
+    try:
+        client.get("https://example.test/missing")
+    except HttpError as exc:
+        assert exc.status == 404
+    else:
+        raise AssertionError("expected HttpError")
+    assert calls["n"] == 1
+
+
+def test_get_json_retries_http_429():
+    calls = {"n": 0}
+
+    def opener(request, timeout=None):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise urllib.error.HTTPError(
+                request.full_url,
+                429,
+                "Too Many Requests",
+                hdrs=None,
+                fp=io.BytesIO(b"slow down"),
+            )
+        return FakeResponse(b'{"ok": true}')
+
+    client = HttpClient(max_retries=3, pause=0, opener=opener, sleeper=lambda _delay: None)
+    assert client.get_json("https://example.test/product") == {"ok": True}
+    assert calls["n"] == 2
+
+
+def test_per_url_attempt_cap_stops_retries():
+    calls = {"n": 0}
+
+    def opener(request, timeout=None):
+        calls["n"] += 1
+        raise urllib.error.URLError("timed out")
+
+    client = HttpClient(
+        max_retries=5,
+        max_attempts_per_url=2,
+        pause=0,
+        opener=opener,
+        sleeper=lambda _delay: None,
+    )
+    try:
+        client.get("https://example.test/slow")
+    except HttpError as exc:
+        assert exc.status == 0
+    else:
+        raise AssertionError("expected HttpError")
+    assert calls["n"] == 2
+    try:
+        client.get("https://example.test/slow")
+    except HttpError as exc:
+        assert "per-URL attempt cap" in str(exc)
+    else:
+        raise AssertionError("expected HttpError")
+    assert calls["n"] == 2

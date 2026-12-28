@@ -20,6 +20,8 @@ def test_cli_modes_and_flags():
     args = parser.parse_args(["--mode", "backfill", "--max-titles", "0", "--workers", "6"])
     assert args.max_titles == 0
     assert args.workers == 6
+    args = parser.parse_args(["--mode", "daily", "--time-budget-minutes", "75"])
+    assert args.time_budget_minutes == 75
 
 
 def test_tmdb_toggle_requires_key_and_honors_no_tmdb(monkeypatch, tmp_path):

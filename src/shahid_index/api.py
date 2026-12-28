@@ -4,7 +4,7 @@ import json
 import urllib.parse
 from typing import Any
 
-from shahid_index.config import API_BASE, BATCH_SIZE, COUNTRY, PLAYLIST_PAGE_SIZE
+from shahid_index.config import API_BASE, BATCH_SIZE, COUNTRY, PERMANENT_HTTP_STATUSES, PLAYLIST_PAGE_SIZE
 from shahid_index.http_client import HttpClient, HttpError
 
 
@@ -31,14 +31,21 @@ class ShahidAPI:
         return data
 
     def product_id(self, product_id: int, language: str = "AR") -> dict[str, Any] | None:
+        model, _unavailable = self.lookup_product_id(product_id, language=language)
+        return model
+
+    def lookup_product_id(
+        self, product_id: int, language: str = "AR"
+    ) -> tuple[dict[str, Any] | None, bool]:
+        """Return `(model, permanently_unavailable)` for a single product id."""
         try:
             data = self.get("product/id", {"id": int(product_id)}, language=language)
         except HttpError as exc:
-            if exc.status in {400, 404}:
-                return None
+            if exc.status in PERMANENT_HTTP_STATUSES:
+                return None, True
             raise
         model = data.get("productModel")
-        return model if isinstance(model, dict) else None
+        return (model if isinstance(model, dict) else None), False
 
     def product_ids(self, ids: list[int], language: str = "AR") -> list[dict[str, Any]]:
         if not ids:
@@ -51,19 +58,50 @@ class ShahidAPI:
 
     def resolve_ids(self, ids: list[int], language: str = "AR") -> dict[int, dict[str, Any]]:
         """Resolve a batch and individually retry silently dropped ids."""
-        wanted = [int(i) for i in ids]
+        found, _unavailable = self.resolve_ids_with_status(ids, language=language)
+        return found
+
+    def resolve_ids_with_status(
+        self, ids: list[int], language: str = "AR"
+    ) -> tuple[dict[int, dict[str, Any]], list[int]]:
+        """Resolve ids, bisecting HTTP 400/404 batches so good ids still succeed."""
+        wanted = [int(i) for i in ids][:BATCH_SIZE]
+        return self._resolve_batch(wanted, language=language)
+
+    def _resolve_batch(
+        self, wanted: list[int], language: str = "AR"
+    ) -> tuple[dict[int, dict[str, Any]], list[int]]:
+        if not wanted:
+            return {}, []
+        try:
+            products = self.product_ids(wanted, language=language)
+        except HttpError as exc:
+            if exc.status not in PERMANENT_HTTP_STATUSES:
+                raise
+            if len(wanted) == 1:
+                return {}, [wanted[0]]
+            mid = max(1, len(wanted) // 2)
+            left_found, left_bad = self._resolve_batch(wanted[:mid], language=language)
+            right_found, right_bad = self._resolve_batch(wanted[mid:], language=language)
+            found = dict(left_found)
+            found.update(right_found)
+            return found, left_bad + right_bad
+
         found: dict[int, dict[str, Any]] = {}
-        if wanted:
-            for product in self.product_ids(wanted[:BATCH_SIZE], language=language):
-                pid = product.get("id")
-                if pid is not None:
-                    found[int(pid)] = product
-        missing = [pid for pid in wanted if pid not in found]
-        for pid in missing:
-            product = self.product_id(pid, language=language)
+        for product in products:
+            pid = product.get("id")
+            if pid is not None:
+                found[int(pid)] = product
+        unavailable: list[int] = []
+        for pid in wanted:
+            if pid in found:
+                continue
+            product, permanent = self.lookup_product_id(pid, language=language)
             if product:
                 found[pid] = product
-        return found
+            elif permanent:
+                unavailable.append(pid)
+        return found, unavailable
 
     def parent_for_product(self, product: dict[str, Any], language: str = "AR") -> dict[str, Any] | None:
         """Resolve a catalog title, including episode payloads that omit `show`."""
