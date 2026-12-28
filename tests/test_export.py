@@ -95,14 +95,17 @@ def test_export_writes_json_sqlite_and_llms(tmp_path: Path):
     assert "seasons" not in catalog["titles"][0]
     assert (docs_data / "catalog.json").exists()
     assert (data_dir / "shahid.sqlite.gz").exists()
-    assert (docs_data / "shahid.sqlite.gz").exists()
-    assert (data_dir / "shahid.sqlite.gz").read_bytes() == (docs_data / "shahid.sqlite.gz").read_bytes()
+    assert not (docs_data / "shahid.sqlite.gz").exists()
     assert not (docs_data / "shahid.sqlite").exists()
     assert not (docs_data / "state.json").exists()
     assert (tmp_path / "llms.txt").exists()
     assert (tmp_path / "docs" / "llms.txt").exists()
-    assert "shahid.sqlite" in (tmp_path / "llms.txt").read_text(encoding="utf-8")
-    assert "shahid.sqlite.gz" in (tmp_path / "llms.txt").read_text(encoding="utf-8")
+    llms = (tmp_path / "llms.txt").read_text(encoding="utf-8")
+    assert "shahid.sqlite" in llms
+    assert "releases/download/data-latest/shahid.sqlite.gz" in llms
+    feed_path = tmp_path / "docs" / "feed.xml"
+    assert feed_path.exists()
+    assert "بنات الثانوي" in feed_path.read_text(encoding="utf-8")
     assert result["stats"]["series"] == 1
     assert result["stats"]["episodes"] == 1
 
@@ -129,3 +132,5 @@ def test_llms_txt_documents_schema_without_tmdb_key():
     assert "AGENTS.md" in text
     assert "seasons, episodes, and removals" in text
     assert "available = 1" in text
+    assert "releases/download/data-latest/shahid.sqlite.gz" in text
+    assert "docs/feed.xml" in text

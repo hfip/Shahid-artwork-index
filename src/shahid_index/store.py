@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from shahid_index.artwork import artwork_complete
+from shahid_index.config import SQLITE_RELEASE_URL
+from shahid_index.feed import write_feed
 from shahid_index.state import compact_state, content_fingerprint, utc_now
 
 SCHEMA = """
@@ -377,7 +379,7 @@ This project stores publicly accessible metadata and reference URLs only. It doe
 
 ## Files
 
-Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror from `docs/data/`: catalog, stats, recent updates, per-title JSON, and a gzipped SQLite copy.
+Canonical generated JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: catalog, stats, recent updates, and per-title JSON. The gzipped SQLite database is generated locally and published as a GitHub Release asset, not committed.
 
 | File | Purpose |
 | --- | --- |
@@ -385,8 +387,8 @@ Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror f
 | `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
 | `data/state.json` | Compact crawl queue, sitemap ids, unavailable-id cooldown, and content fingerprint |
-| `data/shahid.sqlite.gz` | Gzipped normalized SQLite database |
-| `docs/data/shahid.sqlite.gz` | Gzipped SQLite copy for GitHub Pages |
+| `{SQLITE_RELEASE_URL}` | Gzipped normalized SQLite database |
+| `docs/feed.xml` | Atom feed of new titles and episodes |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 
 Current snapshot: {stats.get("total_titles", 0)} titles, {stats.get("episodes", 0)} episodes, last updated {stats.get("last_updated") or "n/a"}.
@@ -418,7 +420,14 @@ Artwork URLs are stored without `{{height}}` / `{{width}}` / `{{croppingPoint}}`
 
 ## SQLite
 
-The canonical database is stored as `data/shahid.sqlite.gz` so the GitHub file stays under 50 MB. Decompress with `gunzip -k data/shahid.sqlite.gz`.
+Download the gzipped database from the rolling release, then decompress it:
+
+```bash
+curl -L -o shahid.sqlite.gz {SQLITE_RELEASE_URL}
+gunzip -k shahid.sqlite.gz
+```
+
+Local indexer runs still write `data/shahid.sqlite.gz`. That file is gitignored.
 
 ```sql
 SELECT title_ar, title_en, year, type, shahid_url
@@ -448,6 +457,7 @@ Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_ma
 - Prefer `poster`, `logo_png`, and `backdrop` from `catalog.json`; they are already direct high-res URLs.
 - Match libraries by source catalog `id` first, then by `tmdb_id` when present, then by normalized title + year.
 - Re-fetch `stats.json` or `recent.json` to detect catalog changes.
+- Subscribe to `docs/feed.xml` for new titles and episodes.
 - Episode titles are often empty in the source catalog; the indexer fills a display title from season and episode number.
 - AI coding agents should read `AGENTS.md` for exact schemas, matching rules, and edit guardrails.
 
@@ -529,8 +539,13 @@ def export_outputs(
     for name in ("catalog.json", "recent.json", "stats.json"):
         shutil.copy2(data_dir / name, docs_data_dir / name)
     gzip_file(data_dir / "shahid.sqlite", data_dir / "shahid.sqlite.gz")
-    shutil.copy2(data_dir / "shahid.sqlite.gz", docs_data_dir / "shahid.sqlite.gz")
-    for stale in ("state.json", "shahid.sqlite"):
+    write_feed(
+        root / "docs" / "feed.xml",
+        titles=titles,
+        recent_items=recent_items,
+        generated_at=generated_at,
+    )
+    for stale in ("state.json", "shahid.sqlite", "shahid.sqlite.gz"):
         stale_path = docs_data_dir / stale
         if stale_path.exists():
             stale_path.unlink()

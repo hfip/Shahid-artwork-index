@@ -19,7 +19,16 @@ DEFAULT_BACKFILL_TITLES = 180
 DEFAULT_DAILY_TITLES = 600
 DEFAULT_WORKERS = 6
 RECENT_LIMIT = 250
+FEED_LIMIT = 100
 CHECKPOINT_EVERY = 25
+GITHUB_REPO = "hfip/Shahid-artwork-index"
+SQLITE_RELEASE_TAG = "data-latest"
+SQLITE_RELEASE_ASSET = "shahid.sqlite.gz"
+SQLITE_RELEASE_URL = (
+    f"https://github.com/{GITHUB_REPO}/releases/download/{SQLITE_RELEASE_TAG}/{SQLITE_RELEASE_ASSET}"
+)
+DASHBOARD_URL = "https://hfip.github.io/Shahid-artwork-index/"
+FEED_URL = "https://hfip.github.io/Shahid-artwork-index/feed.xml"
 MAX_RESOLVE_ATTEMPTS = 3
 GAP_RETRY_DAYS = 7
 UNAVAILABLE_RETRY_DAYS = 7
