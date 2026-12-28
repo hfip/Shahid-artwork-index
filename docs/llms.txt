@@ -33,7 +33,7 @@ Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror f
 | `docs/data/shahid.sqlite.gz` | Gzipped SQLite copy for GitHub Pages |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 
-Current snapshot: 4092 titles, 113797 episodes, last updated 2026-12-27T23:04:09Z.
+Current snapshot: 4092 titles, 113797 episodes, last updated 2026-12-28T00:59:22Z.
 
 ## catalog.json schema
 
