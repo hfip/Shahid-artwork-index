@@ -149,7 +149,7 @@ When TMDB matching ran, records may also contain `tmdb` and `tmdb_id`. The curre
 
 `seasons[]` keys: `id`, `season_number` (string), `title_ar`, `title_en`, `episode_count`, `playlist_id`, `episodes`.
 
-`episodes[]` keys: `id`, `show_id`, `season_id`, `season_number`, `number`, `title_ar`, `title_en`, `description_ar`, `description_en`, `duration` (seconds), `thumbnail`, `available`, `created_date`, `release_date`, `url`. `first_seen` is present only on episodes first detected after the title already existed.
+`episodes[]` keys: `id`, `show_id`, `season_id`, `season_number`, `number`, `title_ar`, `title_en`, `description_ar`, `description_en`, `duration` (seconds), `thumbnail`, `available`, `created_date`, `release_date`, `url`. `first_seen` is set when the episode is first stored, including episodes of newly indexed titles.
 
 Movies use `seasons: []`, `season_count: 0`, and `episode_count: 0`.
 
@@ -245,7 +245,7 @@ The current indexer does **not** strip tatweel (`U+0640`). For looser consumer m
 
 `titles_similar()` treats two normalized strings as similar when they are equal, or when the shorter string is at least 4 characters, is a substring of the longer one, and covers at least 72% of the longer length.
 
-The dashboard search in `docs/app.js` is simpler: it lowercases a joined haystack of titles, id, year, dialect, and genres. Do not assume dashboard search implements `normalize_title()`.
+The dashboard search in `docs/app.js` folds Arabic letters for lookup: `أ` / `إ` / `آ` / `ٱ` to `ا`, `ة` to `ه`, `ى` to `ي`, `ؤ` to `و`, `ئ` to `ي`, and strips tashkeel and tatweel. It is still a substring search over a precomputed haystack, not `titles_similar()`.
 
 ### Artwork URL conventions
 
@@ -305,6 +305,7 @@ python -m shahid_index --mode export
 | `--with-episodes` | Fetch seasons and episodes. Default. |
 | `--no-episodes` | Skip episode fetch. |
 | `--tmdb` | Request TMDB matching. Matching also turns on automatically when `TMDB_API_KEY` is set. |
+| `--no-tmdb` | Disable TMDB matching even when `TMDB_API_KEY` is set. |
 | `--json` | Print the run summary as JSON. |
 | `--pause SECONDS` | Delay between HTTP requests. Default `0.22`. |
 | `--workers N` | Parallel workers. Default `6`. |
@@ -313,7 +314,7 @@ Modes:
 
 - `smoke`: sitemap index plus one `product/id?country=SA` request. Use this to detect geographic blocking.
 - `backfill`: continue discovery and indexing in bounded batches.
-- `daily`: after `discovery_complete: true`, collect new or changed items, retry sitemap ids that resolved to `0`, reindex titles whose sitemap `lastmod` changed, fill episode/artwork gaps within `--max-titles`, and mark missing titles unavailable without deleting history. Default daily batch is 600 titles.
+- `daily`: after `discovery_complete: true`, collect new or changed items, retry sitemap ids that resolved to `0`, reindex titles whose sitemap `lastmod` changed, fill episode/artwork gaps within `--max-titles` at most once every 7 days per title, and mark missing titles unavailable without deleting history. Default daily batch is 600 titles.
 - `export`: rebuild JSON, SQLite, and `llms.txt` from records already on disk.
 
 Environment:

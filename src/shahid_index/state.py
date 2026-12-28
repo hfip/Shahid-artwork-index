@@ -3,9 +3,11 @@ from __future__ import annotations
 import hashlib
 import json
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+from shahid_index.config import GAP_RETRY_DAYS
 
 
 def utc_now() -> str:
@@ -30,6 +32,7 @@ def empty_state() -> dict[str, Any]:
         "first_seen": {},
         "recent": [],
         "sitemap_lastmod": {},
+        "gap_attempts": {},
     }
 
 
@@ -63,7 +66,14 @@ def load_state(path: Path) -> dict[str, Any]:
     ):
         if not isinstance(state.get(key), list):
             state[key] = []
-    for key in ("resolved_ids", "titles", "first_seen", "unavailable_reasons", "sitemap_lastmod"):
+    for key in (
+        "resolved_ids",
+        "titles",
+        "first_seen",
+        "unavailable_reasons",
+        "sitemap_lastmod",
+        "gap_attempts",
+    ):
         if not isinstance(state.get(key), dict):
             state[key] = {}
     return state
@@ -110,6 +120,9 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
         str(k): str(v) for k, v in (state.get("unavailable_reasons") or {}).items() if v
     }
     compacted["unavailable_ids"] = sorted({int(x) for x in state.get("unavailable_ids") or []})
+    compacted["gap_attempts"] = {
+        str(k): str(v) for k, v in (state.get("gap_attempts") or {}).items() if v
+    }
     return compacted
 
 
@@ -118,6 +131,39 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
     payload = compact_state(state)
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     state["resolved_ids"] = payload["resolved_ids"]
+
+
+def episode_fingerprint_hash(title: dict[str, Any]) -> str:
+    rows: list[dict[str, Any]] = []
+    for season in title.get("seasons") or []:
+        if not isinstance(season, dict):
+            continue
+        season_id = season.get("id")
+        season_number = season.get("season_number")
+        for episode in season.get("episodes") or []:
+            if not isinstance(episode, dict):
+                continue
+            rows.append(
+                {
+                    "id": episode.get("id"),
+                    "season_id": episode.get("season_id") or season_id,
+                    "season_number": episode.get("season_number") or season_number,
+                    "number": episode.get("number"),
+                    "title_ar": episode.get("title_ar"),
+                    "title_en": episode.get("title_en"),
+                    "thumbnail": episode.get("thumbnail"),
+                    "available": episode.get("available"),
+                }
+            )
+    rows.sort(
+        key=lambda row: (
+            int(row.get("season_id") or 0),
+            int(row.get("id") or 0),
+            str(row.get("number") or ""),
+        )
+    )
+    blob = json.dumps(rows, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
 def title_fingerprint_row(title: dict[str, Any]) -> dict[str, Any]:
@@ -163,6 +209,7 @@ def title_fingerprint_row(title: dict[str, Any]) -> dict[str, Any]:
         "backdrop": art.get("backdrop") or title.get("backdrop"),
         "season_count": title.get("season_count"),
         "episode_count": title.get("episode_count"),
+        "episode_hash": episode_fingerprint_hash(title),
         "tmdb_id": title.get("tmdb_id"),
         "modified_date": title.get("modified_date"),
     }
@@ -290,6 +337,47 @@ def changed_lastmod_ids(state: dict[str, Any], lastmods: dict[int, str]) -> list
         if old and lastmod and old != lastmod:
             changed.append(int(pid))
     return sorted(changed)
+
+
+def parse_utc(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def gap_retry_due(
+    state: dict[str, Any],
+    title_id: int,
+    *,
+    now: str | None = None,
+    days: int = GAP_RETRY_DAYS,
+) -> bool:
+    last = (state.get("gap_attempts") or {}).get(str(title_id))
+    previous = parse_utc(last if isinstance(last, str) else None)
+    if previous is None:
+        return True
+    current = parse_utc(now) or datetime.now(timezone.utc)
+    return current - previous >= timedelta(days=days)
+
+
+def mark_gap_attempt(state: dict[str, Any], title_id: int, when: str | None = None) -> None:
+    attempts = state.setdefault("gap_attempts", {})
+    attempts[str(title_id)] = when or utc_now()
+
+
+def clear_gap_attempt(state: dict[str, Any], title_id: int) -> None:
+    attempts = state.get("gap_attempts")
+    if isinstance(attempts, dict):
+        attempts.pop(str(title_id), None)
 
 
 def queue_title_refresh(state: dict[str, Any], title_id: int) -> None:

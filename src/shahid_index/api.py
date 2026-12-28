@@ -221,14 +221,17 @@ def parent_from_product(product: dict[str, Any]) -> dict[str, Any] | None:
     if not product:
         return None
     product_type = str(product.get("productType") or "").upper()
-    if product_type == "MOVIE" or (not product.get("show") and product.get("id") and product_type in {"", "MOVIE"}):
-        if product_type == "MOVIE" or product.get("duration") is not None:
-            return {
-                "id": int(product["id"]),
-                "type": "MOVIE",
-                "title": product.get("title"),
-                "available": product.get("available", True),
-            }
+    product_id = product.get("id")
+    if product_id is not None and (
+        product_type == "MOVIE"
+        or (not product.get("show") and product_type in {"", "MOVIE"} and product.get("duration") is not None)
+    ):
+        return {
+            "id": int(product_id),
+            "type": "MOVIE",
+            "title": product.get("title"),
+            "available": product.get("available", True),
+        }
     show = product.get("show") if isinstance(product.get("show"), dict) else None
     if show and show.get("id") is not None:
         return _parent_stub(
@@ -268,13 +271,6 @@ def parent_from_product(product: dict[str, Any]) -> dict[str, Any] | None:
                 product.get("title"),
                 product.get("available", True),
             )
-    if product_type == "MOVIE" and product.get("id") is not None:
-        return {
-            "id": int(product["id"]),
-            "type": "MOVIE",
-            "title": product.get("title"),
-            "available": product.get("available", True),
-        }
     return None
 
 

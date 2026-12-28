@@ -75,10 +75,10 @@ Modes:
 
 - `smoke`: checks `sitemap.xml` and a `product/id?country=SA` request
 - `backfill`: continues indexing in limited batches so GitHub Actions does not time out. `--max-titles 0` processes the full catalog
-- `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, retries unresolved sitemap ids, refreshes titles whose sitemap `lastmod` changed, fills episode and artwork gaps within the run budget, and marks removed items unavailable without deleting history
+- `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, retries unresolved sitemap ids, refreshes titles whose sitemap `lastmod` changed, fills episode and artwork gaps within the run budget at most once every 7 days per title, and marks removed items unavailable without deleting history
 - `export`: regenerates JSON, SQLite, and `llms.txt` from the current records
 
-Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, and `--workers`.
+Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, `--no-tmdb`, and `--workers`. Matching turns on automatically when `TMDB_API_KEY` is set, unless `--no-tmdb` is passed.
 
 Without a TMDB key, the index still works fully from the source catalog metadata:
 

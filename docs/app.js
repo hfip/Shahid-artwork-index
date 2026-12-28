@@ -13,7 +13,11 @@ const state = {
   recentIds: new Set(),
   details: {},
   visibleCount: PAGE_SIZE,
+  activeModalId: null,
 };
+
+const SEARCH_DEBOUNCE_MS = 200;
+let searchTimer = null;
 
 const els = {
   statsGrid: document.getElementById("statsGrid"),
@@ -44,8 +48,36 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-async function loadJson(path) {
-  const response = await fetch(path, { cache: "no-store" });
+function safeHttpUrl(value) {
+  const url = String(value ?? "").trim();
+  return /^https?:\/\//i.test(url) ? url : "";
+}
+
+function normalizeSearchText(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .normalize("NFKC")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+    .replace(/\u0640/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function catalogSearchText(item) {
+  return normalizeSearchText(
+    [item.title_ar, item.title_en, item.id, item.tmdb_id, item.year, item.dialect, ...(item.genres || [])]
+      .filter(Boolean)
+      .join(" ")
+  );
+}
+
+async function loadJson(path, cache = "no-store") {
+  const response = await fetch(path, { cache });
   if (!response.ok) throw new Error(`تعذر تحميل ${path}`);
   return response.json();
 }
@@ -105,23 +137,12 @@ function renderStats() {
 
 function matchesSearch(item, query) {
   if (!query) return true;
-  const hay = [
-    item.title_ar,
-    item.title_en,
-    item.id,
-    item.tmdb_id,
-    item.year,
-    item.dialect,
-    ...(item.genres || []),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
+  const hay = item._search || catalogSearchText(item);
   return hay.includes(query);
 }
 
 function filteredTitles() {
-  const query = els.searchInput.value.trim().toLowerCase();
+  const query = normalizeSearchText(els.searchInput.value);
   const type = els.typeFilter.value;
   const original = els.originalFilter.value;
   const art = els.artFilter.value;
@@ -173,8 +194,10 @@ function renderCatalog() {
   }
   els.catalogGrid.innerHTML = visible
     .map((item) => {
-      const poster = item.poster
-        ? `<img class="poster-img" src="${escapeHtml(item.poster)}" alt="بوستر ${escapeHtml(titleOf(item))}" loading="lazy" decoding="async" />`
+      const posterUrl = safeHttpUrl(item.poster);
+      const logoUrl = safeHttpUrl(item.logo_png);
+      const poster = posterUrl
+        ? `<img class="poster-img" src="${escapeHtml(posterUrl)}" alt="بوستر ${escapeHtml(titleOf(item))}" loading="lazy" decoding="async" />`
         : "";
       return `
         <button class="card" type="button" data-id="${escapeHtml(item.id)}">
@@ -192,7 +215,7 @@ function renderCatalog() {
             <h3>${escapeHtml(titleOf(item))}</h3>
             <div class="meta">${escapeHtml(item.title_en || "")} ${item.year ? "· " + escapeHtml(item.year) : ""}</div>
             <div class="meta">${escapeHtml(item.dialect || "")}${item.episode_count ? " · " + escapeHtml(item.episode_count) + " حلقة" : ""}</div>
-            <div class="logo-row">${item.logo_png ? `<img src="${escapeHtml(item.logo_png)}" alt="شعار ${escapeHtml(titleOf(item))}" loading="lazy" decoding="async" />` : "<span class='meta'>لا يوجد شعار</span>"}</div>
+            <div class="logo-row">${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="شعار ${escapeHtml(titleOf(item))}" loading="lazy" decoding="async" />` : "<span class='meta'>لا يوجد شعار</span>"}</div>
           </div>
         </button>
       `;
@@ -228,7 +251,8 @@ function renderUpdates() {
 }
 
 function assetBlock(label, url, previewHtml) {
-  if (!url) {
+  const safeUrl = safeHttpUrl(url);
+  if (!safeUrl) {
     return `<div class="asset-block"><strong>${escapeHtml(label)}</strong><p class="meta">غير متوفر</p></div>`;
   }
   return `
@@ -236,12 +260,18 @@ function assetBlock(label, url, previewHtml) {
       <strong>${escapeHtml(label)}</strong>
       ${previewHtml}
       <div class="asset-actions">
-        <button type="button" class="action-btn" data-copy="${escapeHtml(url)}">نسخ الرابط</button>
-        <a class="action-btn" href="${escapeHtml(url)}" target="_blank" rel="noreferrer">فتح الدقة الكاملة</a>
+        <button type="button" class="action-btn" data-copy="${escapeHtml(safeUrl)}">نسخ الرابط</button>
+        <a class="action-btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noreferrer">فتح الدقة الكاملة</a>
       </div>
-      <p class="meta">${escapeHtml(url)}</p>
+      <p class="meta">${escapeHtml(safeUrl)}</p>
     </div>
   `;
+}
+
+function externalLink(url, label) {
+  const safeUrl = safeHttpUrl(url);
+  if (!safeUrl) return "";
+  return `<a class="action-btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`;
 }
 
 function peopleLine(people, role) {
@@ -253,22 +283,26 @@ function peopleLine(people, role) {
 }
 
 async function loadTitleDetails(id) {
-  if (state.details[id]) return state.details[id];
+  const key = Number(id);
+  if (state.details[key]) return state.details[key];
   try {
-    const details = await loadJson(`data/titles/${id}.json`);
-    state.details[id] = details;
+    const details = await loadJson(`data/titles/${key}.json`);
+    state.details[key] = details;
     return details;
   } catch {
-    return state.titles.find((item) => item.id === id) || {};
+    return state.titles.find((item) => Number(item.id) === key) || {};
   }
 }
 
 async function openModal(id) {
-  const item = state.titles.find((entry) => Number(entry.id) === Number(id));
+  const numericId = Number(id);
+  const item = state.titles.find((entry) => Number(entry.id) === numericId);
   if (!item) return;
+  state.activeModalId = numericId;
   els.modalBody.innerHTML = `<p class="meta">جاري تحميل التفاصيل…</p>`;
   els.modal.showModal();
-  const details = await loadTitleDetails(id);
+  const details = await loadTitleDetails(numericId);
+  if (state.activeModalId !== numericId) return;
   const seasons = details.seasons || item.seasons || [];
   const seasonsHtml = seasons.length
     ? seasons
@@ -281,7 +315,7 @@ async function openModal(id) {
                     <div class="episode">
                       <strong>${escapeHtml(episode.title_ar || ("الحلقة " + (episode.number ?? "")))}</strong>
                       <div class="meta">الموسم ${escapeHtml(season.season_number || "")} · حلقة ${escapeHtml(episode.number ?? "—")}${episode.duration ? " · " + escapeHtml(episode.duration) + " ث" : ""}</div>
-                      ${episode.url ? `<a href="${escapeHtml(episode.url)}" target="_blank" rel="noreferrer">مشاهدة على شاهد</a>` : ""}
+                      ${safeHttpUrl(episode.url) ? `<a href="${escapeHtml(safeHttpUrl(episode.url))}" target="_blank" rel="noreferrer">مشاهدة على شاهد</a>` : ""}
                     </div>`
                 )
                 .join("")}</div>`
@@ -291,9 +325,12 @@ async function openModal(id) {
         .join("")
     : `<p class="meta">${item.type === "MOVIE" ? "هذا عنوان فيلم بلا مواسم." : "لا توجد مواسم مفهرسة بعد."}</p>`;
 
+  const posterUrl = safeHttpUrl(item.poster);
+  const logoUrl = safeHttpUrl(item.logo_png || item.logo);
+  const backdropUrl = safeHttpUrl(item.backdrop);
   els.modalBody.innerHTML = `
     <div class="detail-hero">
-      ${item.poster ? `<img class="detail-poster" src="${escapeHtml(item.poster)}" alt="بوستر ${escapeHtml(titleOf(item))}" />` : `<div class="detail-poster"></div>`}
+      ${posterUrl ? `<img class="detail-poster" src="${escapeHtml(posterUrl)}" alt="بوستر ${escapeHtml(titleOf(item))}" />` : `<div class="detail-poster"></div>`}
       <div>
         <h2>${escapeHtml(titleOf(item))}</h2>
         <p class="meta">${escapeHtml(item.title_en || "")} ${item.year ? "· " + escapeHtml(item.year) : ""} · ${escapeHtml(TYPE_LABELS[item.type] || item.type)}</p>
@@ -307,14 +344,14 @@ async function openModal(id) {
           <div><strong>محتوى صريح</strong><div class="meta">${item.explicit_content ? "18+" : "لا"}</div></div>
         </div>
         <div class="asset-actions">
-          ${item.shahid_url ? `<a class="action-btn" href="${escapeHtml(item.shahid_url)}" target="_blank" rel="noreferrer">صفحة شاهد</a>` : ""}
-          ${item.tmdb_url ? `<a class="action-btn" href="${escapeHtml(item.tmdb_url)}" target="_blank" rel="noreferrer">TMDB</a>` : ""}
+          ${externalLink(item.shahid_url, "صفحة شاهد")}
+          ${externalLink(item.tmdb_url, "TMDB")}
         </div>
       </div>
     </div>
-    ${assetBlock("البوستر العمودي", item.poster, "")}
-    ${assetBlock("الشعار الشفاف", item.logo_png || item.logo, (item.logo_png || item.logo) ? `<div class="logo-row logo-row-lg"><img src="${escapeHtml(item.logo_png || item.logo)}" alt="" /></div>` : "")}
-    ${assetBlock("الخلفية الأفقية", item.backdrop, item.backdrop ? `<div class="backdrop-box"><img src="${escapeHtml(item.backdrop)}" alt="" /></div>` : "")}
+    ${assetBlock("البوستر العمودي", posterUrl, "")}
+    ${assetBlock("الشعار الشفاف", logoUrl, logoUrl ? `<div class="logo-row logo-row-lg"><img src="${escapeHtml(logoUrl)}" alt="" /></div>` : "")}
+    ${assetBlock("الخلفية الأفقية", backdropUrl, backdropUrl ? `<div class="backdrop-box"><img src="${escapeHtml(backdropUrl)}" alt="" /></div>` : "")}
     <div class="asset-block">
       <strong>المواسم والحلقات</strong>
       ${seasonsHtml}
@@ -331,11 +368,14 @@ function renderAll() {
 async function boot() {
   try {
     const [catalog, stats, recent] = await Promise.all([
-      loadJson("data/catalog.json"),
+      loadJson("data/catalog.json", "no-cache"),
       loadJson("data/stats.json"),
       loadJson("data/recent.json"),
     ]);
-    state.titles = catalog.titles || [];
+    state.titles = (catalog.titles || []).map((item) => {
+      item._search = catalogSearchText(item);
+      return item;
+    });
     state.stats = stats || {};
     state.updates = recent.items || recent.updates || [];
     state.recentIds = new Set(
@@ -375,7 +415,20 @@ els.modalBody.addEventListener("click", async (event) => {
   }
 });
 
-els.searchInput.addEventListener("input", resetVisibleAndRender);
+els.searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(resetVisibleAndRender, SEARCH_DEBOUNCE_MS);
+});
+
+els.modal.addEventListener("click", (event) => {
+  if (event.target === els.modal) {
+    els.modal.close();
+  }
+});
+
+els.modal.addEventListener("close", () => {
+  state.activeModalId = null;
+});
 [
   els.typeFilter,
   els.originalFilter,
