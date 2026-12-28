@@ -90,7 +90,7 @@ jobs:
             --json | tee /tmp/index-health/health.json
 
       - name: Commit meaningful catalog changes
-        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -135,7 +135,7 @@ jobs:
           exit 1
 
       - name: Publish SQLite release asset
-        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -244,6 +244,7 @@ jobs:
               reasons.append("Exported index validation failed. Data was not committed or published.")
               reasons.extend(validation.get("errors") or ["The validation gate failed."])
           if health_failed:
+              reasons.append("Catalog health check failed. Data was not committed or published.")
               reasons.extend(health.get("reasons") or ["The catalog health check failed."])
 
           # Smoke-only runs should not close a catalog health issue.
@@ -268,6 +269,17 @@ jobs:
                       f"Titles saved: {health.get('titles_saved')}",
                   ]
               )
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path and (validation_failed or health_failed):
+              summary_lines = ["## Index publishing skipped", ""]
+              if validation_failed:
+                  summary_lines.append("Validation failed. Data was not committed or published.")
+              if health_failed:
+                  summary_lines.append("Catalog health check failed. Data was not committed or published.")
+              summary_lines.append("")
+              with open(summary_path, "a", encoding="utf-8") as handle:
+                  handle.write("\n".join(summary_lines) + "\n")
+
           if reasons:
               body = "Index health alert\n\n" + "\n".join(f"- {reason}" for reason in reasons)
               body += "\n\n" + "\n".join(details)

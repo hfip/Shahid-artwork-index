@@ -48,3 +48,16 @@ def test_health_cli_reads_stats_files(tmp_path: Path, capsys):
     assert main(["--previous", str(previous), "--current", str(current), "--json"]) == 1
     payload = json.loads(capsys.readouterr().out)
     assert payload["healthy"] is False
+
+
+def test_health_cli_writes_skipped_publish_summary(tmp_path: Path, monkeypatch):
+    previous = tmp_path / "previous.json"
+    current = tmp_path / "current.json"
+    summary = tmp_path / "summary.md"
+    previous.write_text(json.dumps({"total_titles": 200}), encoding="utf-8")
+    current.write_text(json.dumps({"total_titles": 100}), encoding="utf-8")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert main(["--previous", str(previous), "--current", str(current), "--json"]) == 1
+    text = summary.read_text(encoding="utf-8")
+    assert "Catalog health check failed. Data was not committed or published." in text
+    assert "dropped from 200 to 100" in text

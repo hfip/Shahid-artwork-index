@@ -12,8 +12,10 @@ LABEL = "index-health"
 LABEL_COLOR = "B60205"
 LABEL_DESCRIPTION = "Daily index workflow or catalog health alert"
 WATCHDOG_MARKER = "<!-- shahid-index-watchdog -->"
+WATCHDOG_COMMENT_MARKER = "<!-- shahid-index-watchdog-comment -->"
 ISSUE_TITLE = "Index health alert"
 STALE_AFTER_HOURS = 48.0
+STALE_COMMENT_AFTER_HOURS = 24.0
 WORKFLOW_FILE = "update-index.yml"
 
 GhRunner = Callable[..., subprocess.CompletedProcess[str]]
@@ -58,6 +60,11 @@ def evaluate_run_freshness(
 
 def opened_by_watchdog(title: str | None = None, body: str | None = None) -> bool:
     return WATCHDOG_MARKER in f"{title or ''}\n{body or ''}"
+
+
+def is_watchdog_comment(body: str | None = None) -> bool:
+    text = body or ""
+    return WATCHDOG_MARKER in text or WATCHDOG_COMMENT_MARKER in text
 
 
 def format_hours(hours: float | None) -> str:
@@ -110,6 +117,8 @@ def stale_issue_body(
     ]
     if include_marker:
         lines.extend([WATCHDOG_MARKER, ""])
+    else:
+        lines.extend([WATCHDOG_COMMENT_MARKER, ""])
     lines.extend(
         [
             f"- {reason}",
@@ -170,7 +179,7 @@ def open_health_issue(runner: GhRunner = default_gh_runner) -> dict[str, Any] | 
         "--state",
         "open",
         "--json",
-        "number,title,body",
+        "number,title,body,createdAt",
         "--limit",
         "20",
     )
@@ -182,7 +191,54 @@ def open_health_issue(runner: GhRunner = default_gh_runner) -> dict[str, Any] | 
         "number": int(issue["number"]),
         "title": issue.get("title") or "",
         "body": issue.get("body") or "",
+        "created_at": issue.get("createdAt") or issue.get("created_at"),
     }
+
+
+def issue_view(issue_number: int, runner: GhRunner = default_gh_runner) -> dict[str, Any]:
+    viewed = _gh(runner, "issue", "view", str(issue_number), "--json", "comments,createdAt")
+    payload = json.loads(viewed.stdout or "{}")
+    return payload if isinstance(payload, dict) else {}
+
+
+def issue_comments(issue_number: int, runner: GhRunner = default_gh_runner) -> list[dict[str, Any]]:
+    comments = issue_view(issue_number, runner).get("comments")
+    return comments if isinstance(comments, list) else []
+
+
+def latest_watchdog_notice_at(
+    issue: Mapping[str, Any],
+    comments: Sequence[Mapping[str, Any]] | None,
+) -> str | None:
+    latest: str | None = None
+    latest_dt: datetime | None = None
+    for comment in comments or []:
+        if not is_watchdog_comment(str(comment.get("body") or "")):
+            continue
+        created = comment.get("createdAt") or comment.get("created_at")
+        if not created:
+            continue
+        parsed = parse_github_time(str(created))
+        if latest_dt is None or parsed > latest_dt:
+            latest = str(created)
+            latest_dt = parsed
+    if latest:
+        return latest
+    created_at = issue.get("created_at") or issue.get("createdAt")
+    return str(created_at) if created_at else None
+
+
+def should_comment_on_stale_issue(
+    issue: Mapping[str, Any],
+    comments: Sequence[Mapping[str, Any]] | None,
+    *,
+    now: datetime | None = None,
+    min_age_hours: float = STALE_COMMENT_AFTER_HOURS,
+) -> bool:
+    hours = hours_since(latest_watchdog_notice_at(issue, comments), now=now)
+    if hours is None:
+        return True
+    return hours >= float(min_age_hours)
 
 
 def list_successful_runs(runner: GhRunner = default_gh_runner) -> list[dict[str, Any]]:
@@ -208,6 +264,7 @@ def apply_watchdog_result(
     *,
     actions_url: str,
     runner: GhRunner = default_gh_runner,
+    now: datetime | None = None,
 ) -> str:
     """Open, comment, or close the index-health issue. Returns a status line."""
     ensure_label(runner)
@@ -217,6 +274,15 @@ def apply_watchdog_result(
         owned = bool(issue) and opened_by_watchdog(issue.get("title"), issue.get("body"))
         body = stale_issue_body(freshness, actions_url=actions_url, include_marker=not issue or owned)
         if issue:
+            viewed = issue_view(int(issue["number"]), runner)
+            if not issue.get("created_at"):
+                issue["created_at"] = viewed.get("createdAt") or viewed.get("created_at")
+            comments = viewed.get("comments") if isinstance(viewed.get("comments"), list) else []
+            if not should_comment_on_stale_issue(issue, comments, now=now):
+                return (
+                    f"Skipped stale comment on health issue #{issue['number']}; "
+                    f"last watchdog notice is newer than {int(STALE_COMMENT_AFTER_HOURS)} hours."
+                )
             _gh(runner, "issue", "comment", str(issue["number"]), "--body", body)
             return f"Commented on existing health issue #{issue['number']}."
         created = _gh(
@@ -278,7 +344,7 @@ def main(argv: list[str] | None = None, runner: GhRunner = default_gh_runner) ->
     args = build_parser().parse_args(argv)
     now = parse_github_time(args.now) if args.now else None
     updated_at = args.updated_at
-    if updated_at is None and not args.dry_run:
+    if updated_at is None:
         updated_at = latest_successful_updated_at(list_successful_runs(runner))
 
     freshness = evaluate_run_freshness(
@@ -312,7 +378,7 @@ def main(argv: list[str] | None = None, runner: GhRunner = default_gh_runner) ->
     if args.dry_run:
         return 1 if freshness["stale"] else 0
 
-    status = apply_watchdog_result(freshness, actions_url=actions_url, runner=runner)
+    status = apply_watchdog_result(freshness, actions_url=actions_url, runner=runner, now=now)
     print(status)
     return 1 if freshness["stale"] else 0
 

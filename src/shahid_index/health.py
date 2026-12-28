@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Mapping
@@ -73,6 +74,23 @@ def evaluate_index_health(
     }
 
 
+def write_step_summary(result: dict[str, Any]) -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    lines = ["## Index health", ""]
+    if result.get("healthy"):
+        lines.append("Catalog health check passed.")
+    else:
+        lines.append("Catalog health check failed. Data was not committed or published.")
+        lines.append("")
+        for reason in result.get("reasons") or []:
+            lines.append(f"- {reason}")
+    lines.append("")
+    with open(path, "a", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Check Shahid index catalog health.")
     parser.add_argument("--previous", required=True, help="Path to the previous stats.json")
@@ -94,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         load_stats_file(args.current),
         titles_saved=args.titles_saved,
     )
+    write_step_summary(result)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif result["healthy"]:
