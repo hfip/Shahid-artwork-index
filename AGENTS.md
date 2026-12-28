@@ -34,10 +34,11 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | `data/stats.json` | Counts, artwork coverage, TMDB status, and last update time. Pretty-printed JSON. |
 | `data/state.json` | Compact crawl queue, sitemap ids, per-id sitemap `lastmod`, unavailable ids, unavailable-id `last_attempt` cooldown, and content fingerprint. Compact JSON. Indexer-internal. |
 | `data/titles/<id>.json` | Full title record, including seasons and episodes. Compact JSON. Filename is the native numeric `id`. |
-| `data/shahid.sqlite.gz` | Gzipped SQLite database after `VACUUM`. |
+| `data/shahid.sqlite.gz` | Gzipped SQLite database after `VACUUM`. Generated locally and published as a GitHub Release asset. Gitignored; do not commit. |
 | `data/shahid.sqlite` | Uncompressed database generated locally. Gitignored; do not commit. |
 | `docs/` | Static GitHub Pages dashboard (`index.html`, `app.js`, `styles.css`). |
-| `docs/data/` | Pages mirror of `catalog.json`, `recent.json`, `stats.json`, `titles/<id>.json`, and `shahid.sqlite.gz`. Does **not** include `state.json` or uncompressed SQLite. |
+| `docs/feed.xml` | Generated Atom feed of new titles and episodes. |
+| `docs/data/` | Pages mirror of `catalog.json`, `recent.json`, `stats.json`, and `titles/<id>.json`. Does **not** include `state.json`, uncompressed SQLite, or `shahid.sqlite.gz`. |
 | `docs/llms.txt` | Copy of root `llms.txt` for the dashboard. |
 | `src/shahid_index/` | Indexer source. Change behavior here. |
 | `tests/` | Pytest suite and sitemap fixtures. |
@@ -53,8 +54,10 @@ Public URLs:
 - Dashboard: `https://hfip.github.io/Shahid-artwork-index/`
 - Pages data: `https://hfip.github.io/Shahid-artwork-index/data/<file>`
 - Raw canonical data: `https://raw.githubusercontent.com/hfip/Shahid-artwork-index/main/data/<file>`
+- SQLite release asset: `https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz`
+- Atom feed: `https://hfip.github.io/Shahid-artwork-index/feed.xml`
 
-`data/catalog.json`, `data/recent.json`, and `data/stats.json` currently match the copies under `docs/data/`. Prefer `data/` when working in a git checkout. Prefer `docs/data/` when consuming the published dashboard.
+`data/catalog.json`, `data/recent.json`, `data/stats.json`, and `data/titles/<id>.json` currently match the copies under `docs/data/`. That duplication exists so GitHub Pages can serve the dashboard without reading `data/` from the repository root. Prefer `data/` when working in a git checkout. Prefer `docs/data/` when consuming the published dashboard. Do not restructure that split unless asked.
 
 ## How to consume the dataset
 
@@ -64,9 +67,10 @@ Public URLs:
 | --- | --- |
 | Detect whether the catalog changed | `data/stats.json` (`last_updated`, `total_titles`, `episodes`) |
 | Daily or recent deltas | `data/recent.json` |
+| Subscribe to new titles and episodes | `docs/feed.xml` or `https://hfip.github.io/Shahid-artwork-index/feed.xml` |
 | Search, browse, filter, or build an index | `data/catalog.json` |
 | Seasons, episodes, descriptions, people, or full artwork | `data/titles/<id>.json` |
-| Bulk SQL analytics | `data/shahid.sqlite.gz` after `gunzip -k data/shahid.sqlite.gz` |
+| Bulk SQL analytics | Download `https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz`, then `gunzip -k shahid.sqlite.gz` |
 | Crawl progress or fingerprint | `data/state.json` (indexer only; not on GitHub Pages) |
 
 Do not load every `titles/<id>.json` file to answer a catalog search. Start with `catalog.json`, then fetch a title record on demand.
@@ -157,11 +161,14 @@ Removed episodes stay in the season list with `available: false`. Filter on `ava
 
 ### SQLite
 
-Decompress first. Keep the `.gz` file:
+Download the release asset, then decompress it. Keep the `.gz` file:
 
 ```bash
-gunzip -k data/shahid.sqlite.gz
+curl -L -o shahid.sqlite.gz https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz
+gunzip -k shahid.sqlite.gz
 ```
+
+Local indexer runs still write `data/shahid.sqlite.gz`. Do not commit that file.
 
 Schema source: `SCHEMA` in `src/shahid_index/store.py`. Boolean-like fields are integers `0` / `1`.
 
@@ -316,7 +323,7 @@ Modes:
 - `smoke`: sitemap index plus one `product/id?country=SA` request. Use this to detect geographic blocking.
 - `backfill`: continue discovery and indexing in bounded batches.
 - `daily`: after `discovery_complete: true`, collect new or changed items, retry sitemap ids that resolved to `0` unless they returned HTTP 400/404 within the last 7 days, reindex titles whose sitemap `lastmod` changed, fill episode/artwork gaps within `--max-titles` at most once every 7 days per title, and mark missing titles unavailable without deleting history. Default daily batch is 600 titles.
-- `export`: rebuild JSON, SQLite, and `llms.txt` from records already on disk.
+- `export`: rebuild JSON, SQLite, `llms.txt`, and `docs/feed.xml` from records already on disk.
 
 Environment:
 
@@ -327,11 +334,11 @@ Default politeness: `0.22` seconds between requests, batches of 30 ids, 6 worker
 
 ## Rules for agents modifying this repository
 
-1. **Do not hand-edit generated files** under `data/`, `docs/data/`, `llms.txt`, or `docs/llms.txt`. Change `src/shahid_index/` and regenerate with `--mode export` or a crawl mode.
+1. **Do not hand-edit generated files** under `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, or `docs/llms.txt`. Change `src/shahid_index/` and regenerate with `--mode export` or a crawl mode.
 2. **Keep runtime dependencies stdlib-only** on Python 3.12. Do not add third-party runtime packages.
 3. **Keep crawl traffic gentle.** Preserve retries, the default pause, and bounded `--max-titles` batches so GitHub Actions can finish.
-4. **Respect the CI commit guard.** `update-index.yml` stages `data/`, `docs/data/`, `llms.txt`, and `docs/llms.txt`, then skips the commit when `data/state.json` `fingerprint` is unchanged.
-5. **Do not commit** `data/shahid.sqlite`, `docs/data/shahid.sqlite`, `.env`, API keys, or image binaries.
+4. **Respect the CI commit guard.** `update-index.yml` stages `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt`, then skips the commit when `data/state.json` `fingerprint` is unchanged. The gzipped SQLite database is uploaded to the `data-latest` release instead of being committed.
+5. **Do not commit** `data/shahid.sqlite`, `data/shahid.sqlite.gz`, `docs/data/shahid.sqlite`, `docs/data/shahid.sqlite.gz`, `.env`, API keys, or image binaries.
 6. **Keep documentation in neutral English** (`README.md`, `AGENTS.md`, `llms.txt`) with the non-affiliation and metadata-only disclaimers.
 7. **Do not add playback, DRM, stream extraction, or image-mirroring code.**
 8. After code changes, run:

@@ -20,17 +20,27 @@ The dashboard works without a TMDB key. After the key is added, matching and TMD
 | `data/recent.json` | Recently added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, episode totals, artwork coverage, and last update time |
 | `data/state.json` | Compact crawl queue and content fingerprint so only real changes are saved |
-| `data/shahid.sqlite.gz` | Gzipped relational database after `VACUUM`: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches`. Decompress with `gunzip -k data/shahid.sqlite.gz` |
+| `data/shahid.sqlite.gz` | Gzipped relational database after `VACUUM`, generated locally and published as a release asset. Not committed. Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_matches` |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
+| `docs/feed.xml` | Atom feed of new titles and episodes |
 | `docs/` | Static dashboard published on GitHub Pages |
 | `llms.txt` | Schema notes and usage guidance for apps and language models |
 | `AGENTS.md` | Guide for AI coding agents, LLM tools, and developers working with assistants |
 
-The dashboard reads the lightweight catalog, stats, recent updates, per-title JSON, and `shahid.sqlite.gz` from `docs/data/`. The uncompressed SQLite file is generated locally and is not committed.
+The dashboard reads the lightweight catalog, stats, recent updates, and per-title JSON from `docs/data/`. Those JSON files are duplicated from `data/` so GitHub Pages can serve them. The gzipped SQLite database is published on the rolling [`data-latest` release](https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz) and is not committed. The uncompressed SQLite file is generated locally and is not committed.
+
+Download the feed at [https://hfip.github.io/Shahid-artwork-index/feed.xml](https://hfip.github.io/Shahid-artwork-index/feed.xml).
 
 ## SQLite schema
 
-Decompress first: `gunzip -k data/shahid.sqlite.gz`
+Download and decompress the release asset:
+
+```bash
+curl -L -o shahid.sqlite.gz https://github.com/hfip/Shahid-artwork-index/releases/download/data-latest/shahid.sqlite.gz
+gunzip -k shahid.sqlite.gz
+```
+
+Local runs still write `data/shahid.sqlite.gz`. Decompress that copy with `gunzip -k data/shahid.sqlite.gz`.
 
 ```sql
 SELECT title_ar, title_en, year, type, shahid_url
@@ -76,7 +86,7 @@ Modes:
 - `smoke`: checks `sitemap.xml` and a `product/id?country=SA` request
 - `backfill`: continues indexing in limited batches so GitHub Actions does not time out. `--max-titles 0` processes the full catalog
 - `daily`: after discovery is complete, detects newly added titles, seasons, and episodes, retries unresolved sitemap ids, refreshes titles whose sitemap `lastmod` changed, fills episode and artwork gaps within the run budget at most once every 7 days per title, and marks removed items unavailable without deleting history. Product ids that return HTTP 400 or 404 are recorded as unavailable and retried only after about 7 days
-- `export`: regenerates JSON, SQLite, and `llms.txt` from the current records
+- `export`: regenerates JSON, SQLite, `llms.txt`, and `docs/feed.xml` from the current records
 
 Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--tmdb`, `--no-tmdb`, `--workers`, and `--time-budget-minutes`. Matching turns on automatically when `TMDB_API_KEY` is set, unless `--no-tmdb` is passed.
 
@@ -117,7 +127,7 @@ The dashboard is static and does not need a build step on visit.
 
 ## GitHub Actions
 
-- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, and `llms.txt` only when content actually changes.
+- `update-index.yml`: daily run at `00:30 Asia/Riyadh` (`21:30 UTC`, cron `30 21 * * *`) and manual runs with `mode` and `max_titles`. It starts with a quick sitemap check and a `product/id?country=SA` request so geographic blocking is visible. After `discovery_complete: true`, daily mode is enough to collect new items only. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow passes `secrets.TMDB_API_KEY` when present and pushes `data/`, `docs/data/`, `docs/feed.xml`, and `llms.txt` only when content actually changes. After a successful indexer run it uploads `shahid.sqlite.gz` to the rolling `data-latest` GitHub Release. If the workflow fails, or a health check finds that total titles fell by more than 5% or the run saved 0 titles after a catalog already existed, it opens or comments on an `index-health` issue. The next healthy run comments on that issue and closes it.
 - `ci.yml`: runs `pytest` on pushes and pull requests.
 
 ## Tests
@@ -126,7 +136,7 @@ The dashboard is static and does not need a build step on visit.
 pytest -q
 ```
 
-The tests cover sitemap parsing, artwork URL normalization, reconciliation of identifiers removed from batches, SQLite / JSON / `llms.txt` generation, and incremental state diffs.
+The tests cover sitemap parsing, artwork URL normalization, reconciliation of identifiers removed from batches, SQLite / JSON / `llms.txt` / Atom feed generation, catalog health checks, and incremental state diffs.
 
 ## Use in media apps
 

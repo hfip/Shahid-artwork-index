@@ -14,3 +14,6 @@ dist/
 build/
 data/shahid.sqlite
 docs/data/shahid.sqlite
+data/shahid.sqlite.gz
+docs/data/shahid.sqlite.gz
+*.sqlite.gz

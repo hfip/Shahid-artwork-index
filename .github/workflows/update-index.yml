@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: update-index
@@ -45,10 +46,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
 
+      - name: Snapshot previous stats
+        run: |
+          mkdir -p /tmp/index-health
+          if [ -f data/stats.json ]; then
+            cp data/stats.json /tmp/index-health/previous-stats.json
+          else
+            echo '{}' > /tmp/index-health/previous-stats.json
+          fi
+
       - name: Smoke check Shahid reachability
         run: python -m shahid_index --mode smoke
 
       - name: Run indexer
+        id: indexer
         if: ${{ github.event.inputs.mode != 'smoke' }}
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -56,12 +67,22 @@ jobs:
           MAX_TITLES: ${{ github.event.inputs.max_titles || '600' }}
         run: python -m shahid_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 6 --time-budget-minutes 75
 
+      - name: Check index health
+        id: health
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          python -m shahid_index.health \
+            --previous /tmp/index-health/previous-stats.json \
+            --current data/stats.json \
+            --json | tee /tmp/index-health/health.json
+
       - name: Commit meaningful catalog changes
-        if: ${{ github.event.inputs.mode != 'smoke' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data llms.txt docs/llms.txt
+          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
           if git diff --cached --quiet; then
             echo "No file changes."
             exit 0
@@ -100,3 +121,155 @@ jobs:
           done
           echo "Unable to push catalog update after retries."
           exit 1
+
+      - name: Publish SQLite release asset
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/shahid.sqlite.gz ]; then
+            echo "Missing data/shahid.sqlite.gz"
+            exit 1
+          fi
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest \
+              --title "Latest index data" \
+              --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
+              --latest=false
+          fi
+          gh release upload data-latest data/shahid.sqlite.gz --clobber
+
+      - name: Report index health
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          INDEXER_OUTCOME: ${{ steps.indexer.outcome }}
+          HEALTH_OUTCOME: ${{ steps.health.outcome }}
+          JOB_STATUS: ${{ job.status }}
+          MODE: ${{ github.event.inputs.mode || 'daily' }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          LABEL = "index-health"
+          run_url = os.environ["RUN_URL"]
+          mode = os.environ.get("MODE") or "daily"
+          job_status = os.environ.get("JOB_STATUS") or ""
+          indexer_outcome = os.environ.get("INDEXER_OUTCOME") or ""
+          health_outcome = os.environ.get("HEALTH_OUTCOME") or ""
+
+          def gh(*args: str) -> subprocess.CompletedProcess[str]:
+              return subprocess.run(["gh", *args], check=True, text=True, capture_output=True)
+
+          def ensure_label() -> None:
+              listed = subprocess.run(
+                  ["gh", "label", "list", "--json", "name", "--limit", "100"],
+                  check=True,
+                  text=True,
+                  capture_output=True,
+              )
+              names = {item.get("name") for item in json.loads(listed.stdout or "[]")}
+              if LABEL not in names:
+                  subprocess.run(
+                      [
+                          "gh",
+                          "label",
+                          "create",
+                          LABEL,
+                          "--color",
+                          "B60205",
+                          "--description",
+                          "Daily index workflow or catalog health alert",
+                      ],
+                      check=True,
+                  )
+
+          def open_issue_number() -> int | None:
+              listed = gh(
+                  "issue",
+                  "list",
+                  "--label",
+                  LABEL,
+                  "--state",
+                  "open",
+                  "--json",
+                  "number",
+                  "--limit",
+                  "20",
+              )
+              issues = json.loads(listed.stdout or "[]")
+              return int(issues[0]["number"]) if issues else None
+
+          health = {}
+          health_path = Path("/tmp/index-health/health.json")
+          if health_path.exists():
+              try:
+                  health = json.loads(health_path.read_text(encoding="utf-8"))
+              except json.JSONDecodeError:
+                  health = {}
+
+          reasons: list[str] = []
+          workflow_failed = job_status == "failure" or indexer_outcome == "failure"
+          health_failed = health_outcome == "failure" or health.get("healthy") is False
+          if workflow_failed:
+              reasons.append("The daily update workflow failed.")
+          if health_failed:
+              reasons.extend(health.get("reasons") or ["The catalog health check failed."])
+
+          # Smoke-only runs should not close a catalog health issue.
+          smoke_only = mode == "smoke"
+          healthy = (not reasons) and (smoke_only or health.get("healthy") is True or health_outcome == "success")
+          if smoke_only and not workflow_failed:
+              print("Smoke run finished; leaving any open health issue unchanged.")
+              raise SystemExit(0)
+
+          ensure_label()
+          issue_number = open_issue_number()
+          details = [
+              f"Run: {run_url}",
+              f"Mode: `{mode}`",
+              f"Job status: `{job_status}`",
+          ]
+          if health:
+              details.extend(
+                  [
+                      f"Previous titles: {health.get('previous_total_titles')}",
+                      f"Current titles: {health.get('current_total_titles')}",
+                      f"Titles saved: {health.get('titles_saved')}",
+                  ]
+              )
+          if reasons:
+              body = "Index health alert\n\n" + "\n".join(f"- {reason}" for reason in reasons)
+              body += "\n\n" + "\n".join(details)
+              if issue_number:
+                  gh("issue", "comment", str(issue_number), "--body", body)
+                  print(f"Commented on existing health issue #{issue_number}.")
+              else:
+                  created = gh(
+                      "issue",
+                      "create",
+                      "--title",
+                      "Index health alert",
+                      "--label",
+                      LABEL,
+                      "--body",
+                      body,
+                  )
+                  print(created.stdout.strip() or "Opened a new health issue.")
+              raise SystemExit(1)
+
+          if healthy and issue_number:
+              close_body = (
+                  "The latest index run looks healthy. Closing this alert.\n\n"
+                  + "\n".join(details)
+              )
+              gh("issue", "comment", str(issue_number), "--body", close_body)
+              gh("issue", "close", str(issue_number))
+              print(f"Closed health issue #{issue_number}.")
+          else:
+              print("Index health check passed.")
+          PY
