@@ -134,3 +134,5 @@ def test_llms_txt_documents_schema_without_tmdb_key():
     assert "available = 1" in text
     assert "releases/download/data-latest/shahid.sqlite.gz" in text
     assert "docs/feed.xml" in text
+    assert "schema/catalog.schema.json" in text
+    assert "--mode validate" in text

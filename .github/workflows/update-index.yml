@@ -67,6 +67,18 @@ jobs:
           MAX_TITLES: ${{ github.event.inputs.max_titles || '600' }}
         run: python -m shahid_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 6 --time-budget-minutes 75
 
+      - name: Validate exported index
+        id: validate
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
+        run: |
+          mkdir -p /tmp/index-health
+          set +e
+          python -m shahid_index --mode validate --json > /tmp/index-health/validate.json
+          status=$?
+          set -e
+          cat /tmp/index-health/validate.json
+          exit $status
+
       - name: Check index health
         id: health
         if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
@@ -78,7 +90,7 @@ jobs:
             --json | tee /tmp/index-health/health.json
 
       - name: Commit meaningful catalog changes
-        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -123,7 +135,7 @@ jobs:
           exit 1
 
       - name: Publish SQLite release asset
-        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -146,6 +158,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           INDEXER_OUTCOME: ${{ steps.indexer.outcome }}
           HEALTH_OUTCOME: ${{ steps.health.outcome }}
+          VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
           JOB_STATUS: ${{ job.status }}
           MODE: ${{ github.event.inputs.mode || 'daily' }}
         run: |
@@ -161,6 +174,7 @@ jobs:
           job_status = os.environ.get("JOB_STATUS") or ""
           indexer_outcome = os.environ.get("INDEXER_OUTCOME") or ""
           health_outcome = os.environ.get("HEALTH_OUTCOME") or ""
+          validate_outcome = os.environ.get("VALIDATE_OUTCOME") or ""
 
           def gh(*args: str) -> subprocess.CompletedProcess[str]:
               return subprocess.run(["gh", *args], check=True, text=True, capture_output=True)
@@ -212,11 +226,23 @@ jobs:
               except json.JSONDecodeError:
                   health = {}
 
+          validation = {}
+          validation_path = Path("/tmp/index-health/validate.json")
+          if validation_path.exists():
+              try:
+                  validation = json.loads(validation_path.read_text(encoding="utf-8"))
+              except json.JSONDecodeError:
+                  validation = {}
+
           reasons: list[str] = []
           workflow_failed = job_status == "failure" or indexer_outcome == "failure"
           health_failed = health_outcome == "failure" or health.get("healthy") is False
+          validation_failed = validate_outcome == "failure" or validation.get("ok") is False
           if workflow_failed:
               reasons.append("The daily update workflow failed.")
+          if validation_failed:
+              reasons.append("Exported index validation failed. Data was not committed or published.")
+              reasons.extend(validation.get("errors") or ["The validation gate failed."])
           if health_failed:
               reasons.extend(health.get("reasons") or ["The catalog health check failed."])
 

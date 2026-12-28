@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hfip.github.io/Shahid-artwork-index/schema/catalog.schema.json",
+  "title": "Shahid artwork index catalog",
+  "description": "Lightweight title index published as data/catalog.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated_at", "count", "titles"],
+  "properties": {
+    "generated_at": { "$ref": "#/$defs/indexerDateTime" },
+    "count": { "type": "integer", "minimum": 0 },
+    "titles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/catalogTitle" }
+    }
+  },
+  "$defs": {
+    "httpUrl": {
+      "type": "string",
+      "pattern": "^https?://.+"
+    },
+    "nullableHttpUrl": {
+      "anyOf": [{ "$ref": "#/$defs/httpUrl" }, { "type": "null" }]
+    },
+    "indexerDateTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})$"
+    },
+    "catalogTitle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "type_ar",
+        "title_ar",
+        "title_en",
+        "year",
+        "genres",
+        "dialect",
+        "shahid_original",
+        "explicit_content",
+        "available",
+        "poster",
+        "logo",
+        "logo_png",
+        "backdrop",
+        "has_poster",
+        "has_logo",
+        "has_backdrop",
+        "artwork_complete",
+        "season_count",
+        "episode_count",
+        "duration",
+        "shahid_url",
+        "tmdb_id",
+        "tmdb_matched",
+        "tmdb_url",
+        "first_seen",
+        "recent"
+      ],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "type": { "type": "string", "enum": ["MOVIE", "SERIES", "PROGRAM"] },
+        "type_ar": { "type": "string", "enum": ["فيلم", "مسلسل", "برنامج"] },
+        "title_ar": { "type": "string" },
+        "title_en": { "type": ["string", "null"] },
+        "year": { "type": ["integer", "null"] },
+        "genres": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "dialect": { "type": ["string", "null"] },
+        "shahid_original": { "type": "boolean" },
+        "explicit_content": { "type": "boolean" },
+        "available": { "type": "boolean" },
+        "poster": { "$ref": "#/$defs/nullableHttpUrl" },
+        "logo": { "$ref": "#/$defs/nullableHttpUrl" },
+        "logo_png": { "$ref": "#/$defs/nullableHttpUrl" },
+        "backdrop": { "$ref": "#/$defs/nullableHttpUrl" },
+        "has_poster": { "type": "boolean" },
+        "has_logo": { "type": "boolean" },
+        "has_backdrop": { "type": "boolean" },
+        "artwork_complete": { "type": "boolean" },
+        "season_count": { "type": "integer", "minimum": 0 },
+        "episode_count": { "type": "integer", "minimum": 0 },
+        "duration": { "type": ["integer", "null"], "minimum": 0 },
+        "shahid_url": { "$ref": "#/$defs/httpUrl" },
+        "tmdb_id": { "type": ["integer", "null"], "minimum": 1 },
+        "tmdb_matched": { "type": "boolean" },
+        "tmdb_url": { "$ref": "#/$defs/nullableHttpUrl" },
+        "first_seen": {
+          "anyOf": [{ "$ref": "#/$defs/indexerDateTime" }, { "type": "null" }]
+        },
+        "recent": { "type": "boolean" }
+      }
+    }
+  }
+}

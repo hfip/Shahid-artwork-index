@@ -390,8 +390,20 @@ Canonical generated JSON lives in `data/`. GitHub Pages reads a mirror from `doc
 | `{SQLITE_RELEASE_URL}` | Gzipped normalized SQLite database |
 | `docs/feed.xml` | Atom feed of new titles and episodes |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
+| `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, and title records |
 
 Current snapshot: {stats.get("total_titles", 0)} titles, {stats.get("episodes", 0)} episodes, last updated {stats.get("last_updated") or "n/a"}.
+
+## JSON Schema
+
+Consumers can validate downloaded files against the published schemas:
+
+- Catalog: https://hfip.github.io/Shahid-artwork-index/schema/catalog.schema.json
+- Stats: https://hfip.github.io/Shahid-artwork-index/schema/stats.schema.json
+- Recent updates: https://hfip.github.io/Shahid-artwork-index/schema/recent.schema.json
+- Title records: https://hfip.github.io/Shahid-artwork-index/schema/title.schema.json
+
+The indexer validates exported JSON with `python -m shahid_index --mode validate` before a daily run commits data.
 
 ## catalog.json schema
 
@@ -467,6 +479,7 @@ Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`, `tmdb_ma
 python -m shahid_index --mode smoke
 python -m shahid_index --mode backfill --max-titles 40 --with-episodes
 python -m shahid_index --mode daily
+python -m shahid_index --mode validate
 ```
 
 Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the metadata index still works fully.
@@ -554,5 +567,15 @@ def export_outputs(
         if dest.exists() and dest.read_bytes() == path.read_bytes():
             continue
         shutil.copy2(path, dest)
+
+    schema_dir = root / "schema"
+    docs_schema_dir = root / "docs" / "schema"
+    if schema_dir.exists():
+        docs_schema_dir.mkdir(parents=True, exist_ok=True)
+        for path in schema_dir.glob("*.schema.json"):
+            dest = docs_schema_dir / path.name
+            if dest.exists() and dest.read_bytes() == path.read_bytes():
+                continue
+            shutil.copy2(path, dest)
 
     return {"stats": stats, "fingerprint": fingerprint, "generated_at": generated_at}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hfip.github.io/Shahid-artwork-index/schema/stats.schema.json",
+  "title": "Shahid artwork index stats",
+  "description": "Catalog counts and artwork coverage published as data/stats.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "last_updated",
+    "total_titles",
+    "available_titles",
+    "unavailable_titles",
+    "movies",
+    "series",
+    "programs",
+    "episodes",
+    "shahid_originals",
+    "poster_coverage",
+    "logo_coverage",
+    "backdrop_coverage",
+    "poster_coverage_pct",
+    "logo_coverage_pct",
+    "backdrop_coverage_pct",
+    "tmdb_enabled",
+    "tmdb_matched"
+  ],
+  "properties": {
+    "generated_at": { "$ref": "#/$defs/indexerDateTime" },
+    "last_updated": { "$ref": "#/$defs/indexerDateTime" },
+    "total_titles": { "type": "integer", "minimum": 0 },
+    "available_titles": { "type": "integer", "minimum": 0 },
+    "unavailable_titles": { "type": "integer", "minimum": 0 },
+    "movies": { "type": "integer", "minimum": 0 },
+    "series": { "type": "integer", "minimum": 0 },
+    "programs": { "type": "integer", "minimum": 0 },
+    "episodes": { "type": "integer", "minimum": 0 },
+    "shahid_originals": { "type": "integer", "minimum": 0 },
+    "poster_coverage": { "type": "integer", "minimum": 0 },
+    "logo_coverage": { "type": "integer", "minimum": 0 },
+    "backdrop_coverage": { "type": "integer", "minimum": 0 },
+    "poster_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "logo_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "backdrop_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "tmdb_enabled": { "type": "boolean" },
+    "tmdb_matched": { "type": "integer", "minimum": 0 }
+  },
+  "$defs": {
+    "indexerDateTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})$"
+    }
+  }
+}

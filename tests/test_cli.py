@@ -22,6 +22,8 @@ def test_cli_modes_and_flags():
     assert args.workers == 6
     args = parser.parse_args(["--mode", "daily", "--time-budget-minutes", "75"])
     assert args.time_budget_minutes == 75
+    args = parser.parse_args(["--mode", "validate"])
+    assert args.mode == "validate"
 
 
 def test_tmdb_toggle_requires_key_and_honors_no_tmdb(monkeypatch, tmp_path):

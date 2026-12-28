@@ -15,7 +15,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--mode",
-        choices=("smoke", "backfill", "daily", "export"),
+        choices=("smoke", "backfill", "daily", "export", "validate"),
         default="backfill",
         help="وضع التشغيل",
     )
@@ -66,6 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.mode == "validate":
+        from shahid_index.validate import main as validate_main
+
+        validate_argv = ["--json"] if args.json else []
+        return validate_main(validate_argv)
+
     settings = load_settings(
         mode=args.mode,
         max_titles=args.max_titles,
