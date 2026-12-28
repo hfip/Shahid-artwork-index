@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from shahid_index.config import GAP_RETRY_DAYS
+from shahid_index.config import GAP_RETRY_DAYS, UNAVAILABLE_RETRY_DAYS
 
 
 def utc_now() -> str:
@@ -33,6 +33,7 @@ def empty_state() -> dict[str, Any]:
         "recent": [],
         "sitemap_lastmod": {},
         "gap_attempts": {},
+        "unavailable_attempts": {},
     }
 
 
@@ -73,6 +74,7 @@ def load_state(path: Path) -> dict[str, Any]:
         "unavailable_reasons",
         "sitemap_lastmod",
         "gap_attempts",
+        "unavailable_attempts",
     ):
         if not isinstance(state.get(key), dict):
             state[key] = {}
@@ -122,6 +124,9 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
     compacted["unavailable_ids"] = sorted({int(x) for x in state.get("unavailable_ids") or []})
     compacted["gap_attempts"] = {
         str(k): str(v) for k, v in (state.get("gap_attempts") or {}).items() if v
+    }
+    compacted["unavailable_attempts"] = {
+        str(k): str(v) for k, v in (state.get("unavailable_attempts") or {}).items() if v
     }
     return compacted
 
@@ -245,11 +250,48 @@ def push_recent(state: dict[str, Any], event: dict[str, Any], limit: int = 250) 
     state["recent"] = recent[:limit]
 
 
-def retry_unresolved_ids(state: dict[str, Any], current_ids: set[int] | None = None) -> list[int]:
-    """Re-queue sitemap ids that previously resolved to 0."""
+def unavailable_retry_due(
+    state: dict[str, Any],
+    product_id: int,
+    *,
+    now: str | None = None,
+    days: int = UNAVAILABLE_RETRY_DAYS,
+) -> bool:
+    last = (state.get("unavailable_attempts") or {}).get(str(product_id))
+    previous = parse_utc(last if isinstance(last, str) else None)
+    if previous is None:
+        return True
+    current = parse_utc(now) or datetime.now(timezone.utc)
+    return current - previous >= timedelta(days=days)
+
+
+def mark_product_unavailable(
+    state: dict[str, Any], product_id: int, when: str | None = None
+) -> None:
+    attempts = state.setdefault("unavailable_attempts", {})
+    attempts[str(int(product_id))] = when or utc_now()
+    resolved = state.setdefault("resolved_ids", {})
+    resolved[str(int(product_id))] = 0
+
+
+def clear_product_unavailable(state: dict[str, Any], product_id: int) -> None:
+    attempts = state.get("unavailable_attempts")
+    if isinstance(attempts, dict):
+        attempts.pop(str(int(product_id)), None)
+
+
+def retry_unresolved_ids(
+    state: dict[str, Any],
+    current_ids: set[int] | None = None,
+    *,
+    now: str | None = None,
+    retry_days: int = UNAVAILABLE_RETRY_DAYS,
+) -> list[int]:
+    """Re-queue sitemap ids that previously resolved to 0, honoring unavailability cooldown."""
     pending = [int(x) for x in state.get("pending_resolve_ids") or []]
     pending_set = set(pending)
     retried: list[int] = []
+    stamp = now or utc_now()
     for key, info in (state.get("resolved_ids") or {}).items():
         if resolved_title_id(info):
             continue
@@ -258,6 +300,8 @@ def retry_unresolved_ids(state: dict[str, Any], current_ids: set[int] | None = N
         except (TypeError, ValueError):
             continue
         if current_ids is not None and pid not in current_ids:
+            continue
+        if not unavailable_retry_due(state, pid, now=stamp, days=retry_days):
             continue
         if pid not in pending_set:
             pending.append(pid)
@@ -303,6 +347,18 @@ def apply_sitemap_diff(
     state["sitemap_episode_ids"] = sorted(set(int(x) for x in episode_ids))
     state["sitemap_clip_ids"] = sorted(set(int(x) for x in clip_ids))
     retried = retry_unresolved_ids(state, current_all) if retry_unresolved else []
+    pending = [int(x) for x in state.get("pending_resolve_ids") or []]
+    kept_pending: list[int] = []
+    for pid in pending:
+        if unavailable_retry_due(state, pid):
+            kept_pending.append(pid)
+        else:
+            mark_product_unavailable(
+                state,
+                pid,
+                (state.get("unavailable_attempts") or {}).get(str(pid)),
+            )
+    state["pending_resolve_ids"] = kept_pending
     pending = [int(x) for x in state.get("pending_resolve_ids") or []]
     if pending:
         state["discovery_complete"] = False

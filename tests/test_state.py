@@ -11,7 +11,9 @@ from shahid_index.state import (
     empty_state,
     load_state,
     resolved_title_id,
+    mark_product_unavailable,
     retry_unresolved_ids,
+    unavailable_retry_due,
 )
 
 
@@ -175,6 +177,22 @@ def test_daily_retries_ids_resolved_to_zero():
         retry_unresolved=True,
     )
     assert 234985 in diff["retried_unresolved"]
+    assert 234985 in state["pending_resolve_ids"]
+
+
+def test_unavailable_ids_wait_for_seven_day_cooldown():
+    state = empty_state()
+    apply_sitemap_diff(state, movie_ids=[234985, 10], episode_ids=[], clip_ids=[])
+    state["resolved_ids"] = {"234985": 0, "10": 10}
+    state["pending_resolve_ids"] = []
+    state["discovery_complete"] = True
+    mark_product_unavailable(state, 234985, "2026-12-01T00:00:00Z")
+    assert unavailable_retry_due(state, 234985, now="2026-12-05T00:00:00Z") is False
+    retried = retry_unresolved_ids(state, {234985, 10}, now="2026-12-05T00:00:00Z")
+    assert retried == []
+    assert 234985 not in state["pending_resolve_ids"]
+    later = retry_unresolved_ids(state, {234985, 10}, now="2026-12-08T00:00:00Z")
+    assert later == [234985]
     assert 234985 in state["pending_resolve_ids"]
 
 

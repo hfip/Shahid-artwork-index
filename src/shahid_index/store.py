@@ -384,7 +384,7 @@ Canonical generated files live in `data/`. GitHub Pages reads a lighter mirror f
 | `data/catalog.json` | Lightweight title index for search and filters |
 | `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
-| `data/state.json` | Compact crawl queue, sitemap ids, and content fingerprint |
+| `data/state.json` | Compact crawl queue, sitemap ids, unavailable-id cooldown, and content fingerprint |
 | `data/shahid.sqlite.gz` | Gzipped normalized SQLite database |
 | `docs/data/shahid.sqlite.gz` | Gzipped SQLite copy for GitHub Pages |
 | `data/titles/<id>.json` | Full title record with seasons and episodes |

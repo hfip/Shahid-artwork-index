@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.client
 import json
 import threading
 import time
@@ -8,7 +9,13 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-from shahid_index.config import USER_AGENT
+from shahid_index.config import (
+    DEFAULT_CONNECT_TIMEOUT,
+    DEFAULT_HTTP_RETRIES,
+    DEFAULT_READ_TIMEOUT,
+    MAX_ATTEMPTS_PER_URL,
+    USER_AGENT,
+)
 
 
 class HttpError(RuntimeError):
@@ -17,25 +24,86 @@ class HttpError(RuntimeError):
         self.url = url
         self.status = status
 
+    @property
+    def retryable(self) -> bool:
+        if self.status == 0:
+            return True
+        if self.status == 429 or self.status >= 500:
+            return True
+        return False
+
+    @property
+    def permanent_client_error(self) -> bool:
+        return 400 <= self.status < 500 and self.status != 429
+
+
+def _timed_connection(base: type, connect_timeout: float, read_timeout: float) -> type:
+    class TimedConnection(base):  # type: ignore[valid-type,misc]
+        def connect(self) -> None:
+            self.timeout = connect_timeout
+            super().connect()
+            if self.sock is not None:
+                self.sock.settimeout(read_timeout)
+
+    TimedConnection.__name__ = f"Timed{base.__name__}"
+    return TimedConnection
+
+
+def build_timeout_opener(
+    connect_timeout: float = DEFAULT_CONNECT_TIMEOUT,
+    read_timeout: float = DEFAULT_READ_TIMEOUT,
+):
+    """Return an opener that applies separate connect and read socket timeouts."""
+
+    class TimedHTTPHandler(urllib.request.HTTPHandler):
+        def http_open(self, req):  # noqa: ANN001
+            return self.do_open(
+                _timed_connection(http.client.HTTPConnection, connect_timeout, read_timeout),
+                req,
+            )
+
+    class TimedHTTPSHandler(urllib.request.HTTPSHandler):
+        def https_open(self, req):  # noqa: ANN001
+            return self.do_open(
+                _timed_connection(http.client.HTTPSConnection, connect_timeout, read_timeout),
+                req,
+            )
+
+    opener = urllib.request.build_opener(TimedHTTPHandler, TimedHTTPSHandler)
+    hard_timeout = max(connect_timeout, 0) + max(read_timeout, 0)
+
+    def open_url(request, timeout=None):  # noqa: ANN001
+        return opener.open(request, timeout=hard_timeout if timeout is None else timeout)
+
+    return open_url
+
 
 class HttpClient:
-    """عميل HTTP قياسي مع إعادة المحاولة وحدّ معدل لطيف."""
+    """Stdlib HTTP client with retries, polite rate limiting, and hard timeouts."""
 
     def __init__(
         self,
-        timeout: float = 30.0,
-        max_retries: int = 5,
+        timeout: float | None = None,
+        max_retries: int = DEFAULT_HTTP_RETRIES,
         pause: float = 0.22,
         opener: Any | None = None,
         sleeper=time.sleep,
+        connect_timeout: float = DEFAULT_CONNECT_TIMEOUT,
+        read_timeout: float = DEFAULT_READ_TIMEOUT,
+        max_attempts_per_url: int = MAX_ATTEMPTS_PER_URL,
     ):
-        self.timeout = timeout
-        self.max_retries = max_retries
+        self.connect_timeout = float(connect_timeout)
+        self.read_timeout = float(timeout if timeout is not None else read_timeout)
+        self.timeout = self.connect_timeout + self.read_timeout
+        self.max_retries = max(1, int(max_retries))
+        self.max_attempts_per_url = max(1, int(max_attempts_per_url))
         self.pause = pause
-        self.opener = opener or urllib.request.urlopen
+        self.opener = opener or build_timeout_opener(self.connect_timeout, self.read_timeout)
         self.sleeper = sleeper
         self._last_request_at = 0.0
         self._throttle_lock = threading.Lock()
+        self._url_attempts: dict[str, int] = {}
+        self._url_lock = threading.Lock()
 
     def get_json(self, url: str, headers: dict[str, str] | None = None) -> Any:
         return self._request(url, headers=headers, parse_json=True)
@@ -65,8 +133,13 @@ class HttpClient:
             merged.update(headers)
 
         last_error: Exception | None = None
-        for attempt in range(self.max_retries):
+        attempts = min(self.max_retries, self._remaining_url_attempts(url))
+        if attempts <= 0:
+            raise HttpError(url, 0, "exhausted retries: per-URL attempt cap reached")
+
+        for attempt in range(attempts):
             self._throttle()
+            self._count_url_attempt(url)
             request = urllib.request.Request(url, headers=merged)
             try:
                 with self.opener(request, timeout=self.timeout) as response:
@@ -76,6 +149,7 @@ class HttpClient:
                     }
                     body = response.read()
                     if status == 429:
+                        last_error = HttpError(url, 429, "rate limited")
                         self._sleep_retry(raw_headers, attempt)
                         continue
                     if status >= 400:
@@ -102,6 +176,8 @@ class HttpClient:
                 raise HttpError(
                     url, exc.code, body[:200].decode("utf-8", "replace") or str(exc.reason)
                 ) from exc
+            except HttpError:
+                raise
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 last_error = exc
                 self.sleeper(min(2**attempt, 16))
@@ -112,6 +188,15 @@ class HttpClient:
         if not text:
             return {}
         return json.loads(text)
+
+    def _remaining_url_attempts(self, url: str) -> int:
+        with self._url_lock:
+            used = self._url_attempts.get(url, 0)
+        return self.max_attempts_per_url - used
+
+    def _count_url_attempt(self, url: str) -> None:
+        with self._url_lock:
+            self._url_attempts[url] = self._url_attempts.get(url, 0) + 1
 
     def _throttle(self) -> None:
         wait = 0.0

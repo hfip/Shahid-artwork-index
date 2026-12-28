@@ -24,17 +24,17 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-shahid-artwork-index
+  group: update-index
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
@@ -54,7 +54,7 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           MODE: ${{ github.event.inputs.mode || 'daily' }}
           MAX_TITLES: ${{ github.event.inputs.max_titles || '600' }}
-        run: python -m shahid_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 6
+        run: python -m shahid_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 6 --time-budget-minutes 75
 
       - name: Commit meaningful catalog changes
         if: ${{ github.event.inputs.mode != 'smoke' }}
@@ -90,4 +90,13 @@ jobs:
             exit 0
           fi
           git commit -m "Update Shahid artwork index"
-          git push
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            echo "Push attempt ${attempt} failed; retrying after rebase."
+            sleep $((attempt * 5))
+          done
+          echo "Unable to push catalog update after retries."
+          exit 1

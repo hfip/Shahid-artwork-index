@@ -1,6 +1,14 @@
+import json
+from urllib.parse import parse_qs, urlparse
+
 from shahid_index.api import ShahidAPI, episode_playlist_candidates, episode_playlist_id, parent_from_product
 from shahid_index.http_client import HttpError
 from shahid_index.metadata import fetch_show
+
+
+def _request_payload(url: str) -> dict:
+    query = parse_qs(urlparse(url).query)
+    return json.loads(query["request"][0])
 
 
 class FakeClient:
@@ -56,6 +64,74 @@ def test_batch_resolve_retries_dropped_ids_individually():
     parent = parent_from_product(found[959536])
     assert parent["id"] == 955713
     assert parent["type"] == "SERIES"
+
+
+class Batch400Client:
+    def __init__(self, bad_ids):
+        self.bad_ids = set(int(x) for x in bad_ids)
+        self.calls = []
+
+    def get_json(self, url, headers=None):
+        self.calls.append(url)
+        payload = _request_payload(url)
+        if "product/ids" in url:
+            ids = [int(x) for x in payload["ids"]["ids"]]
+            if any(pid in self.bad_ids for pid in ids):
+                raise HttpError(url, 400, "لم يتم عرض المحتوى بنجاح")
+            return {
+                "productList": {
+                    "products": [
+                        {
+                            "id": pid,
+                            "productType": "ASSET",
+                            "show": {
+                                "id": 955713,
+                                "title": "بنات الثانوي",
+                                "productSubType": "SERIES",
+                            },
+                        }
+                        for pid in ids
+                    ]
+                }
+            }
+        if "product/id" in url:
+            pid = int(payload["id"])
+            if pid in self.bad_ids:
+                raise HttpError(url, 400, "لم يتم عرض المحتوى بنجاح")
+            return {
+                "productModel": {
+                    "id": pid,
+                    "productType": "ASSET",
+                    "show": {
+                        "id": 955713,
+                        "title": "بنات الثانوي",
+                        "productSubType": "SERIES",
+                    },
+                }
+            }
+        return {}
+
+
+def test_batch_400_is_bisected_and_bad_ids_marked_unavailable():
+    client = Batch400Client({234985, 884080})
+    api = ShahidAPI(client)
+    found, unavailable = api.resolve_ids_with_status(
+        [20, 234985, 22, 884080], language="AR"
+    )
+    assert set(found) == {20, 22}
+    assert unavailable == [234985, 884080]
+    assert any("product/ids" in url for url in client.calls)
+
+
+def test_single_id_404_is_permanent_unavailable():
+    class MissingClient:
+        def get_json(self, url, headers=None):
+            raise HttpError(url, 404, "missing")
+
+    api = ShahidAPI(MissingClient())
+    found, unavailable = api.resolve_ids_with_status([49924016651708], language="AR")
+    assert found == {}
+    assert unavailable == [49924016651708]
 
 
 def test_playlist_404_returns_empty_list():

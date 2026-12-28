@@ -22,6 +22,13 @@ RECENT_LIMIT = 250
 CHECKPOINT_EVERY = 25
 MAX_RESOLVE_ATTEMPTS = 3
 GAP_RETRY_DAYS = 7
+UNAVAILABLE_RETRY_DAYS = 7
+DEFAULT_TIME_BUDGET_MINUTES = 0
+DEFAULT_CONNECT_TIMEOUT = 10.0
+DEFAULT_READ_TIMEOUT = 30.0
+DEFAULT_HTTP_RETRIES = 5
+MAX_ATTEMPTS_PER_URL = 12
+PERMANENT_HTTP_STATUSES = frozenset({400, 404})
 
 ARABIC_SITEMAP_MARKERS = (
     "sitemap-movies.xml",
@@ -54,6 +61,7 @@ class Settings:
     pause: float = DEFAULT_PAUSE
     country: str = COUNTRY
     workers: int = DEFAULT_WORKERS
+    time_budget_minutes: float = DEFAULT_TIME_BUDGET_MINUTES
 
     @property
     def tmdb_enabled(self) -> bool:
@@ -69,6 +77,7 @@ def load_settings(
     tmdb: bool | None = None,
     pause: float | None = None,
     workers: int | None = None,
+    time_budget_minutes: float | None = None,
     root: Path | None = None,
 ) -> Settings:
     base = (root or repo_root()).resolve()
@@ -88,4 +97,9 @@ def load_settings(
         tmdb_api_key=key,
         pause=DEFAULT_PAUSE if pause is None else pause,
         workers=DEFAULT_WORKERS if workers is None else max(1, int(workers)),
+        time_budget_minutes=(
+            DEFAULT_TIME_BUDGET_MINUTES
+            if time_budget_minutes is None
+            else max(0.0, float(time_budget_minutes))
+        ),
     )
