@@ -44,6 +44,7 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | `tests/` | Pytest suite and sitemap fixtures. |
 | `.github/workflows/ci.yml` | Runs `pytest` on pushes and pull requests. |
 | `.github/workflows/update-index.yml` | Daily indexer at `30 21 * * *` UTC (`00:30` Asia/Riyadh). |
+| `.github/workflows/watchdog.yml` | Every 6 hours, alerts on `index-health` if `update-index.yml` has no successful run in 48 hours. |
 | `llms.txt` | Generated schema and usage notes for apps and language models. |
 | `AGENTS.md` | This guide. Not generated. |
 | `README.md` | Human setup, secrets, Pages, and local commands. |
@@ -337,7 +338,7 @@ Default politeness: `0.22` seconds between requests, batches of 30 ids, 6 worker
 1. **Do not hand-edit generated files** under `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, or `docs/llms.txt`. Change `src/shahid_index/` and regenerate with `--mode export` or a crawl mode.
 2. **Keep runtime dependencies stdlib-only** on Python 3.12. Do not add third-party runtime packages.
 3. **Keep crawl traffic gentle.** Preserve retries, the default pause, and bounded `--max-titles` batches so GitHub Actions can finish.
-4. **Respect the CI commit guard.** `update-index.yml` stages `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt`, then skips the commit when `data/state.json` `fingerprint` is unchanged. The gzipped SQLite database is uploaded to the `data-latest` release instead of being committed.
+4. **Respect the CI commit guard.** `update-index.yml` stages `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt`, then skips the commit when `data/state.json` `fingerprint` is unchanged. The gzipped SQLite database is uploaded to the `data-latest` release instead of being committed. `watchdog.yml` checks the last successful `update-index.yml` run through the GitHub API, not `data/stats.json`, because a successful daily run may skip the commit.
 5. **Do not commit** `data/shahid.sqlite`, `data/shahid.sqlite.gz`, `docs/data/shahid.sqlite`, `docs/data/shahid.sqlite.gz`, `.env`, API keys, or image binaries.
 6. **Keep documentation in neutral English** (`README.md`, `AGENTS.md`, `llms.txt`) with the non-affiliation and metadata-only disclaimers.
 7. **Do not add playback, DRM, stream extraction, or image-mirroring code.**
