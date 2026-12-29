@@ -8,6 +8,12 @@ import sys
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping, Sequence
 
+from shahid_index.schedule_guard import (
+    load_stats_last_updated,
+    newest_timestamp,
+    run_performed_data_update,
+)
+
 LABEL = "index-health"
 LABEL_COLOR = "B60205"
 LABEL_DESCRIPTION = "Daily index workflow or catalog health alert"
@@ -55,6 +61,7 @@ def evaluate_run_freshness(
         "updated_at": updated_at,
         "stale_after_hours": float(stale_after_hours),
         "has_successful_run": bool(updated_at),
+        "has_data_update": bool(updated_at),
     }
 
 
@@ -99,17 +106,17 @@ def stale_issue_body(
 ) -> str:
     hours = freshness.get("hours")
     updated_at = freshness.get("updated_at")
-    if freshness.get("has_successful_run"):
+    if freshness.get("has_data_update") or freshness.get("has_successful_run"):
         reason = (
-            "The last successful `update-index.yml` run is more than "
+            "The last successful data update is more than "
             f"{int(freshness.get('stale_after_hours') or STALE_AFTER_HOURS)} hours old."
         )
-        hours_line = f"Hours since last successful run: {format_hours(hours if isinstance(hours, (int, float)) else None)}"
-        run_line = f"Last successful run: `{updated_at}`"
+        hours_line = f"Hours since last data update: {format_hours(hours if isinstance(hours, (int, float)) else None)}"
+        run_line = f"Last data update: `{updated_at}`"
     else:
-        reason = "There is no successful `update-index.yml` run."
-        hours_line = "Hours since last successful run: none"
-        run_line = "Last successful run: none"
+        reason = "There is no successful data update from `update-index.yml`."
+        hours_line = "Hours since last data update: none"
+        run_line = "Last data update: none"
 
     lines = [
         "Index health alert",
@@ -134,12 +141,12 @@ def recovery_comment(freshness: Mapping[str, Any], *, actions_url: str) -> str:
     hours = freshness.get("hours")
     return "\n".join(
         [
-            "The last successful `update-index.yml` run is fresh again. Closing this watchdog alert.",
+            "The last successful data update is fresh again. Closing this watchdog alert.",
             "",
             WATCHDOG_MARKER,
             "",
-            f"- Hours since last successful run: {format_hours(hours if isinstance(hours, (int, float)) else None)}",
-            f"- Last successful run: `{freshness.get('updated_at')}`",
+            f"- Hours since last data update: {format_hours(hours if isinstance(hours, (int, float)) else None)}",
+            f"- Last data update: `{freshness.get('updated_at')}`",
             f"- Actions: {actions_url}",
         ]
     )
@@ -241,7 +248,11 @@ def should_comment_on_stale_issue(
     return hours >= float(min_age_hours)
 
 
-def list_successful_runs(runner: GhRunner = default_gh_runner) -> list[dict[str, Any]]:
+def list_successful_runs(
+    runner: GhRunner = default_gh_runner,
+    *,
+    limit: int = 30,
+) -> list[dict[str, Any]]:
     listed = _gh(
         runner,
         "run",
@@ -251,12 +262,53 @@ def list_successful_runs(runner: GhRunner = default_gh_runner) -> list[dict[str,
         "--status",
         "success",
         "--limit",
-        "1",
+        str(limit),
         "--json",
-        "updatedAt",
+        "databaseId,updatedAt,createdAt,event,displayTitle",
     )
     payload = json.loads(listed.stdout or "[]")
     return payload if isinstance(payload, list) else []
+
+
+def view_run_jobs(run_id: int | str, runner: GhRunner = default_gh_runner) -> dict[str, Any]:
+    viewed = _gh(runner, "run", "view", str(run_id), "--json", "jobs")
+    payload = json.loads(viewed.stdout or "{}")
+    return payload if isinstance(payload, dict) else {}
+
+
+def latest_actual_data_update_at(
+    runs: Sequence[Mapping[str, Any]] | None,
+    *,
+    runner: GhRunner = default_gh_runner,
+) -> str | None:
+    """Return the newest successful run that actually executed the indexer.
+
+    Skipped schedule slots and smoke-only dispatches succeed without updating
+    data, so they must not refresh the 48-hour watchdog clock.
+    """
+    for run in runs or []:
+        run_id = run.get("databaseId") or run.get("database_id") or run.get("id")
+        updated_at = run.get("updatedAt") or run.get("updated_at")
+        if not run_id or not updated_at:
+            continue
+        try:
+            jobs_payload = view_run_jobs(run_id, runner)
+        except Exception:
+            continue
+        if run_performed_data_update(jobs_payload):
+            return str(updated_at)
+    return None
+
+
+def resolve_last_data_update_at(
+    *,
+    runner: GhRunner = default_gh_runner,
+    stats_path: str | None = None,
+    last_updated: str | None = None,
+) -> str | None:
+    stats_updated = last_updated if last_updated is not None else load_stats_last_updated(stats_path)
+    run_updated = latest_actual_data_update_at(list_successful_runs(runner), runner=runner)
+    return newest_timestamp(stats_updated, run_updated)
 
 
 def apply_watchdog_result(
@@ -310,15 +362,25 @@ def apply_watchdog_result(
         _gh(runner, "issue", "close", str(issue["number"]))
         return f"Closed watchdog health issue #{issue['number']}."
 
-    return "Last successful update-index run is fresh; leaving issues unchanged."
+    return "Last successful data update is fresh; leaving issues unchanged."
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Alert when update-index.yml has not succeeded recently.")
+    parser = argparse.ArgumentParser(description="Alert when the index has not had a successful data update recently.")
     parser.add_argument(
         "--updated-at",
         default=None,
-        help="Override the last successful run timestamp. Used by tests.",
+        help="Override the last data-update timestamp. Used by tests.",
+    )
+    parser.add_argument(
+        "--stats",
+        default=None,
+        help="Path to stats.json. Defaults to docs/data/stats.json, then data/stats.json.",
+    )
+    parser.add_argument(
+        "--last-updated",
+        default=None,
+        help="Override stats last_updated. Used by tests.",
     )
     parser.add_argument(
         "--now",
@@ -345,7 +407,11 @@ def main(argv: list[str] | None = None, runner: GhRunner = default_gh_runner) ->
     now = parse_github_time(args.now) if args.now else None
     updated_at = args.updated_at
     if updated_at is None:
-        updated_at = latest_successful_updated_at(list_successful_runs(runner))
+        updated_at = resolve_last_data_update_at(
+            runner=runner,
+            stats_path=args.stats,
+            last_updated=args.last_updated,
+        )
 
     freshness = evaluate_run_freshness(
         updated_at,
@@ -363,15 +429,15 @@ def main(argv: list[str] | None = None, runner: GhRunner = default_gh_runner) ->
     elif freshness["stale"]:
         if freshness["has_successful_run"]:
             print(
-                "Last successful update-index run is stale: "
+                "Last successful data update is stale: "
                 f"{format_hours(freshness['hours'])} hours ago."
             )
         else:
-            print("No successful update-index run was found.")
+            print("No successful data update was found.")
         print(f"Actions: {actions_url}")
     else:
         print(
-            "Last successful update-index run is fresh: "
+            "Last successful data update is fresh: "
             f"{format_hours(freshness['hours'])} hours ago."
         )
 

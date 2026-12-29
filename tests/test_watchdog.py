@@ -11,12 +11,22 @@ from shahid_index.watchdog import (
     format_hours,
     hours_since,
     is_watchdog_comment,
+    latest_actual_data_update_at,
     latest_successful_updated_at,
     main,
     opened_by_watchdog,
+    resolve_last_data_update_at,
     should_comment_on_stale_issue,
     stale_issue_body,
 )
+
+
+INDEXER_SUCCESS_JOBS = {
+    "jobs": [{"steps": [{"name": "Run indexer", "conclusion": "success"}]}]
+}
+SKIPPED_INDEXER_JOBS = {
+    "jobs": [{"steps": [{"name": "Run indexer", "conclusion": "skipped"}]}]
+}
 
 
 NOW = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
@@ -71,7 +81,7 @@ def test_stale_issue_body_includes_hours_and_actions_link():
         actions_url=actions_page_url("hfip/Shahid-artwork-index"),
         include_marker=True,
     )
-    assert "Hours since last successful run: 60" in body
+    assert "Hours since last data update: 60" in body
     assert "https://github.com/hfip/Shahid-artwork-index/actions/workflows/update-index.yml" in body
     assert WATCHDOG_MARKER in body
 
@@ -100,12 +110,13 @@ def test_stale_comment_uses_latest_watchdog_comment_age():
 
 
 class FakeGh:
-    def __init__(self, issues=None, labels=None, comments=None, runs=None, created_at=None):
+    def __init__(self, issues=None, labels=None, comments=None, runs=None, created_at=None, run_jobs=None):
         self.issues = list(issues or [])
         self.labels = list(labels or [{"name": "index-health"}])
         self.comments = list(comments or [])
         self.runs = list(runs or [])
         self.created_at = created_at
+        self.run_jobs = dict(run_jobs or {})
         self.calls: list[list[str]] = []
 
     def __call__(self, command, check=True, text=True, capture_output=True):
@@ -122,6 +133,8 @@ class FakeGh:
             stdout = "https://github.com/hfip/Shahid-artwork-index/issues/12"
         elif args[:2] == ["run", "list"]:
             stdout = json.dumps(self.runs)
+        elif args[:2] == ["run", "view"]:
+            stdout = json.dumps(self.run_jobs.get(str(args[2]), {"jobs": []}))
         return SimpleNamespace(stdout=stdout, returncode=0)
 
 
@@ -138,7 +151,7 @@ def test_stale_watchdog_opens_marked_issue_when_none_exist():
     create = next(call for call in runner.calls if call[:2] == ["issue", "create"])
     body = create[create.index("--body") + 1]
     assert WATCHDOG_MARKER in body
-    assert "Hours since last successful run: none" in body
+    assert "Hours since last data update: none" in body
 
 
 def test_stale_watchdog_comments_on_existing_issue_without_duplicates():
@@ -166,7 +179,7 @@ def test_stale_watchdog_comments_on_existing_issue_without_duplicates():
     body = comment[comment.index("--body") + 1]
     assert WATCHDOG_MARKER not in body
     assert WATCHDOG_COMMENT_MARKER in body
-    assert "Hours since last successful run: 72" in body
+    assert "Hours since last data update: 72" in body
 
 
 def test_stale_watchdog_skips_comment_when_last_notice_is_recent():
@@ -264,6 +277,85 @@ def test_fresh_watchdog_leaves_unrelated_health_issue_open():
     assert not any(call[:2] == ["issue", "comment"] for call in runner.calls)
 
 
+def test_latest_actual_data_update_ignores_skipped_and_smoke_runs():
+    runner = FakeGh(
+        runs=[
+            {"databaseId": 3, "updatedAt": "2026-12-28T11:00:00Z"},
+            {"databaseId": 2, "updatedAt": "2026-12-28T10:00:00Z"},
+            {"databaseId": 1, "updatedAt": "2026-12-26T10:00:00Z"},
+        ],
+        run_jobs={
+            "3": SKIPPED_INDEXER_JOBS,
+            "2": SKIPPED_INDEXER_JOBS,
+            "1": INDEXER_SUCCESS_JOBS,
+        },
+    )
+    updated_at = latest_actual_data_update_at(runner.runs, runner=runner)
+    assert updated_at == "2026-12-26T10:00:00Z"
+
+
+def test_resolve_last_data_update_uses_newer_stats_timestamp():
+    runner = FakeGh(
+        runs=[{"databaseId": 9, "updatedAt": "2026-12-26T10:00:00Z"}],
+        run_jobs={"9": INDEXER_SUCCESS_JOBS},
+    )
+    updated_at = resolve_last_data_update_at(
+        runner=runner,
+        last_updated="2026-12-28T01:28:18Z",
+    )
+    assert updated_at == "2026-12-28T01:28:18Z"
+
+
+def test_skipped_success_does_not_hide_stale_data_update(capsys):
+    runner = FakeGh(
+        runs=[
+            {"databaseId": 4, "updatedAt": "2026-12-28T11:00:00Z"},
+            {"databaseId": 1, "updatedAt": "2026-12-26T10:00:00Z"},
+        ],
+        run_jobs={
+            "4": SKIPPED_INDEXER_JOBS,
+            "1": INDEXER_SUCCESS_JOBS,
+        },
+    )
+    code = main(
+        [
+            "--dry-run",
+            "--json",
+            "--now",
+            "2026-12-28T12:00:00Z",
+            "--last-updated",
+            "2026-12-26T10:05:00Z",
+        ],
+        runner=runner,
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 1
+    assert payload["stale"] is True
+    assert payload["updated_at"] == "2026-12-26T10:05:00Z"
+
+
+def test_fingerprint_skip_commit_still_counts_as_data_update(capsys):
+    runner = FakeGh(
+        runs=[{"databaseId": 8, "updatedAt": "2026-12-28T10:00:00Z"}],
+        run_jobs={"8": INDEXER_SUCCESS_JOBS},
+    )
+    code = main(
+        [
+            "--dry-run",
+            "--json",
+            "--now",
+            "2026-12-28T12:00:00Z",
+            "--last-updated",
+            "2026-12-26T10:05:00Z",
+        ],
+        runner=runner,
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["stale"] is False
+    assert payload["updated_at"] == "2026-12-28T10:00:00Z"
+
+
 def test_watchdog_cli_dry_run_json(capsys):
     code = main(
         [
@@ -282,13 +374,18 @@ def test_watchdog_cli_dry_run_json(capsys):
 
 
 def test_watchdog_cli_dry_run_fetches_last_successful_run(capsys):
-    runner = FakeGh(runs=[{"updatedAt": "2026-12-28T10:00:00Z"}])
+    runner = FakeGh(
+        runs=[{"databaseId": 11, "updatedAt": "2026-12-28T10:00:00Z"}],
+        run_jobs={"11": INDEXER_SUCCESS_JOBS},
+    )
     code = main(
         [
             "--dry-run",
             "--json",
             "--now",
             "2026-12-28T12:00:00Z",
+            "--last-updated",
+            "2026-12-26T10:00:00Z",
         ],
         runner=runner,
     )
@@ -297,6 +394,7 @@ def test_watchdog_cli_dry_run_fetches_last_successful_run(capsys):
     assert payload["stale"] is False
     assert payload["updated_at"] == "2026-12-28T10:00:00Z"
     assert any(call[:2] == ["run", "list"] for call in runner.calls)
+    assert any(call[:2] == ["run", "view"] for call in runner.calls)
     assert not any(call[:2] == ["issue", "create"] for call in runner.calls)
     assert not any(call[:2] == ["issue", "comment"] for call in runner.calls)
     assert not any(call[:2] == ["issue", "close"] for call in runner.calls)
