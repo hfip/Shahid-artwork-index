@@ -44,3 +44,31 @@ def test_commit_and_release_require_successful_health_outcome():
     assert "steps.health.conclusion" not in publish["if"]
     assert "steps.health.outcome" in WORKFLOW.read_text(encoding="utf-8")
     assert report["if"] == "${{ always() }}"
+
+
+def test_workflow_keeps_primary_cron_and_adds_backup_slots():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert 'cron: "30 21 * * *"' in text
+    assert 'cron: "30 23 * * *"' in text
+    assert 'cron: "30 2 * * *"' in text
+    assert "concurrency:" in text
+    assert "group: update-index" in text
+    assert "--time-budget-minutes 75" in text
+
+
+def test_schedule_guard_skips_heavy_steps_without_failing_the_job():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    steps = _workflow_steps(text)
+    guard = steps["Check whether today's update already ran"]
+    installer = steps["Run indexer"]
+    smoke = steps["Smoke check Shahid reachability"]
+    validate = steps["Validate exported index"]
+    commit = steps["Commit meaningful catalog changes"]
+
+    assert guard["id"] == "guard"
+    assert "steps.guard.outputs.skip != 'true'" in installer["if"]
+    assert "steps.guard.outputs.skip != 'true'" in smoke["if"]
+    assert "steps.guard.outputs.skip != 'true'" in validate["if"]
+    assert "steps.guard.outputs.skip != 'true'" in commit["if"]
+    assert "python -m shahid_index.schedule_guard" in text
+    assert "workflow_dispatch:" in text
