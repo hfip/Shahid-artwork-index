@@ -97,8 +97,8 @@ def load_stats_last_updated(path: Path | str | None = None) -> str | None:
 def run_performed_data_update(jobs_payload: Mapping[str, Any] | list[Any] | None) -> bool:
     """Return True when a successful run actually executed the indexer.
 
-    Skip-guard successes and smoke-only runs leave the indexer step skipped, so
-    they are not treated as data updates.
+    Skip-guard successes leave the update job skipped, and smoke-only runs leave
+    the indexer step skipped, so they are not treated as data updates.
     """
     if isinstance(jobs_payload, Mapping):
         jobs = jobs_payload.get("jobs")
@@ -108,6 +108,9 @@ def run_performed_data_update(jobs_payload: Mapping[str, Any] | list[Any] | None
         return False
     for job in jobs:
         if not isinstance(job, Mapping):
+            continue
+        job_conclusion = str(job.get("conclusion") or "").lower()
+        if job_conclusion in {"skipped", "cancelled", "failure", "canceled"}:
             continue
         steps = job.get("steps")
         if not isinstance(steps, list):

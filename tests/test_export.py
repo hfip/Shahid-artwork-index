@@ -1,9 +1,10 @@
 import json
 import sqlite3
+from copy import deepcopy
 from pathlib import Path
 
 from shahid_index.state import empty_state
-from shahid_index.store import export_outputs, render_llms_txt
+from shahid_index.store import export_outputs, render_llms_txt, write_sqlite
 
 
 def _title():
@@ -125,6 +126,89 @@ def test_export_writes_json_sqlite_and_llms(tmp_path: Path):
         assert conn.execute("SELECT COUNT(*) FROM episodes").fetchone()[0] == 1
         kinds = {row[0] for row in conn.execute("SELECT kind FROM artwork").fetchall()}
         assert {"poster", "logo", "logo_png", "backdrop"} <= kinds
+    finally:
+        conn.close()
+
+
+def _clone_title(title_id: int, *, season_id: int, episode_id: int, complete: bool = True) -> dict:
+    title = deepcopy(_title())
+    title["id"] = title_id
+    title["title_ar"] = f"عنوان {title_id}"
+    title["title_en"] = f"Title {title_id}"
+    title["shahid_url"] = f"https://shahid.mbc.net/ar/series/x/series-{title_id}"
+    season = title["seasons"][0]
+    season["id"] = season_id
+    season["title_ar"] = title["title_ar"]
+    season["title_en"] = title["title_en"]
+    episode = season["episodes"][0]
+    episode["id"] = episode_id
+    episode["show_id"] = title_id
+    episode["season_id"] = season_id
+    if not complete:
+        season["title_en"] = None
+        season["playlist_id"] = None
+        season["episode_count"] = 0
+        episode["title_en"] = None
+        episode["description_ar"] = None
+        episode["duration"] = None
+        episode["thumbnail"] = None
+        episode["url"] = None
+    return title
+
+
+def test_sqlite_export_dedupes_duplicate_season_and_episode_ids(tmp_path: Path, capsys):
+    first = _clone_title(100, season_id=500, episode_id=900, complete=False)
+    second = _clone_title(200, season_id=500, episode_id=900, complete=True)
+    sqlite_path = tmp_path / "shahid.sqlite"
+    write_sqlite(sqlite_path, [second, first])
+    captured = capsys.readouterr()
+    assert "duplicate season ids" in captured.err
+    assert "500 (title_ids 100 and 200)" in captured.err
+    assert "duplicate episode ids" in captured.err
+    assert "900 (title_ids 100 and 200)" in captured.err
+
+    conn = sqlite3.connect(sqlite_path)
+    try:
+        seasons = conn.execute("SELECT id, title_id, title_en, playlist_id FROM seasons").fetchall()
+        episodes = conn.execute("SELECT id, title_id, duration, url FROM episodes").fetchall()
+        assert seasons == [(500, 200, "Title 200", "955715000051222")]
+        assert episodes == [(900, 200, 2336, "https://shahid.mbc.net/ar/player/episodes/x/id-959536")]
+        assert conn.execute("SELECT COUNT(*) FROM titles").fetchone()[0] == 2
+    finally:
+        conn.close()
+
+    data_dir = tmp_path / "data"
+    docs_data = tmp_path / "docs" / "data"
+    (tmp_path / "docs").mkdir()
+    export_outputs(
+        data_dir=data_dir,
+        docs_data_dir=docs_data,
+        root=tmp_path,
+        titles=[first, second],
+        state=empty_state(),
+        tmdb_enabled=False,
+    )
+    first_json = json.loads((data_dir / "titles" / "100.json").read_text(encoding="utf-8"))
+    second_json = json.loads((data_dir / "titles" / "200.json").read_text(encoding="utf-8"))
+    assert first_json["seasons"][0]["id"] == 500
+    assert second_json["seasons"][0]["id"] == 500
+    assert first_json["seasons"][0]["episodes"][0]["id"] == 900
+    assert first_json["seasons"][0]["episodes"][0]["duration"] is None
+    assert second_json["seasons"][0]["episodes"][0]["id"] == 900
+
+
+def test_sqlite_export_keeps_first_duplicate_when_records_are_equally_complete(tmp_path: Path, capsys):
+    first = _clone_title(100, season_id=500, episode_id=900, complete=True)
+    second = _clone_title(200, season_id=500, episode_id=900, complete=True)
+    sqlite_path = tmp_path / "shahid.sqlite"
+    write_sqlite(sqlite_path, [second, first])
+    captured = capsys.readouterr()
+    assert "title_ids 100 and 200" in captured.err
+
+    conn = sqlite3.connect(sqlite_path)
+    try:
+        assert conn.execute("SELECT title_id FROM seasons WHERE id=500").fetchone()[0] == 100
+        assert conn.execute("SELECT title_id FROM episodes WHERE id=900").fetchone()[0] == 100
     finally:
         conn.close()
 
