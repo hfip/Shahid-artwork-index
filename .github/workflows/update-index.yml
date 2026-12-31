@@ -149,7 +149,10 @@ jobs:
           fi
           git commit -m "Update Shahid artwork index"
           for attempt in 1 2 3 4 5; do
-            if git pull --rebase origin main && git push origin HEAD:main; then
+            # During rebase, -X theirs keeps the commit being replayed (this indexer's
+            # generated data) when a PR merged to main touched the same files. Code
+            # already on main is preserved because this commit only stages catalog output.
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then
               exit 0
             fi
             git rebase --abort >/dev/null 2>&1 || true

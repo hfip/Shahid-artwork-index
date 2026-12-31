@@ -72,3 +72,11 @@ def test_schedule_guard_skips_heavy_steps_without_failing_the_job():
     assert "steps.guard.outputs.skip != 'true'" in commit["if"]
     assert "python -m shahid_index.schedule_guard" in text
     assert "workflow_dispatch:" in text
+
+
+def test_commit_push_rebase_prefers_indexer_generated_data():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "git pull --rebase -X theirs origin main" in text
+    assert "for attempt in 1 2 3 4 5; do" in text
+    assert "git rebase --abort" in text
+    assert "group: update-index" in text
