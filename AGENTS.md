@@ -208,7 +208,7 @@ JSON episode field `number` is stored as SQLite `episode_number`.
 **`tmdb_matches`**: `title_id`, `tmdb_id`, `media_type`, `confidence`, `matched`, `missing_arabic_poster`, `missing_arabic_overview`, `tmdb_url`  
 This table is empty until a run with `TMDB_API_KEY` writes match rows.
 
-Indexes: `idx_titles_type` on `titles(type)`, `idx_episodes_title` on `episodes(title_id)`, `idx_seasons_title` on `seasons(title_id)`.
+Indexes: `idx_titles_type` on `titles(type)`, `idx_episodes_title` on `episodes(title_id)`, `idx_seasons_title` on `seasons(title_id)`, `idx_genres_title` on `genres(title_id)`, `idx_people_title` on `people(title_id)`.
 
 ```sql
 SELECT title_ar, title_en, year, type, shahid_url

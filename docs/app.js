@@ -286,7 +286,7 @@ async function loadTitleDetails(id) {
   const key = Number(id);
   if (state.details[key]) return state.details[key];
   try {
-    const details = await loadJson(`data/titles/${key}.json`);
+    const details = await loadJson(`data/titles/${key}.json`, "no-cache");
     state.details[key] = details;
     return details;
   } catch {

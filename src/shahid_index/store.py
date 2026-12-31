@@ -99,6 +99,8 @@ CREATE TABLE IF NOT EXISTS tmdb_matches (
 CREATE INDEX IF NOT EXISTS idx_titles_type ON titles(type);
 CREATE INDEX IF NOT EXISTS idx_episodes_title ON episodes(title_id);
 CREATE INDEX IF NOT EXISTS idx_seasons_title ON seasons(title_id);
+CREATE INDEX IF NOT EXISTS idx_genres_title ON genres(title_id);
+CREATE INDEX IF NOT EXISTS idx_people_title ON people(title_id);
 """
 
 

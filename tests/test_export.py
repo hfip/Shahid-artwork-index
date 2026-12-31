@@ -115,7 +115,12 @@ def test_export_writes_json_sqlite_and_llms(tmp_path: Path):
             row[0]
             for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         }
+        indexes = {
+            row[0]
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()
+        }
         assert {"titles", "seasons", "episodes", "artwork", "genres", "people", "tmdb_matches"} <= tables
+        assert {"idx_genres_title", "idx_people_title"} <= indexes
         assert conn.execute("SELECT title_ar FROM titles WHERE id=955713").fetchone()[0] == "بنات الثانوي"
         assert conn.execute("SELECT COUNT(*) FROM episodes").fetchone()[0] == 1
         kinds = {row[0] for row in conn.execute("SELECT kind FROM artwork").fetchall()}
