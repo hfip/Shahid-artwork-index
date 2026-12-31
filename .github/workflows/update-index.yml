@@ -8,7 +8,7 @@ on:
     # that a second attempt is needed if the primary slot never starts.
     - cron: "30 23 * * *"
     # Backup slot: 05:30 Asia/Riyadh (02:30 UTC). Last chance on the same KSA day if both earlier
-    # slots were delayed, dropped, or failed. The guard below skips this run when a successful
+    # slots were delayed, dropped, or failed. The guard job skips this run when a successful
     # data update already happened after 00:00 Asia/Riyadh (21:00 UTC the previous calendar day).
     - cron: "30 2 * * *"
   workflow_dispatch:
@@ -37,18 +37,14 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: update-index
-  cancel-in-progress: false
-
 jobs:
-  update:
+  guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 10
+    outputs:
+      skip: ${{ steps.guard.outputs.skip }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
@@ -63,14 +59,29 @@ jobs:
           PYTHONPATH: src
         run: python -m shahid_index.schedule_guard --json
 
+  update:
+    needs: guard
+    if: ${{ needs.guard.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: update-index
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
       - name: Install dependencies
-        if: ${{ steps.guard.outputs.skip != 'true' }}
         run: |
           python -m pip install --upgrade pip
           pip install -e .
 
       - name: Snapshot previous stats
-        if: ${{ steps.guard.outputs.skip != 'true' }}
         run: |
           mkdir -p /tmp/index-health
           if [ -f data/stats.json ]; then
@@ -80,12 +91,11 @@ jobs:
           fi
 
       - name: Smoke check Shahid reachability
-        if: ${{ steps.guard.outputs.skip != 'true' }}
         run: python -m shahid_index --mode smoke
 
       - name: Run indexer
         id: indexer
-        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.mode != 'smoke' }}
+        if: ${{ github.event.inputs.mode != 'smoke' }}
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           MODE: ${{ github.event.inputs.mode || 'daily' }}
@@ -94,7 +104,7 @@ jobs:
 
       - name: Validate exported index
         id: validate
-        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
         run: |
           mkdir -p /tmp/index-health
           set +e
@@ -106,7 +116,7 @@ jobs:
 
       - name: Check index health
         id: health
-        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' }}
         continue-on-error: true
         run: |
           python -m shahid_index.health \
@@ -115,7 +125,7 @@ jobs:
             --json | tee /tmp/index-health/health.json
 
       - name: Commit meaningful catalog changes
-        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -163,7 +173,7 @@ jobs:
           exit 1
 
       - name: Publish SQLite release asset
-        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -171,13 +181,32 @@ jobs:
             echo "Missing data/shahid.sqlite.gz"
             exit 1
           fi
-          if ! gh release view data-latest >/dev/null 2>&1; then
-            gh release create data-latest \
-              --title "Latest index data" \
-              --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
-              --latest=false
-          fi
-          gh release upload data-latest data/shahid.sqlite.gz --clobber
+          local_size=$(wc -c < data/shahid.sqlite.gz | tr -d ' ')
+          for attempt in 1 2 3; do
+            if ! gh release view data-latest >/dev/null 2>&1; then
+              if ! gh release create data-latest \
+                --title "Latest index data" \
+                --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
+                --latest=false; then
+                echo "Release create attempt ${attempt} failed."
+              fi
+            fi
+            if gh release upload data-latest data/shahid.sqlite.gz --clobber; then
+              remote_size=$(gh release view data-latest --json assets --jq '.assets[] | select(.name=="shahid.sqlite.gz") | .size' || true)
+              if [ -n "$remote_size" ] && [ "$remote_size" = "$local_size" ]; then
+                echo "Uploaded shahid.sqlite.gz (${local_size} bytes)."
+                exit 0
+              fi
+              echo "Uploaded asset size mismatch on attempt ${attempt}: local=${local_size} remote=${remote_size:-missing}"
+            else
+              echo "Release upload attempt ${attempt} failed."
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 5))
+            fi
+          done
+          echo "Unable to publish shahid.sqlite.gz after 3 attempts."
+          exit 1
 
       - name: Report index health
         if: ${{ always() }}
@@ -189,7 +218,6 @@ jobs:
           VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
           JOB_STATUS: ${{ job.status }}
           MODE: ${{ github.event.inputs.mode || 'daily' }}
-          GUARD_SKIP: ${{ steps.guard.outputs.skip }}
         run: |
           python - <<'PY'
           import json
@@ -204,7 +232,6 @@ jobs:
           indexer_outcome = os.environ.get("INDEXER_OUTCOME") or ""
           health_outcome = os.environ.get("HEALTH_OUTCOME") or ""
           validate_outcome = os.environ.get("VALIDATE_OUTCOME") or ""
-          guard_skip = (os.environ.get("GUARD_SKIP") or "").strip().lower() == "true"
 
           def gh(*args: str) -> subprocess.CompletedProcess[str]:
               return subprocess.run(["gh", *args], check=True, text=True, capture_output=True)
@@ -247,10 +274,6 @@ jobs:
               )
               issues = json.loads(listed.stdout or "[]")
               return int(issues[0]["number"]) if issues else None
-
-          if guard_skip:
-              print("Scheduled update skipped because today's data update already succeeded.")
-              raise SystemExit(0)
 
           health = {}
           health_path = Path("/tmp/index-health/health.json")

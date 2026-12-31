@@ -4,6 +4,7 @@ import gzip
 import json
 import shutil
 import sqlite3
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -194,10 +195,162 @@ def build_stats(titles: list[dict[str, Any]], *, tmdb_enabled: bool, generated_a
     }
 
 
+def _as_int(value: Any) -> int | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _filled_field_count(record: dict[str, Any], keys: tuple[str, ...]) -> int:
+    score = 0
+    for key in keys:
+        value = record.get(key)
+        if value is None:
+            continue
+        if isinstance(value, str) and not value.strip():
+            continue
+        if isinstance(value, (list, dict)) and not value:
+            continue
+        score += 1
+    return score
+
+
+def season_completeness(season: dict[str, Any]) -> int:
+    episodes = season.get("episodes") or []
+    return _filled_field_count(
+        season,
+        ("season_number", "title_ar", "title_en", "episode_count", "playlist_id"),
+    ) + len(episodes)
+
+
+def episode_completeness(episode: dict[str, Any]) -> int:
+    score = _filled_field_count(
+        episode,
+        (
+            "season_id",
+            "season_number",
+            "number",
+            "title_ar",
+            "title_en",
+            "description_ar",
+            "description_en",
+            "duration",
+            "thumbnail",
+            "url",
+            "created_date",
+            "release_date",
+            "first_seen",
+        ),
+    )
+    if episode.get("available") is not None:
+        score += 1
+    return score
+
+
+def _stable_title_order(titles: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(titles, key=lambda title: (_as_int(title.get("id")) is None, _as_int(title.get("id")) or 0))
+
+
+def _prefer_more_complete(current_score: int, candidate_score: int) -> bool:
+    return candidate_score > current_score
+
+
+def plan_sqlite_child_rows(
+    titles: list[dict[str, Any]],
+) -> tuple[dict[int, dict[str, Any]], dict[int, dict[str, Any]]]:
+    """Choose one season row and one episode row per global id.
+
+    Titles are scanned in stable id order. A later row replaces the kept row
+    only when it is more complete. JSON title records are not mutated.
+    """
+    kept_seasons: dict[int, dict[str, Any]] = {}
+    kept_episodes: dict[int, dict[str, Any]] = {}
+    season_conflicts: list[str] = []
+    episode_conflicts: list[str] = []
+
+    for title in _stable_title_order(titles):
+        title_id = _as_int(title.get("id"))
+        for season in title.get("seasons") or []:
+            if not isinstance(season, dict):
+                continue
+            season_id = _as_int(season.get("id"))
+            if season_id is None:
+                print(
+                    f"Warning: skipping season without a numeric id on title_id {title_id}.",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            else:
+                score = season_completeness(season)
+                current = kept_seasons.get(season_id)
+                if current is None:
+                    kept_seasons[season_id] = {
+                        "title_id": title_id,
+                        "season": season,
+                        "score": score,
+                    }
+                else:
+                    season_conflicts.append(
+                        f"{season_id} (title_ids {current['title_id']} and {title_id})"
+                    )
+                    if _prefer_more_complete(int(current["score"]), score):
+                        kept_seasons[season_id] = {
+                            "title_id": title_id,
+                            "season": season,
+                            "score": score,
+                        }
+            for episode in season.get("episodes") or []:
+                if not isinstance(episode, dict):
+                    continue
+                episode_id = _as_int(episode.get("id"))
+                if episode_id is None:
+                    print(
+                        f"Warning: skipping episode without a numeric id on title_id {title_id}.",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    continue
+                score = episode_completeness(episode)
+                current = kept_episodes.get(episode_id)
+                candidate = {
+                    "title_id": title_id,
+                    "season_id": season_id if season_id is not None else _as_int(episode.get("season_id")),
+                    "season_number": episode.get("season_number") or season.get("season_number"),
+                    "episode": episode,
+                    "score": score,
+                }
+                if current is None:
+                    kept_episodes[episode_id] = candidate
+                    continue
+                episode_conflicts.append(
+                    f"{episode_id} (title_ids {current['title_id']} and {title_id})"
+                )
+                if _prefer_more_complete(int(current["score"]), score):
+                    kept_episodes[episode_id] = candidate
+
+    if season_conflicts:
+        print(
+            "Warning: duplicate season ids in SQLite export: " + "; ".join(season_conflicts) + ".",
+            file=sys.stderr,
+            flush=True,
+        )
+    if episode_conflicts:
+        print(
+            "Warning: duplicate episode ids in SQLite export: " + "; ".join(episode_conflicts) + ".",
+            file=sys.stderr,
+            flush=True,
+        )
+    return kept_seasons, kept_episodes
+
+
 def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         path.unlink()
+    kept_seasons, kept_episodes = plan_sqlite_child_rows(titles)
     conn = sqlite3.connect(path)
     try:
         conn.executescript(SCHEMA)
@@ -293,50 +446,72 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
                         tmdb.get("tmdb_url"),
                     ),
                 )
+            title_id = _as_int(title.get("id"))
             for season in title.get("seasons") or []:
-                conn.execute(
-                    """
-                    INSERT INTO seasons(id, title_id, season_number, title_ar, title_en, episode_count, playlist_id)
-                    VALUES (?,?,?,?,?,?,?)
-                    """,
-                    (
-                        season.get("id"),
-                        title.get("id"),
-                        season.get("season_number"),
-                        season.get("title_ar"),
-                        season.get("title_en"),
-                        season.get("episode_count") or len(season.get("episodes") or []),
-                        season.get("playlist_id"),
-                    ),
-                )
-                for episode in season.get("episodes") or []:
+                if not isinstance(season, dict):
+                    continue
+                season_id = _as_int(season.get("id"))
+                kept = kept_seasons.get(season_id) if season_id is not None else None
+                if not kept or kept.get("title_id") != title_id or kept.get("season") is not season:
+                    continue
+                try:
                     conn.execute(
                         """
-                        INSERT OR REPLACE INTO episodes(
-                          id, title_id, season_id, season_number, episode_number, title_ar, title_en,
-                          description_ar, description_en, duration, thumbnail, available, url,
-                          created_date, release_date, first_seen
-                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                        INSERT INTO seasons(id, title_id, season_number, title_ar, title_en, episode_count, playlist_id)
+                        VALUES (?,?,?,?,?,?,?)
                         """,
                         (
-                            episode.get("id"),
+                            season_id,
                             title.get("id"),
-                            season.get("id"),
-                            episode.get("season_number") or season.get("season_number"),
-                            episode.get("number"),
-                            episode.get("title_ar"),
-                            episode.get("title_en"),
-                            episode.get("description_ar"),
-                            episode.get("description_en"),
-                            episode.get("duration"),
-                            episode.get("thumbnail"),
-                            int(bool(episode.get("available", True))),
-                            episode.get("url"),
-                            episode.get("created_date"),
-                            episode.get("release_date"),
-                            episode.get("first_seen"),
+                            season.get("season_number"),
+                            season.get("title_ar"),
+                            season.get("title_en"),
+                            season.get("episode_count") or len(season.get("episodes") or []),
+                            season.get("playlist_id"),
                         ),
                     )
+                except sqlite3.IntegrityError as exc:
+                    print(
+                        f"Warning: skipped duplicate season id {season_id} for title_id {title_id}: {exc}",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+        for episode_id, kept in kept_episodes.items():
+            episode = kept["episode"]
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO episodes(
+                      id, title_id, season_id, season_number, episode_number, title_ar, title_en,
+                      description_ar, description_en, duration, thumbnail, available, url,
+                      created_date, release_date, first_seen
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        episode_id,
+                        kept.get("title_id"),
+                        kept.get("season_id"),
+                        kept.get("season_number"),
+                        episode.get("number"),
+                        episode.get("title_ar"),
+                        episode.get("title_en"),
+                        episode.get("description_ar"),
+                        episode.get("description_en"),
+                        episode.get("duration"),
+                        episode.get("thumbnail"),
+                        int(bool(episode.get("available", True))),
+                        episode.get("url"),
+                        episode.get("created_date"),
+                        episode.get("release_date"),
+                        episode.get("first_seen"),
+                    ),
+                )
+            except sqlite3.IntegrityError as exc:
+                print(
+                    f"Warning: skipped duplicate episode id {episode_id} for title_id {kept.get('title_id')}: {exc}",
+                    file=sys.stderr,
+                    flush=True,
+                )
         conn.commit()
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     finally:

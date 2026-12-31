@@ -92,31 +92,54 @@ def test_run_performed_data_update_requires_successful_indexer_step():
     updated = {
         "jobs": [
             {
+                "name": "guard",
+                "conclusion": "success",
                 "steps": [
                     {"name": "Check whether today's update already ran", "conclusion": "success"},
+                ],
+            },
+            {
+                "name": "update",
+                "conclusion": "success",
+                "steps": [
                     {"name": "Run indexer", "conclusion": "success"},
-                ]
-            }
+                ],
+            },
         ]
     }
     skipped = {
         "jobs": [
             {
+                "name": "guard",
+                "conclusion": "success",
                 "steps": [
                     {"name": "Check whether today's update already ran", "conclusion": "success"},
-                    {"name": "Run indexer", "conclusion": "skipped"},
-                ]
-            }
+                ],
+            },
+            {
+                "name": "update",
+                "conclusion": "skipped",
+                "steps": [],
+            },
         ]
     }
     smoke = {
         "jobs": [
             {
+                "name": "guard",
+                "conclusion": "success",
+                "steps": [
+                    {"name": "Check whether today's update already ran", "conclusion": "success"},
+                ],
+            },
+            {
+                "name": "update",
+                "conclusion": "success",
                 "steps": [
                     {"name": "Smoke check Shahid reachability", "conclusion": "success"},
                     {"name": "Run indexer", "conclusion": "skipped"},
-                ]
-            }
+                ],
+            },
         ]
     }
     assert run_performed_data_update(updated) is True

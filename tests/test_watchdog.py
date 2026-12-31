@@ -22,10 +22,32 @@ from shahid_index.watchdog import (
 
 
 INDEXER_SUCCESS_JOBS = {
-    "jobs": [{"steps": [{"name": "Run indexer", "conclusion": "success"}]}]
+    "jobs": [
+        {
+            "name": "guard",
+            "conclusion": "success",
+            "steps": [{"name": "Check whether today's update already ran", "conclusion": "success"}],
+        },
+        {
+            "name": "update",
+            "conclusion": "success",
+            "steps": [{"name": "Run indexer", "conclusion": "success"}],
+        },
+    ]
 }
 SKIPPED_INDEXER_JOBS = {
-    "jobs": [{"steps": [{"name": "Run indexer", "conclusion": "skipped"}]}]
+    "jobs": [
+        {
+            "name": "guard",
+            "conclusion": "success",
+            "steps": [{"name": "Check whether today's update already ran", "conclusion": "success"}],
+        },
+        {
+            "name": "update",
+            "conclusion": "skipped",
+            "steps": [],
+        },
+    ]
 }
 
 
