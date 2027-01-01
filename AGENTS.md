@@ -119,7 +119,7 @@ Each `titles[]` object has these keys, verified against `catalog_entry()` in `sr
 | `tmdb_matched` | boolean | |
 | `tmdb_url` | string or null | |
 | `missing_arabic_title` | boolean or null | True when a matched TMDB title has no Arabic script. Null when unmatched or TMDB is disabled. |
-| `missing_arabic_poster` | boolean or null | True when a matched title has no TMDB poster path. |
+| `missing_arabic_poster` | boolean or null | True when a matched title has no TMDB poster with `iso_639_1` `ar`. TMDB details often return a default English poster even with `language=ar-SA`, so the flag is taken from the images list. |
 | `missing_arabic_overview` | boolean or null | True when the `ar-SA` TMDB overview is empty. |
 | `first_seen` | string | UTC ISO-8601. |
 | `created_date` | string or null | Upstream catalog created timestamp. Optional on older snapshots. |
@@ -154,7 +154,7 @@ Full records written by `parse_movie()` / `parse_show()` plus indexer timestamps
 
 Title keys: `id`, `type`, `title_ar`, `title_en`, `description_ar`, `description_en`, `year`, `dialect_ar`, `dialect_en`, `genres`, `people`, `shahid_original`, `explicit_content`, `available`, `duration`, `season_count`, `episode_count`, `seasons`, `artwork`, `shahid_url`, `player_url`, `created_date`, `modified_date`, `content_original_language`, `first_seen`, `last_seen`, `removed_at`.
 
-When TMDB matching ran, records may also contain `tmdb` and `tmdb_id`. The current published snapshot has neither, because `TMDB_API_KEY` was not configured.
+When TMDB matching ran, records may also contain `tmdb` and `tmdb_id`. Matched `tmdb` objects store `poster_check: "images-v1"` after the Arabic poster flag has been computed from TMDB images.
 
 `genres[]` objects: `id`, `title_ar`, `title_en`.
 
@@ -261,7 +261,7 @@ Match in this order:
 
 `tmdb_id` is populated only when `TMDB_API_KEY` is configured and a match scores at least `0.64`. `SERIES` and `PROGRAM` both search TMDB TV. Do not treat a missing `tmdb_id` as a failed title.
 
-Enable matching by creating a free TMDB v3 API key and adding the repository secret `TMDB_API_KEY`. Matching uses the existing `ar-SA` details request to record `missing_arabic_title`, `missing_arabic_overview`, and `missing_arabic_poster`. Cached matches are reused: matched titles are rechecked after 30 days, unmatched titles after 14 days. A first keyed daily run uses the 75-minute budget for Shahid indexing first, then TMDB catch-up. Matching the full catalog of about 4,000 titles can finish in one quiet run, but a busy daily run may stop at the time budget and resume on later runs. Title records store `tmdb.checked_at` so catch-up stays incremental.
+Enable matching by creating a free TMDB v3 API key and adding the repository secret `TMDB_API_KEY`. Matching uses the `ar-SA` details request to record `missing_arabic_title` and `missing_arabic_overview`. `missing_arabic_poster` is true unless TMDB lists at least one poster with `iso_639_1` `ar`. The details request appends `images` with `include_image_language=ar,null` so matching usually stays at one details call; if that payload is missing, the indexer falls back to `/movie/{id}/images` or `/tv/{id}/images` with `include_image_language=ar`. If the images lookup fails, the previous `missing_arabic_poster` value is kept. Cached matches are reused: matched titles are rechecked after 30 days, unmatched titles after 14 days. Cached matches that lack `tmdb.poster_check: "images-v1"` get a one-time Arabic poster re-evaluation from the images endpoint only, without repeating search. That re-evaluation shares the normal time budget and resumes on later runs. About 2,246 currently matched titles need one extra images request each, with the default polite pause, so a quiet daily run can finish in one pass and a busy run may need one to three daily runs. A first keyed daily run uses the 75-minute budget for Shahid indexing first, then TMDB catch-up. Matching the full catalog of about 4,000 titles can finish in one quiet run, but a busy daily run may stop at the time budget and resume on later runs. Title records store `tmdb.checked_at` so catch-up stays incremental.
 
 Episode ids and season ids are distinct from title ids. `recent.json` `id` is the parent title. Use `episode_id` or `season_id` for the child record, then open `data/titles/<id>.json`.
 

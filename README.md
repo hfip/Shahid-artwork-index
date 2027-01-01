@@ -122,6 +122,8 @@ Create the key from a free TMDB account at [TMDB API settings](https://www.themo
 
 The first keyed run does not rematch the whole catalog in one guaranteed pass. Daily mode spends the 75-minute budget on Shahid discovery and indexing first, then matches titles that have never been checked or whose cached result is stale. About 4,000 titles usually need on the order of two to three TMDB requests each, with a polite pause between requests. A quiet run can finish the catalog inside 75 minutes, but a busy daily run may stop at the time budget. Catch-up is resumable: later runs continue with titles that still lack a fresh `tmdb.checked_at`. Matched titles are rechecked after 30 days; unmatched titles after 14 days.
 
+`missing_arabic_poster` is true when TMDB has no poster tagged `ar`. TMDB details often return a default English poster even for `language=ar-SA`, so matching reads posters from the images list. New matches request details with `append_to_response=images` and `include_image_language=ar,null`. Cached matches that were stored before this check carry no `tmdb.poster_check: "images-v1"` marker; later runs recompute only that flag from `/{movie|tv}/{id}/images?include_image_language=ar`, without repeating search. About 2,246 matched titles need one extra images request each. With the default pause, a quiet daily run can finish that pass, and a busy run may spread it across one to three daily runs inside the 75-minute budget. If an images request fails, the previous flag is left unchanged and the title is retried later.
+
 ## Enable GitHub Pages
 
 1. In the repository, open **Settings → Pages**
