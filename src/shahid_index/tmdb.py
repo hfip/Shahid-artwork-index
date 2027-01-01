@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlencode
 
@@ -7,12 +9,54 @@ from shahid_index.http_client import HttpClient, HttpError
 from shahid_index.textutil import titles_similar, year_from_date
 
 TMDB_BASE = "https://api.themoviedb.org/3"
+ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")
+TMDB_MATCHED_RECHECK_DAYS = 30
+TMDB_UNMATCHED_RECHECK_DAYS = 14
 
 
 def _year_ok(expected: int | None, candidate: int | None) -> bool:
     if expected is None or candidate is None:
         return expected is None
     return abs(int(expected) - int(candidate)) <= 1
+
+
+def has_arabic_script(value: Any) -> bool:
+    return bool(ARABIC_SCRIPT_RE.search(str(value or "")))
+
+
+def parse_utc(value: Any) -> datetime | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00").replace("+0000", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def tmdb_needs_refresh(
+    title: dict[str, Any],
+    *,
+    now: str | datetime | None = None,
+    matched_days: int = TMDB_MATCHED_RECHECK_DAYS,
+    unmatched_days: int = TMDB_UNMATCHED_RECHECK_DAYS,
+) -> bool:
+    """Return True when a title has never been matched or the cached match is stale."""
+    tmdb = title.get("tmdb") if isinstance(title.get("tmdb"), dict) else {}
+    if not tmdb and title.get("tmdb_id") is None:
+        return True
+    if tmdb.get("matched") and "missing_arabic_title" not in tmdb:
+        return True
+    checked = parse_utc(tmdb.get("checked_at"))
+    if checked is None:
+        return True
+    stamp = now if isinstance(now, datetime) else parse_utc(now) or datetime.now(timezone.utc)
+    age = stamp - checked
+    limit_days = matched_days if tmdb.get("matched") or title.get("tmdb_id") else unmatched_days
+    return age >= timedelta(days=max(1, int(limit_days)))
 
 
 def _score(title: dict[str, Any], hit: dict[str, Any], media_type: str) -> float:
@@ -107,12 +151,14 @@ def match_title(client: TmdbClient | None, title: dict[str, Any]) -> dict[str, A
             "matched": False,
             "missing_arabic_poster": None,
             "missing_arabic_overview": None,
+            "missing_arabic_title": None,
             "tmdb_url": None,
         }
     tmdb_id = int(best["id"])
     details = client.details(media, tmdb_id, language="ar-SA")
     poster = details.get("poster_path") or best.get("poster_path")
     overview = (details.get("overview") or "").strip()
+    tmdb_title = details.get("title") or details.get("name") or best.get("title") or best.get("name")
     tmdb_url = (
         f"https://www.themoviedb.org/movie/{tmdb_id}"
         if media == "movie"
@@ -125,6 +171,7 @@ def match_title(client: TmdbClient | None, title: dict[str, Any]) -> dict[str, A
         "matched": True,
         "missing_arabic_poster": not bool(poster),
         "missing_arabic_overview": not bool(overview),
+        "missing_arabic_title": not has_arabic_script(tmdb_title),
         "tmdb_url": tmdb_url,
-        "tmdb_title": details.get("title") or details.get("name") or best.get("title") or best.get("name"),
+        "tmdb_title": tmdb_title,
     }

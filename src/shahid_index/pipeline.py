@@ -47,7 +47,7 @@ from shahid_index.state import (
     utc_now,
 )
 from shahid_index.store import export_outputs, write_json
-from shahid_index.tmdb import TmdbClient, match_title
+from shahid_index.tmdb import TmdbClient, match_title, tmdb_needs_refresh
 
 
 class PipelineError(RuntimeError):
@@ -469,11 +469,64 @@ class Indexer:
             )
         if not record:
             return None
-        if self.tmdb is not None:
-            record["tmdb"] = match_title(self.tmdb, record)
-            if record["tmdb"] and record["tmdb"].get("tmdb_id"):
-                record["tmdb_id"] = record["tmdb"]["tmdb_id"]
         return record
+
+    def _apply_tmdb_match(self, record: dict[str, Any], previous: dict[str, Any] | None = None) -> None:
+        if self.tmdb is None:
+            return
+        cached = previous or record
+        if cached.get("tmdb") and not tmdb_needs_refresh(cached):
+            record["tmdb"] = cached.get("tmdb")
+            if cached.get("tmdb_id") is not None:
+                record["tmdb_id"] = cached.get("tmdb_id")
+            if cached.get("tmdb_confidence") is not None:
+                record["tmdb_confidence"] = cached.get("tmdb_confidence")
+            return
+        match = match_title(self.tmdb, record)
+        if match is not None:
+            match = dict(match)
+            match["checked_at"] = utc_now()
+            record["tmdb"] = match
+            record["tmdb_confidence"] = match.get("confidence")
+            if match.get("tmdb_id"):
+                record["tmdb_id"] = match["tmdb_id"]
+            else:
+                record["tmdb_id"] = None
+
+    def match_catalog_tmdb(
+        self,
+        state: dict[str, Any],
+        existing: dict[int, dict[str, Any]],
+    ) -> int:
+        """Match titles that were never checked, or whose cached TMDB result is stale."""
+        if self.tmdb is None:
+            return 0
+        titles_dir = self.settings.data_dir / "titles"
+        titles_dir.mkdir(parents=True, exist_ok=True)
+        pending = [
+            title_id
+            for title_id, title in existing.items()
+            if title.get("available", True) and tmdb_needs_refresh(title)
+        ]
+        pending.sort()
+        matched_now = 0
+        for title_id in pending:
+            if self.budget_exceeded():
+                print("توقف مطابقة TMDB بسبب ميزانية الوقت.", flush=True)
+                break
+            record = existing.get(title_id)
+            if not record:
+                continue
+            self._apply_tmdb_match(record)
+            existing[title_id] = record
+            write_json(titles_dir / f"{title_id}.json", strip_internal_season_fields(record), compact=True)
+            matched_now += 1
+            if matched_now % CHECKPOINT_EVERY == 0:
+                save_state(self.settings.data_dir / "state.json", state)
+                print(f"طابقت TMDB الآن {matched_now} عنواناً من أصل {len(pending)}", flush=True)
+        if matched_now:
+            print(f"اكتملت مطابقة TMDB لـ {matched_now} عنواناً في هذا التشغيل.", flush=True)
+        return matched_now
 
     def index_pending(
         self,
@@ -572,6 +625,8 @@ class Indexer:
                 record = preserve_previous_episodes(previous, record)
                 if self.tmdb is None:
                     record = preserve_previous_tmdb(previous, record)
+                else:
+                    self._apply_tmdb_match(record, previous)
                 record["first_seen"] = first_seen
                 record["last_seen"] = now
                 record["removed_at"] = None
@@ -830,6 +885,7 @@ class Indexer:
         diff: dict[str, Any] = {"added": [], "removed": []}
         resolved = 0
         indexed: list[int] = []
+        tmdb_checked = 0
         if sitemap_ids.get("complete", True) and not self.budget_exceeded():
             diff = apply_sitemap_diff(
                 state,
@@ -856,6 +912,7 @@ class Indexer:
             resolved = self.resolve_pending(state, budget=resolve_budget)
             indexed = self.index_pending(state, existing, limit=limit)
             self.mark_removed_titles(state, existing, diff.get("removed") or [])
+            tmdb_checked = self.match_catalog_tmdb(state, existing)
         else:
             save_state(self.settings.data_dir / "state.json", state)
 
@@ -896,4 +953,5 @@ class Indexer:
             "fingerprint": exported["fingerprint"] or content_fingerprint(titles),
             "stats": exported["stats"],
             "tmdb_enabled": bool(self.tmdb),
+            "tmdb_checked": tmdb_checked,
         }

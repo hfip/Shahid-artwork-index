@@ -216,6 +216,10 @@ def title_fingerprint_row(title: dict[str, Any]) -> dict[str, Any]:
         "episode_count": title.get("episode_count"),
         "episode_hash": episode_fingerprint_hash(title),
         "tmdb_id": title.get("tmdb_id"),
+        "tmdb_matched": (title.get("tmdb") or {}).get("matched"),
+        "missing_arabic_title": (title.get("tmdb") or {}).get("missing_arabic_title"),
+        "missing_arabic_poster": (title.get("tmdb") or {}).get("missing_arabic_poster"),
+        "missing_arabic_overview": (title.get("tmdb") or {}).get("missing_arabic_overview"),
         "modified_date": title.get("modified_date"),
     }
 

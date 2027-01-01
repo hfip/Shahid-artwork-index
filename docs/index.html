@@ -6,7 +6,7 @@
     <title>فهرس شاهد للأعمال الفنية والبيانات الوصفية</title>
     <meta
       name="description"
-      content="لوحة عربية لفهرس شاهد: مسلسلات وبرامج وأفلام، مع البوسترات والشعارات الشفافة والخلفيات الرسمية."
+      content="لوحة عربية وإنجليزية لفهرس شاهد: مسلسلات وبرامج وأفلام، مع البوسترات والشعارات الشفافة والخلفيات الرسمية."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,27 +22,49 @@
       href="feed.xml"
     />
     <link rel="stylesheet" href="styles.css" />
+    <script>
+      try {
+        var storedLang = localStorage.getItem("shahid-index-lang");
+        if (storedLang === "en") {
+          document.documentElement.lang = "en";
+          document.documentElement.dir = "ltr";
+        }
+      } catch (err) {}
+    </script>
   </head>
   <body>
     <header class="hero">
-      <div class="wrap">
-        <p class="eyebrow">Shahid Artwork Index</p>
-        <h1>فهرس شاهد للأعمال الفنية</h1>
-        <p class="lede">
-          فهرس مفتوح لمسلسلات وبرامج وأفلام شاهد، يجمع العناوين العربية والإنجليزية
-          والبوستر العمودي والشعار الشفاف والخلفية الأفقية، مع المواسم والحلقات.
-        </p>
-        <p class="mode" id="modeBanner">جاري تحميل حالة الفهرس…</p>
+      <div class="wrap hero-bar">
+        <div>
+          <p class="eyebrow">Shahid Artwork Index</p>
+          <h1 id="pageTitle">فهرس شاهد للأعمال الفنية</h1>
+          <p class="lede" id="pageLede">
+            فهرس مفتوح لمسلسلات وبرامج وأفلام شاهد، يجمع العناوين العربية والإنجليزية
+            والبوستر العمودي والشعار الشفاف والخلفية الأفقية، مع المواسم والحلقات.
+          </p>
+          <p class="mode" id="modeBanner">جاري تحميل حالة الفهرس…</p>
+        </div>
+        <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch to English">
+          English
+        </button>
       </div>
     </header>
 
     <main class="wrap">
       <section class="stats" id="statsGrid" aria-live="polite"></section>
 
+      <section class="panel week-panel" id="weekPanel" hidden>
+        <div class="section-head">
+          <h2 id="weekTitle">جديد هذا الأسبوع</h2>
+          <p id="weekLede">عناوين أُضيفت أو صدرت خلال الأيام السبعة الأخيرة.</p>
+        </div>
+        <div class="week-row" id="weekRow"></div>
+      </section>
+
       <section class="panel">
         <div class="toolbar">
           <label class="search">
-            <span>بحث فوري بالعربية أو الإنجليزية</span>
+            <span id="searchLabel">بحث فوري بالعربية أو الإنجليزية</span>
             <input
               id="searchInput"
               type="search"
@@ -50,9 +72,20 @@
               autocomplete="off"
             />
           </label>
-          <div class="filters" role="group" aria-label="تصفية النتائج">
+          <div class="filter-bar">
+            <button class="action-btn filters-toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filtersPanel">
+              <span id="filtersToggleLabel">التصفية</span>
+              <span class="filter-badge" id="filterBadge" hidden>0</span>
+            </button>
+            <button class="action-btn reset-inline" id="resetFiltersBtn" type="button">إعادة التعيين</button>
+          </div>
+          <div class="filters" id="filtersPanel" role="group" aria-label="تصفية النتائج">
+            <div class="filters-sheet-head">
+              <strong id="filtersSheetTitle">التصفية</strong>
+              <button class="icon-btn" id="filtersCloseBtn" type="button">إغلاق</button>
+            </div>
             <label>
-              النوع
+              <span data-i18n="type">النوع</span>
               <select id="typeFilter">
                 <option value="all">الكل</option>
                 <option value="SERIES">مسلسلات</option>
@@ -61,7 +94,7 @@
               </select>
             </label>
             <label>
-              أعمال شاهد الأصلية
+              <span data-i18n="originals">أعمال شاهد الأصلية</span>
               <select id="originalFilter">
                 <option value="all">الكل</option>
                 <option value="yes">أصلية فقط</option>
@@ -69,7 +102,7 @@
               </select>
             </label>
             <label>
-              الأعمال الفنية
+              <span data-i18n="artwork">الأعمال الفنية</span>
               <select id="artFilter">
                 <option value="all">الكل</option>
                 <option value="poster">بوستر</option>
@@ -79,35 +112,40 @@
               </select>
             </label>
             <label>
-              الإضافة
+              <span data-i18n="added">الإضافة</span>
               <select id="recentFilter">
                 <option value="all">الكل</option>
                 <option value="recent">أُضيف حديثاً</option>
               </select>
             </label>
-            <label>
-              مطابقة TMDB
+            <label id="tmdbFilterWrap">
+              <span data-i18n="tmdb">مطابقة TMDB</span>
               <select id="tmdbFilter">
                 <option value="all">الكل</option>
                 <option value="matched">مطابق</option>
-                <option value="unmatched">غير مطابق</option>
+                <option value="unmatched">غير موجود على TMDB</option>
+                <option value="missing_title">بدون عنوان عربي</option>
+                <option value="missing_overview">بدون وصف عربي</option>
+                <option value="missing_poster">بدون بوستر عربي</option>
               </select>
+              <small class="filter-note" id="tmdbFilterNote" hidden></small>
             </label>
             <label>
-              التصنيف
+              <span data-i18n="genre">التصنيف</span>
               <select id="genreFilter">
                 <option value="all">كل التصنيفات</option>
               </select>
             </label>
             <label>
-              اللهجة / البلد
+              <span data-i18n="dialect">اللهجة / البلد</span>
               <select id="dialectFilter">
                 <option value="all">الكل</option>
               </select>
             </label>
             <label>
-              الترتيب
+              <span data-i18n="sort">الترتيب</span>
               <select id="sortFilter">
+                <option value="newest">الأحدث إضافة</option>
                 <option value="title">العنوان</option>
                 <option value="year_desc">الأحدث سنة</option>
                 <option value="year_asc">الأقدم سنة</option>
@@ -115,6 +153,10 @@
                 <option value="episodes">عدد الحلقات</option>
               </select>
             </label>
+            <div class="filters-sheet-actions">
+              <button class="action-btn" id="resetFiltersSheetBtn" type="button">إعادة التعيين</button>
+              <button class="action-btn" id="applyFiltersBtn" type="button">عرض النتائج</button>
+            </div>
           </div>
         </div>
         <p class="result-count" id="resultCount"></p>
@@ -126,15 +168,15 @@
 
       <section class="panel">
         <div class="section-head">
-          <h2>أُضيف حديثاً</h2>
-          <p>عناوين ومواسم وحلقات رُصدت في آخر تشغيل للفهرس.</p>
+          <h2 id="updatesTitle">أُضيف حديثاً</h2>
+          <p id="updatesLede">عناوين ومواسم وحلقات رُصدت في آخر تشغيل للفهرس.</p>
         </div>
         <ol class="updates" id="updatesList"></ol>
       </section>
     </main>
 
     <footer class="wrap footer">
-      <p>
+      <p id="footerText">
         البيانات وصفية وروابط صور رسمية من شاهد. المشروع لا يستضيف ملفات فيديو ولا ينسخ الصور.
         الملفات المفتوحة:
         <a href="data/catalog.json">catalog.json</a> ·
@@ -148,10 +190,11 @@
 
     <dialog id="detailModal" class="modal">
       <form method="dialog" class="modal-close-row">
-        <button class="icon-btn" value="close" aria-label="إغلاق">إغلاق</button>
+        <button class="icon-btn" id="modalCloseBtn" value="close" aria-label="إغلاق">إغلاق</button>
       </form>
       <div id="modalBody"></div>
     </dialog>
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
     <script src="app.js"></script>
   </body>
 </html>

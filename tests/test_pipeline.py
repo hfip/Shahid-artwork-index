@@ -423,3 +423,65 @@ def test_daily_mode_indexes_new_episode_for_existing_series(tmp_path: Path):
     assert result["indexed_titles"] >= 1
     recent = __import__("json").loads((data_dir / "recent.json").read_text(encoding="utf-8"))
     assert any(item.get("kind") == "episode" and item.get("episode_id") == 22 for item in recent["items"])
+
+
+def test_match_catalog_tmdb_skips_fresh_cache_and_matches_pending(tmp_path: Path):
+    data_dir = tmp_path / "data"
+    titles_dir = data_dir / "titles"
+    titles_dir.mkdir(parents=True)
+    settings = load_settings(mode="daily", max_titles=10, root=tmp_path, workers=1, pause=0, tmdb=False)
+    indexer = Indexer(settings, client=DailyFakeClient())
+
+    class CountingTmdb:
+        def __init__(self):
+            self.searches = 0
+
+        def search(self, media_type, query, year, language):
+            self.searches += 1
+            return [
+                {
+                    "id": 315635,
+                    "title": "Spider-Man: Homecoming",
+                    "original_title": "Spider-Man: Homecoming",
+                    "release_date": "2017-07-05",
+                    "poster_path": "/poster.jpg",
+                }
+            ]
+
+        def details(self, media_type, tmdb_id, language="ar-SA"):
+            return {"id": tmdb_id, "overview": "وصف", "poster_path": "/ar.jpg", "title": "سبايدرمان"}
+
+    fake = CountingTmdb()
+    indexer.tmdb = fake
+    fresh = {
+        "id": 1,
+        "type": "MOVIE",
+        "title_ar": "سبايدرمان: العودة للوطن",
+        "title_en": "Spider-Man: Homecoming",
+        "year": 2017,
+        "available": True,
+        "tmdb_id": 315635,
+        "tmdb": {
+            "tmdb_id": 315635,
+            "matched": True,
+            "missing_arabic_title": False,
+            "checked_at": "2099-01-01T00:00:00Z",
+        },
+    }
+    pending = {
+        "id": 2,
+        "type": "MOVIE",
+        "title_ar": "سبايدرمان: العودة للوطن",
+        "title_en": "Spider-Man: Homecoming",
+        "year": 2017,
+        "available": True,
+    }
+    existing = {1: fresh, 2: pending}
+    checked = indexer.match_catalog_tmdb(empty_state(), existing)
+    assert checked == 1
+    assert fake.searches >= 1
+    saved = __import__("json").loads((titles_dir / "2.json").read_text(encoding="utf-8"))
+    assert saved["tmdb"]["matched"] is True
+    assert saved["tmdb"]["missing_arabic_title"] is False
+    assert saved["tmdb"]["checked_at"]
+    assert existing[1]["tmdb"]["checked_at"] == "2099-01-01T00:00:00Z"

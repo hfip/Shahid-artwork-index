@@ -97,7 +97,9 @@ Each `titles[]` object has these keys, verified against `catalog_entry()` in `sr
 | `title_en` | string | Falls back to the Arabic title when English is missing. |
 | `year` | integer or null | |
 | `genres` | string[] | Arabic genre labels, not objects. |
+| `genres_en` | string[] | English genre labels aligned with `genres`. Optional on older snapshots. |
 | `dialect` | string or null | From `dialect_ar`. |
+| `dialect_en` | string or null | From `dialect_en`. Optional on older snapshots. |
 | `shahid_original` | boolean | |
 | `explicit_content` | boolean | |
 | `available` | boolean | `false` means the title is kept as history after disappearing from sitemaps. |
@@ -116,7 +118,11 @@ Each `titles[]` object has these keys, verified against `catalog_entry()` in `sr
 | `tmdb_id` | integer or null | Null unless TMDB matching ran and succeeded. |
 | `tmdb_matched` | boolean | |
 | `tmdb_url` | string or null | |
+| `missing_arabic_title` | boolean or null | True when a matched TMDB title has no Arabic script. Null when unmatched or TMDB is disabled. |
+| `missing_arabic_poster` | boolean or null | True when a matched title has no TMDB poster path. |
+| `missing_arabic_overview` | boolean or null | True when the `ar-SA` TMDB overview is empty. |
 | `first_seen` | string | UTC ISO-8601. |
+| `created_date` | string or null | Upstream catalog created timestamp. Optional on older snapshots. |
 | `recent` | boolean | True when the title id appears as a `kind: "title"` item in `recent.json`. |
 
 `catalog.json` does **not** include descriptions, people, seasons, or episodes.
@@ -209,7 +215,7 @@ JSON episode field `number` is stored as SQLite `episode_number`.
 
 **`people`**: `title_id`, `person_id`, `name_ar`, `name_en`, `role`
 
-**`tmdb_matches`**: `title_id`, `tmdb_id`, `media_type`, `confidence`, `matched`, `missing_arabic_poster`, `missing_arabic_overview`, `tmdb_url`  
+**`tmdb_matches`**: `title_id`, `tmdb_id`, `media_type`, `confidence`, `matched`, `missing_arabic_poster`, `missing_arabic_overview`, `missing_arabic_title`, `tmdb_url`  
 This table is empty until a run with `TMDB_API_KEY` writes match rows.
 
 Indexes: `idx_titles_type` on `titles(type)`, `idx_episodes_title` on `episodes(title_id)`, `idx_seasons_title` on `seasons(title_id)`, `idx_genres_title` on `genres(title_id)`, `idx_people_title` on `people(title_id)`.
@@ -254,6 +260,8 @@ Match in this order:
 3. Normalized title plus `year`
 
 `tmdb_id` is populated only when `TMDB_API_KEY` is configured and a match scores at least `0.64`. `SERIES` and `PROGRAM` both search TMDB TV. Do not treat a missing `tmdb_id` as a failed title.
+
+Enable matching by creating a free TMDB v3 API key and adding the repository secret `TMDB_API_KEY`. Matching uses the existing `ar-SA` details request to record `missing_arabic_title`, `missing_arabic_overview`, and `missing_arabic_poster`. Cached matches are reused: matched titles are rechecked after 30 days, unmatched titles after 14 days. A first keyed daily run uses the 75-minute budget for Shahid indexing first, then TMDB catch-up. Matching the full catalog of about 4,000 titles can finish in one quiet run, but a busy daily run may stop at the time budget and resume on later runs. Title records store `tmdb.checked_at` so catch-up stays incremental.
 
 Episode ids and season ids are distinct from title ids. `recent.json` `id` is the parent title. Use `episode_id` or `season_id` for the child record, then open `data/titles/<id>.json`.
 

@@ -95,6 +95,7 @@ CREATE TABLE IF NOT EXISTS tmdb_matches (
   matched INTEGER,
   missing_arabic_poster INTEGER,
   missing_arabic_overview INTEGER,
+  missing_arabic_title INTEGER,
   tmdb_url TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_titles_type ON titles(type);
@@ -126,6 +127,8 @@ def catalog_entry(title: dict[str, Any], recent_ids: set[int] | None = None) -> 
     recent_ids = recent_ids or set()
     tmdb = title.get("tmdb") or {}
     genres = [g.get("title_ar") or g.get("title_en") for g in title.get("genres") or [] if g]
+    genres_en = [g.get("title_en") or g.get("title_ar") for g in title.get("genres") or [] if g]
+    matched = bool(tmdb.get("matched") or title.get("tmdb_id"))
     return {
         "id": title.get("id"),
         "type": title.get("type"),
@@ -136,7 +139,9 @@ def catalog_entry(title: dict[str, Any], recent_ids: set[int] | None = None) -> 
         "title_en": title.get("title_en"),
         "year": title.get("year"),
         "genres": genres,
+        "genres_en": genres_en,
         "dialect": title.get("dialect_ar"),
+        "dialect_en": title.get("dialect_en"),
         "shahid_original": bool(title.get("shahid_original")),
         "explicit_content": bool(title.get("explicit_content")),
         "available": bool(title.get("available", True)),
@@ -153,9 +158,13 @@ def catalog_entry(title: dict[str, Any], recent_ids: set[int] | None = None) -> 
         "duration": title.get("duration"),
         "shahid_url": title.get("shahid_url"),
         "tmdb_id": tmdb.get("tmdb_id") or title.get("tmdb_id"),
-        "tmdb_matched": bool(tmdb.get("matched") or title.get("tmdb_id")),
+        "tmdb_matched": matched,
         "tmdb_url": tmdb.get("tmdb_url"),
+        "missing_arabic_title": tmdb.get("missing_arabic_title") if matched else None,
+        "missing_arabic_poster": tmdb.get("missing_arabic_poster") if matched else None,
+        "missing_arabic_overview": tmdb.get("missing_arabic_overview") if matched else None,
         "first_seen": title.get("first_seen"),
+        "created_date": title.get("created_date"),
         "recent": int(title.get("id") or 0) in recent_ids,
     }
 
@@ -428,8 +437,8 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
                     """
                     INSERT INTO tmdb_matches(
                       title_id, tmdb_id, media_type, confidence, matched,
-                      missing_arabic_poster, missing_arabic_overview, tmdb_url
-                    ) VALUES (?,?,?,?,?,?,?,?)
+                      missing_arabic_poster, missing_arabic_overview, missing_arabic_title, tmdb_url
+                    ) VALUES (?,?,?,?,?,?,?,?,?)
                     """,
                     (
                         title.get("id"),
@@ -443,6 +452,9 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
                         None
                         if tmdb.get("missing_arabic_overview") is None
                         else int(bool(tmdb.get("missing_arabic_overview"))),
+                        None
+                        if tmdb.get("missing_arabic_title") is None
+                        else int(bool(tmdb.get("missing_arabic_title"))),
                         tmdb.get("tmdb_url"),
                     ),
                 )
@@ -659,7 +671,7 @@ python -m shahid_index --mode daily
 python -m shahid_index --mode validate
 ```
 
-Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the metadata index still works fully.
+Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the metadata index still works fully. Catalog rows may include `genres_en`, `dialect_en`, `created_date`, and TMDB gap flags `missing_arabic_title`, `missing_arabic_overview`, and `missing_arabic_poster` after export.
 
 ## Disclaimer
 
