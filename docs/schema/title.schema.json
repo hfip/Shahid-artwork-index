@@ -228,6 +228,7 @@
         "missing_arabic_title": { "type": ["boolean", "null"] },
         "tmdb_url": { "$ref": "#/$defs/nullableHttpUrl" },
         "tmdb_title": { "type": ["string", "null"] },
+        "poster_check": { "type": ["string", "null"] },
         "checked_at": {
           "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }]
         }

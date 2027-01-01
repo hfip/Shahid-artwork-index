@@ -671,7 +671,7 @@ python -m shahid_index --mode daily
 python -m shahid_index --mode validate
 ```
 
-Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the metadata index still works fully. Catalog rows may include `genres_en`, `dialect_en`, `created_date`, and TMDB gap flags `missing_arabic_title`, `missing_arabic_overview`, and `missing_arabic_poster` after export.
+Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the metadata index still works fully. Catalog rows may include `genres_en`, `dialect_en`, `created_date`, and TMDB gap flags `missing_arabic_title`, `missing_arabic_overview`, and `missing_arabic_poster` after export. `missing_arabic_poster` is true when a matched title has no TMDB poster tagged `ar`.
 
 ## Disclaimer
 

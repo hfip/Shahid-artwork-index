@@ -43,7 +43,6 @@ const I18N = {
     sortTitle: "العنوان",
     sortYearDesc: "الأحدث سنة",
     sortYearAsc: "الأقدم سنة",
-    sortRecent: "المضاف حديثاً",
     sortEpisodes: "عدد الحلقات",
     weekTitle: "جديد هذا الأسبوع",
     weekLede: "عناوين أُضيفت أو صدرت خلال الأيام السبعة الأخيرة.",
@@ -153,7 +152,6 @@ const I18N = {
     sortTitle: "Title",
     sortYearDesc: "Newest year",
     sortYearAsc: "Oldest year",
-    sortRecent: "Recently added",
     sortEpisodes: "Episode count",
     weekTitle: "New this week",
     weekLede: "Titles added or released in the last seven days.",
@@ -403,6 +401,33 @@ function newestStamp(item) {
   return item.created_date || item.first_seen || "";
 }
 
+function normalizeSortValue(value) {
+  return value === "recent" ? "newest" : value;
+}
+
+function applySortValue(value) {
+  const mapped = normalizeSortValue(value);
+  const allowed = [...els.sortFilter.options].map((option) => option.value);
+  els.sortFilter.value = allowed.includes(mapped) ? mapped : "newest";
+}
+
+function requestedSortValue() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("sort");
+    if (fromUrl) return fromUrl;
+  } catch {
+    /* ignore malformed URLs */
+  }
+  try {
+    const stored = localStorage.getItem("shahid-index-sort");
+    if (stored) return stored;
+  } catch {
+    /* ignore quota / private mode */
+  }
+  return els.sortFilter.value || "newest";
+}
+
 function fillSelect(select, values, labelFor) {
   const current = select.value;
   const first = select.querySelector("option");
@@ -439,7 +464,7 @@ function setOptionLabels() {
         missing_poster: "tmdbMissingPoster",
       },
     ],
-    [els.sortFilter, { newest: "sortNewest", title: "sortTitle", year_desc: "sortYearDesc", year_asc: "sortYearAsc", recent: "sortRecent", episodes: "sortEpisodes" }],
+    [els.sortFilter, { newest: "sortNewest", title: "sortTitle", year_desc: "sortYearDesc", year_asc: "sortYearAsc", episodes: "sortEpisodes" }],
   ];
   maps.forEach(([select, labels]) => {
     [...select.options].forEach((option) => {
@@ -559,7 +584,7 @@ function filteredTitles() {
   const tmdb = tmdbEnabled() ? els.tmdbFilter.value : "all";
   const genre = els.genreFilter.value;
   const dialect = els.dialectFilter.value;
-  const sort = els.sortFilter.value;
+  const sort = normalizeSortValue(els.sortFilter.value);
 
   const items = state.titles.filter((item) => {
     if (!matchesSearch(item, query)) return false;
@@ -585,7 +610,6 @@ function filteredTitles() {
   items.sort((a, b) => {
     if (sort === "year_desc") return (b.year || 0) - (a.year || 0);
     if (sort === "year_asc") return (a.year || 9999) - (b.year || 9999);
-    if (sort === "recent") return String(b.first_seen || "").localeCompare(String(a.first_seen || ""));
     if (sort === "episodes") return (b.episode_count || 0) - (a.episode_count || 0);
     if (sort === "newest") {
       const first = String(b.first_seen || "").localeCompare(String(a.first_seen || ""));
@@ -789,7 +813,7 @@ async function openModal(id) {
   if (!item) return;
   state.activeModalId = numericId;
   els.modalBody.innerHTML = `<p class="meta">${escapeHtml(t("loadingDetails"))}</p>`;
-  els.modal.showModal();
+  if (!els.modal.open) els.modal.showModal();
   const details = await loadTitleDetails(numericId);
   if (state.activeModalId !== numericId) return;
   const seasons = details.seasons || item.seasons || [];
@@ -904,7 +928,7 @@ function resetFilters() {
   els.tmdbFilter.value = "all";
   els.genreFilter.value = "all";
   els.dialectFilter.value = "all";
-  els.sortFilter.value = "newest";
+  applySortValue("newest");
   resetVisibleAndRender();
 }
 
@@ -943,7 +967,7 @@ async function boot() {
     state.recentIds = new Set(
       state.updates.filter((item) => item.kind === "title").map((item) => item.id).filter(Boolean)
     );
-    els.sortFilter.value = "newest";
+    applySortValue(requestedSortValue());
     renderAll();
   } catch (error) {
     els.modeBanner.textContent = error.message;

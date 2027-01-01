@@ -448,8 +448,14 @@ def test_match_catalog_tmdb_skips_fresh_cache_and_matches_pending(tmp_path: Path
                 }
             ]
 
-        def details(self, media_type, tmdb_id, language="ar-SA"):
-            return {"id": tmdb_id, "overview": "وصف", "poster_path": "/ar.jpg", "title": "سبايدرمان"}
+        def details(self, media_type, tmdb_id, language="ar-SA", append_images=False):
+            payload = {"id": tmdb_id, "overview": "وصف", "poster_path": "/ar.jpg", "title": "سبايدرمان"}
+            if append_images:
+                payload["images"] = {"posters": [{"iso_639_1": "ar", "file_path": "/ar.jpg"}]}
+            return payload
+
+        def images(self, media_type, tmdb_id):
+            return {"posters": [{"iso_639_1": "ar", "file_path": "/ar.jpg"}]}
 
     fake = CountingTmdb()
     indexer.tmdb = fake
@@ -465,6 +471,7 @@ def test_match_catalog_tmdb_skips_fresh_cache_and_matches_pending(tmp_path: Path
             "tmdb_id": 315635,
             "matched": True,
             "missing_arabic_title": False,
+            "poster_check": "images-v1",
             "checked_at": "2099-01-01T00:00:00Z",
         },
     }
@@ -483,5 +490,60 @@ def test_match_catalog_tmdb_skips_fresh_cache_and_matches_pending(tmp_path: Path
     saved = __import__("json").loads((titles_dir / "2.json").read_text(encoding="utf-8"))
     assert saved["tmdb"]["matched"] is True
     assert saved["tmdb"]["missing_arabic_title"] is False
+    assert saved["tmdb"]["missing_arabic_poster"] is False
+    assert saved["tmdb"]["poster_check"] == "images-v1"
     assert saved["tmdb"]["checked_at"]
     assert existing[1]["tmdb"]["checked_at"] == "2099-01-01T00:00:00Z"
+
+
+def test_match_catalog_tmdb_rechecks_stale_arabic_poster_without_search(tmp_path: Path):
+    data_dir = tmp_path / "data"
+    titles_dir = data_dir / "titles"
+    titles_dir.mkdir(parents=True)
+    settings = load_settings(mode="daily", max_titles=10, root=tmp_path, workers=1, pause=0, tmdb=False)
+    indexer = Indexer(settings, client=DailyFakeClient())
+
+    class PosterOnlyTmdb:
+        def __init__(self):
+            self.searches = 0
+            self.images_calls = 0
+
+        def search(self, media_type, query, year, language):
+            self.searches += 1
+            return []
+
+        def details(self, media_type, tmdb_id, language="ar-SA", append_images=False):
+            raise AssertionError("poster recheck should not fetch details")
+
+        def images(self, media_type, tmdb_id):
+            self.images_calls += 1
+            return {"posters": [{"iso_639_1": "en", "file_path": "/en.jpg"}]}
+
+    fake = PosterOnlyTmdb()
+    indexer.tmdb = fake
+    stale = {
+        "id": 3,
+        "type": "MOVIE",
+        "title_ar": "سبايدرمان: العودة للوطن",
+        "title_en": "Spider-Man: Homecoming",
+        "year": 2017,
+        "available": True,
+        "tmdb_id": 315635,
+        "tmdb": {
+            "tmdb_id": 315635,
+            "media_type": "movie",
+            "matched": True,
+            "missing_arabic_title": False,
+            "missing_arabic_poster": False,
+            "checked_at": "2099-01-01T00:00:00Z",
+        },
+    }
+    existing = {3: stale}
+    checked = indexer.match_catalog_tmdb(empty_state(), existing)
+    assert checked == 1
+    assert fake.searches == 0
+    assert fake.images_calls == 1
+    saved = __import__("json").loads((titles_dir / "3.json").read_text(encoding="utf-8"))
+    assert saved["tmdb"]["missing_arabic_poster"] is True
+    assert saved["tmdb"]["poster_check"] == "images-v1"
+    assert saved["tmdb"]["checked_at"] == "2099-01-01T00:00:00Z"

@@ -47,7 +47,13 @@ from shahid_index.state import (
     utc_now,
 )
 from shahid_index.store import export_outputs, write_json
-from shahid_index.tmdb import TmdbClient, match_title, tmdb_needs_refresh
+from shahid_index.tmdb import (
+    TmdbClient,
+    match_title,
+    recheck_arabic_poster,
+    tmdb_needs_poster_recheck,
+    tmdb_needs_refresh,
+)
 
 
 class PipelineError(RuntimeError):
@@ -482,7 +488,8 @@ class Indexer:
             if cached.get("tmdb_confidence") is not None:
                 record["tmdb_confidence"] = cached.get("tmdb_confidence")
             return
-        match = match_title(self.tmdb, record)
+        previous_tmdb = cached.get("tmdb") if isinstance(cached.get("tmdb"), dict) else None
+        match = match_title(self.tmdb, record, previous=previous_tmdb)
         if match is not None:
             match = dict(match)
             match["checked_at"] = utc_now()
@@ -492,6 +499,15 @@ class Indexer:
                 record["tmdb_id"] = match["tmdb_id"]
             else:
                 record["tmdb_id"] = None
+
+    def _recheck_arabic_poster(self, record: dict[str, Any]) -> bool:
+        if self.tmdb is None:
+            return False
+        updated = recheck_arabic_poster(self.tmdb, record)
+        if updated is None:
+            return False
+        record["tmdb"] = updated
+        return True
 
     def match_catalog_tmdb(
         self,
@@ -526,6 +542,37 @@ class Indexer:
                 print(f"طابقت TMDB الآن {matched_now} عنواناً من أصل {len(pending)}", flush=True)
         if matched_now:
             print(f"اكتملت مطابقة TMDB لـ {matched_now} عنواناً في هذا التشغيل.", flush=True)
+
+        poster_pending = [
+            title_id
+            for title_id, title in existing.items()
+            if title.get("available", True)
+            and not tmdb_needs_refresh(title)
+            and tmdb_needs_poster_recheck(title)
+        ]
+        poster_pending.sort()
+        poster_now = 0
+        for title_id in poster_pending:
+            if self.budget_exceeded():
+                print("توقف إعادة فحص بوستر TMDB العربي بسبب ميزانية الوقت.", flush=True)
+                break
+            record = existing.get(title_id)
+            if not record:
+                continue
+            if not self._recheck_arabic_poster(record):
+                continue
+            existing[title_id] = record
+            write_json(titles_dir / f"{title_id}.json", strip_internal_season_fields(record), compact=True)
+            poster_now += 1
+            matched_now += 1
+            if poster_now % CHECKPOINT_EVERY == 0:
+                save_state(self.settings.data_dir / "state.json", state)
+                print(
+                    f"أعدت فحص بوستر TMDB العربي لـ {poster_now} عنواناً من أصل {len(poster_pending)}",
+                    flush=True,
+                )
+        if poster_now:
+            print(f"اكتملت إعادة فحص بوستر TMDB العربي لـ {poster_now} عنواناً في هذا التشغيل.", flush=True)
         return matched_now
 
     def index_pending(
