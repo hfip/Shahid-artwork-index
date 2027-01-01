@@ -94,6 +94,10 @@ def test_export_writes_json_sqlite_and_llms(tmp_path: Path):
     assert catalog["titles"][0]["logo_png"].endswith("?type=png")
     assert "description_ar" not in catalog["titles"][0]
     assert "seasons" not in catalog["titles"][0]
+    assert catalog["titles"][0]["genres_en"] == ["Drama"]
+    assert catalog["titles"][0]["dialect_en"] == "Saudi"
+    assert catalog["titles"][0]["created_date"] is None
+    assert catalog["titles"][0]["missing_arabic_title"] is None
     assert (docs_data / "catalog.json").exists()
     assert (data_dir / "shahid.sqlite.gz").exists()
     assert not (docs_data / "shahid.sqlite.gz").exists()
@@ -126,6 +130,8 @@ def test_export_writes_json_sqlite_and_llms(tmp_path: Path):
         assert conn.execute("SELECT COUNT(*) FROM episodes").fetchone()[0] == 1
         kinds = {row[0] for row in conn.execute("SELECT kind FROM artwork").fetchall()}
         assert {"poster", "logo", "logo_png", "backdrop"} <= kinds
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(tmdb_matches)").fetchall()}
+        assert "missing_arabic_title" in columns
     finally:
         conn.close()
 

@@ -225,8 +225,12 @@
         "matched": { "type": "boolean" },
         "missing_arabic_poster": { "type": ["boolean", "null"] },
         "missing_arabic_overview": { "type": ["boolean", "null"] },
+        "missing_arabic_title": { "type": ["boolean", "null"] },
         "tmdb_url": { "$ref": "#/$defs/nullableHttpUrl" },
-        "tmdb_title": { "type": ["string", "null"] }
+        "tmdb_title": { "type": ["string", "null"] },
+        "checked_at": {
+          "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }]
+        }
       }
     }
   }

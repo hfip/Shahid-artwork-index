@@ -9,7 +9,7 @@ The indexer:
 - Normalizes poster, transparent logo, and backdrop URLs without downloading image files
 - Optionally matches titles to TMDB when `TMDB_API_KEY` is set
 
-The dashboard works without a TMDB key. After the key is added, matching and TMDB Arabic-poster / Arabic-overview gap fields become available.
+The dashboard works without a TMDB key. After the key is added, matching fills `tmdb_id` and the Arabic title, overview, and poster gap fields used by the dashboard filters.
 
 
 ## Outputs
@@ -117,6 +117,10 @@ Do not put the key in repository files or in public chat. Add it as a repository
 6. Save the secret
 
 Then run the **Update Shahid Artwork Index** workflow manually from the Actions tab, or wait for the daily run.
+
+Create the key from a free TMDB account at [TMDB API settings](https://www.themoviedb.org/settings/api). The dashboard TMDB gap filters stay hidden or disabled until a run with `TMDB_API_KEY` writes match data and `stats.tmdb_enabled` is true.
+
+The first keyed run does not rematch the whole catalog in one guaranteed pass. Daily mode spends the 75-minute budget on Shahid discovery and indexing first, then matches titles that have never been checked or whose cached result is stale. About 4,000 titles usually need on the order of two to three TMDB requests each, with a polite pause between requests. A quiet run can finish the catalog inside 75 minutes, but a busy daily run may stop at the time budget. Catch-up is resumable: later runs continue with titles that still lack a fresh `tmdb.checked_at`. Matched titles are rechecked after 30 days; unmatched titles after 14 days.
 
 ## Enable GitHub Pages
 

@@ -34,7 +34,7 @@ Canonical generated JSON lives in `data/`. GitHub Pages reads a mirror from `doc
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 | `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, and title records |
 
-Current snapshot: 4096 titles, 113704 episodes, last updated 2026-12-31T02:46:07Z.
+Current snapshot: 4096 titles, 113704 episodes, last updated 2027-01-01T00:11:28Z.
 
 ## JSON Schema
 
@@ -124,7 +124,7 @@ python -m shahid_index --mode daily
 python -m shahid_index --mode validate
 ```
 
-Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the metadata index still works fully.
+Set `TMDB_API_KEY` to enable optional TMDB matching. Without the key, the metadata index still works fully. Catalog rows may include `genres_en`, `dialect_en`, `created_date`, and TMDB gap flags `missing_arabic_title`, `missing_arabic_overview`, and `missing_arabic_poster` after export.
 
 ## Disclaimer
 

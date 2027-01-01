@@ -70,7 +70,12 @@
           "type": "array",
           "items": { "type": "string" }
         },
+        "genres_en": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "dialect": { "type": ["string", "null"] },
+        "dialect_en": { "type": ["string", "null"] },
         "shahid_original": { "type": "boolean" },
         "explicit_content": { "type": "boolean" },
         "available": { "type": "boolean" },
@@ -89,7 +94,13 @@
         "tmdb_id": { "type": ["integer", "null"], "minimum": 1 },
         "tmdb_matched": { "type": "boolean" },
         "tmdb_url": { "$ref": "#/$defs/nullableHttpUrl" },
+        "missing_arabic_title": { "type": ["boolean", "null"] },
+        "missing_arabic_poster": { "type": ["boolean", "null"] },
+        "missing_arabic_overview": { "type": ["boolean", "null"] },
         "first_seen": {
+          "anyOf": [{ "$ref": "#/$defs/indexerDateTime" }, { "type": "null" }]
+        },
+        "created_date": {
           "anyOf": [{ "$ref": "#/$defs/indexerDateTime" }, { "type": "null" }]
         },
         "recent": { "type": "boolean" }
